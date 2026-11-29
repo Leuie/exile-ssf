@@ -77,8 +77,9 @@ const PassiveNodeIcon: React.FC<{
   name: string;
   iconPath?: string;
   kind: 'ascendancy' | 'keystone' | 'mastery';
+  isSmall?: boolean;
   sprites?: Record<string, SpriteSheet | null>;
-}> = ({ name, iconPath, kind, sprites }) => {
+}> = ({ name, iconPath, kind, isSmall = false, sprites }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [tick, setTick] = useState(0);
   const [rendered, setRendered] = useState(false);
@@ -102,7 +103,9 @@ const PassiveNodeIcon: React.FC<{
       kind === 'keystone'
         ? 'KeystoneFrameAllocated'
         : kind === 'ascendancy'
-        ? 'AscendancyFrameLargeAllocated'
+        ? isSmall
+          ? 'AscendancyFrameSmallAllocated'
+          : 'AscendancyFrameLargeAllocated'
         : '';
     const frameCoord = frameKey ? frameSheet?.coords?.[frameKey] : undefined;
     const frameImg = frameSheet && frameCoord ? getOrLoadSpriteImage(frameSheet.url, bump) : null;
@@ -167,7 +170,7 @@ const PassiveNodeIcon: React.FC<{
     }
 
     setRendered(true);
-  }, [spriteMatch, sprites, kind, tick]);
+  }, [spriteMatch, sprites, kind, isSmall, tick]);
 
   const borderClass =
     kind === 'ascendancy'
@@ -257,24 +260,35 @@ export const CharacterPassiveTreeAndSkills: React.FC<CharacterPassiveTreeAndSkil
     };
   }, []);
 
-  const nodeIconLookup = useMemo(() => {
-    const byId = new Map<number, string>();
-    const byName = new Map<string, string>();
+  const nodeMetaLookup = useMemo(() => {
+    const byId = new Map<number, { icon: string; kind: number }>();
+    const byName = new Map<string, { icon: string; kind: number }>();
     for (const tuple of treeGraph?.nodes || []) {
       const id = tuple[0];
+      const kind = tuple[3];
       const name = tuple[4];
       const icon = tuple[6];
       if (icon) {
-        byId.set(id, icon);
-        if (name) byName.set(name.toLowerCase(), icon);
+        byId.set(id, { icon, kind });
+        if (name && !byName.has(name.toLowerCase())) {
+          byName.set(name.toLowerCase(), { icon, kind });
+        }
       }
     }
     return { byId, byName };
   }, [treeGraph]);
 
   const resolveNodeIcon = (id: number, name: string, explicitIcon?: string): string => {
-    if (explicitIcon) return explicitIcon;
-    return nodeIconLookup.byId.get(id) || nodeIconLookup.byName.get((name || '').toLowerCase()) || '';
+    const fromGraph =
+      nodeMetaLookup.byId.get(id)?.icon || nodeMetaLookup.byName.get((name || '').toLowerCase())?.icon;
+    if (fromGraph) return fromGraph;
+    if (explicitIcon && !/^https?:\/\//i.test(explicitIcon)) return explicitIcon;
+    return '';
+  };
+
+  const isSmallAscendancyNode = (id: number, name: string): boolean => {
+    const meta = nodeMetaLookup.byId.get(id) || nodeMetaLookup.byName.get((name || '').toLowerCase());
+    return meta?.kind === 0;
   };
 
   const clusterNotables = useMemo(() => {
@@ -418,6 +432,7 @@ export const CharacterPassiveTreeAndSkills: React.FC<CharacterPassiveTreeAndSkil
                           name={nd.name}
                           iconPath={resolveNodeIcon(nd.id, nd.name, nd.icon)}
                           kind="ascendancy"
+                          isSmall={isSmallAscendancyNode(nd.id, nd.name)}
                           sprites={treeGraph?.sprites}
                         />
                         <div className="min-w-0 flex-1 space-y-0.5">
