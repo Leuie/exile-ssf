@@ -1418,7 +1418,7 @@ export const CharacterPaperdollView: React.FC<CharacterPaperdollViewProps> = ({
                 </div>
               </div>
 
-              {/* Covens of Umbra (3.30) Wickerman Viscera Tray (4 Borrowed-Power Slots) */}
+              {/* Covens of Umbra (3.30) Wickerman Viscera Tray — auto-deprecates outside 3.30 / Covens leagues */}
               {activeSnapshot && (() => {
                 const visceraSlots = [
                   { id: 'VisceraHead', label: 'Head' },
@@ -1427,12 +1427,14 @@ export const CharacterPaperdollView: React.FC<CharacterPaperdollViewProps> = ({
                   { id: 'VisceraLeg', label: 'Lower Limb' }
                 ] as const;
                 const equippedVisceraCount = visceraSlots.filter((vs) => Boolean(slotItem(vs.id))).length;
+                const isCovens330League = /covens|umbra|3\.30/i.test(activeSnapshot.character.league || '');
+                if (!isCovens330League && equippedVisceraCount === 0) return null;
                 return (
                   <div className="pt-3 border-t border-fuchsia-500/25 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-fuchsia-300 flex items-center gap-1.5">
                         <Sparkles className="w-3 h-3 text-fuchsia-400" />
-                        <span>Wickerman Viscera — Covens of Umbra ({equippedVisceraCount}/4)</span>
+                        <span>Wickerman Viscera — 3.30 League ({equippedVisceraCount}/4)</span>
                       </div>
                       {equippedVisceraCount === 0 && (
                         <span className="text-[9px] font-mono text-slate-500">
