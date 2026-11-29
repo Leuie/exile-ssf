@@ -4,8 +4,9 @@ import type { PaperdollItem, PaperdollGem } from './CharacterPaperdollView';
 
 interface GemAuditFinding {
   gem: PaperdollGem;
+  displayName: string;
   slot: string;
-  action: 'gcp_recipe' | 'vaal_corrupt' | 'level_push' | 'awakened_push';
+  action: 'gcp_recipe' | 'active_quality' | 'vaal_corrupt' | 'level_push' | 'awakened_push';
   title: string;
   detail: string;
   badgeClass: string;
@@ -16,6 +17,20 @@ interface GemAuditPanelProps {
 }
 
 const EXCEPTIONAL_RE = /\b(enlighten|empower|enhance)\b/i;
+// Active skills that GGG's API or legacy tooltips sometimes flag with "Support" or support=true
+const ACTIVE_SKILL_OVERRIDES_RE = /^(automation|autoexertion|detonate mines|general's cry)(\s+support)?$/i;
+
+function normalizeGemDisplayName(name: string): string {
+  if (/^automation\s+support$/i.test(name.trim())) return 'Automation';
+  return name;
+}
+
+function isTrueSupportGem(gem: PaperdollGem): boolean {
+  const name = (gem.name || '').trim();
+  if (ACTIVE_SKILL_OVERRIDES_RE.test(name)) return false;
+  if (Boolean(gem.support)) return true;
+  return /\bsupport$/i.test(name);
+}
 
 export const GemAuditPanel: React.FC<GemAuditPanelProps> = ({ equipped }) => {
   const findings = useMemo(() => {
@@ -24,8 +39,10 @@ export const GemAuditPanel: React.FC<GemAuditPanelProps> = ({ equipped }) => {
       if (!Array.isArray(item.socketedGems)) continue;
       for (const gem of item.socketedGems) {
         const name = gem.name || '';
+        const displayName = normalizeGemDisplayName(name);
         const isAwakened = /^awakened\b/i.test(name);
         const isExceptional = EXCEPTIONAL_RE.test(name);
+        const isSupport = isTrueSupportGem(gem);
         const lvl = Number(gem.level || 1);
         const qual = Number(gem.quality || 0);
         const corrupted = Boolean((gem as any).corrupted);
@@ -34,6 +51,7 @@ export const GemAuditPanel: React.FC<GemAuditPanelProps> = ({ equipped }) => {
           if (lvl < 3) {
             list.push({
               gem,
+              displayName,
               slot: item.inventoryId,
               action: 'level_push',
               title: 'Level to 3',
@@ -43,6 +61,7 @@ export const GemAuditPanel: React.FC<GemAuditPanelProps> = ({ equipped }) => {
           } else if (lvl === 3 && !corrupted) {
             list.push({
               gem,
+              displayName,
               slot: item.inventoryId,
               action: 'vaal_corrupt',
               title: 'Ready for Vaal → Lv 4',
@@ -57,6 +76,7 @@ export const GemAuditPanel: React.FC<GemAuditPanelProps> = ({ equipped }) => {
           if (lvl < 5) {
             list.push({
               gem,
+              displayName,
               slot: item.inventoryId,
               action: 'awakened_push',
               title: `Push Awakened Lv ${lvl} → 5`,
@@ -66,6 +86,7 @@ export const GemAuditPanel: React.FC<GemAuditPanelProps> = ({ equipped }) => {
           } else if (lvl === 5 && qual >= 20 && !corrupted) {
             list.push({
               gem,
+              displayName,
               slot: item.inventoryId,
               action: 'vaal_corrupt',
               title: 'Ready for Vaal → Lv 6',
@@ -76,32 +97,47 @@ export const GemAuditPanel: React.FC<GemAuditPanelProps> = ({ equipped }) => {
           continue;
         }
 
-        // Standard Active & Support Gems
+        // Support Gems vs Active Skill Gems (PoE 3.23+ removed the Lv 20 + 1 GCP vendor flip for Active Skill Gems)
         if (lvl >= 20 && qual < 20 && !corrupted) {
-          list.push({
-            gem,
-            slot: item.inventoryId,
-            action: 'gcp_recipe',
-            title: 'GCP Vendor Recipe (Lv 20 + 1 GCP → 1/20)',
-            detail: `Lv ${lvl} with ${qual}% quality. Vendor with 1 Gemcutter's Prism to flip to Lv 1 / 20% Quality (or use GCPs if Active Skill).`,
-            badgeClass: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-          });
+          if (isSupport) {
+            list.push({
+              gem,
+              displayName,
+              slot: item.inventoryId,
+              action: 'gcp_recipe',
+              title: 'GCP Vendor Recipe (Support: Lv 20 + 1 GCP → 1/20)',
+              detail: `Support gem at Lv ${lvl} with ${qual}% quality. Vendor with 1 Gemcutter's Prism to flip to Lv 1 / 20% Quality.`,
+              badgeClass: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+            });
+          } else {
+            list.push({
+              gem,
+              displayName,
+              slot: item.inventoryId,
+              action: 'active_quality',
+              title: 'Active Skill: Divine Font or Direct GCPs',
+              detail: `Active skill gems cannot be vendor-flipped (removed in 3.23). Add quality via Eternal Lab's Font of Divine Skill or direct GCPs if quality helps this skill.`,
+              badgeClass: 'bg-sky-500/15 border-sky-500/40 text-sky-300'
+            });
+          }
         } else if (lvl === 20 && qual >= 20 && !corrupted) {
           list.push({
             gem,
+            displayName,
             slot: item.inventoryId,
             action: 'vaal_corrupt',
             title: 'Ready for Vaal / Double Corrupt (21/20)',
             detail: 'Maxed 20/20 uncorrupted gem. Safe to Vaal Orb or run Doryani\'s Institute for 21/20 or 21/23.',
             badgeClass: 'bg-rose-500/15 border-rose-500/40 text-rose-300'
           });
-        } else if (lvl === 19 && qual < 20 && !corrupted) {
+        } else if (isSupport && lvl === 19 && qual < 20 && !corrupted) {
           list.push({
             gem,
+            displayName,
             slot: item.inventoryId,
             action: 'level_push',
-            title: 'Almost Lv 20 (Prep GCP Flip)',
-            detail: `Lv 19 / ${qual}% qual — 1 level away from GCP 20% quality recipe.`,
+            title: 'Almost Lv 20 (Prep Support GCP Flip)',
+            detail: `Support gem at Lv 19 / ${qual}% qual — 1 level away from the Lv 20 + 1 GCP vendor flip.`,
             badgeClass: 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300'
           });
         }
@@ -112,7 +148,8 @@ export const GemAuditPanel: React.FC<GemAuditPanelProps> = ({ equipped }) => {
       gcp_recipe: 0,
       vaal_corrupt: 1,
       awakened_push: 2,
-      level_push: 3
+      active_quality: 3,
+      level_push: 4
     };
     return list.sort((a, b) => order[a.action] - order[b.action]);
   }, [equipped]);
@@ -161,7 +198,7 @@ export const GemAuditPanel: React.FC<GemAuditPanelProps> = ({ equipped }) => {
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-xs font-bold text-white truncate">{f.gem.name}</span>
+                    <span className="text-xs font-bold text-white truncate">{f.displayName}</span>
                     <span className="text-[10px] font-mono text-slate-400">
                       Lv {f.gem.level}/{f.gem.quality}%
                     </span>

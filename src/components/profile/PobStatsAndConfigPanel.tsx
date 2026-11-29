@@ -105,9 +105,36 @@ export const PobStatsAndConfigPanel: React.FC<PobStatsAndConfigPanelProps> = ({ 
               <div className="flex items-center justify-between text-[10px]">
                 <span className="text-slate-400">Hit Chance / Acc:</span>
                 <span className={`font-bold ${calc.offense.hitChancePct >= 99 ? 'text-emerald-300' : 'text-amber-300'}`}>
-                  {calc.offense.hitChancePct}% ({calc.offense.accuracy.toLocaleString()})
+                  {calc.offense.hitChancePct}% ({calc.offense.hitsCantBeEvaded ? "Can't Evade" : calc.offense.accuracy.toLocaleString()})
                 </span>
               </div>
+              <div className="flex items-center justify-between text-[10px]">
+                <span className="text-slate-400">Crit Chance / Multi:</span>
+                <span className="font-bold text-sky-200">
+                  {calc.traits.isResoluteTechnique
+                    ? '0% (Resolute Tech)'
+                    : `${calc.offense.critChancePct.toFixed(1)}% / ${calc.offense.critMultiPct}%`}
+                </span>
+              </div>
+              {calc.offense.accuracyTips.length > 0 && (
+                <div className="mt-1 p-1.5 rounded-lg bg-amber-950/35 border border-amber-500/30 space-y-0.5 text-[9.5px] text-amber-200/95">
+                  <div className="flex items-center justify-between gap-1 font-bold text-amber-300">
+                    <span>How to Raise Hit Chance ({calc.offense.hitChancePct}% → 100%)</span>
+                    {!config.flasksActive && (
+                      <button
+                        type="button"
+                        onClick={() => setView('config')}
+                        className="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-[9px] text-amber-100 cursor-pointer"
+                      >
+                        Toggle Flasks
+                      </button>
+                    )}
+                  </div>
+                  {calc.offense.accuracyTips.slice(0, 3).map((tip, idx) => (
+                    <div key={idx} className="leading-snug">• {tip}</div>
+                  ))}
+                </div>
+              )}
               {(calc.offense.frenzyMoreDmgPct > 0 || calc.offense.powerIncCritPct > 0 || calc.offense.precisionCritPct > 0) && (
                 <div className="flex flex-wrap gap-1 pt-0.5 text-[9px]">
                   {calc.offense.frenzyMoreDmgPct > 0 && (

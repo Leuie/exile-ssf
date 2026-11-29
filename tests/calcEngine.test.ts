@@ -49,7 +49,7 @@ function makeSnap(overrides: Record<string, any> = {}): any {
       jewelCount: 2,
       voidstoneCount: 4,
       keystones: overrides.keystones || [],
-      ascendancyNodes: [],
+      ascendancyNodes: overrides.ascendancyNodes || [],
       masteries: []
     },
     estimatedVitals: {
@@ -349,5 +349,49 @@ describe('PoE Calc Engine — 10-Archetype Keystone & Mechanics Regression Suite
     assert.equal(withPantheon.mitigation.flatPdr, base.mitigation.flatPdr + 6);
     assert.ok(withPantheon.maxHits.phys > base.maxHits.phys, 'Solaris should raise Pinnacle Phys Max Hit');
     assert.ok(withPantheon.maxHits.chaos > base.maxHits.chaos, 'Shakari (-5% Chaos Dmg) should raise Chaos Max Hit');
+  });
+
+  it('13. Gear/Undeniable Accuracy, Diamond Flask Crit Chance & Crit Multiplier calculations', () => {
+    const snap = makeSnap({
+      character: { name: 'BadManLeu', league: 'SSF', className: 'Juggernaut', level: 80, experience: 0 },
+      gearStats: { strength: 200, dexterity: 150, intelligence: 500 },
+      allocatedHashes: [36582],
+      ascendancyNodes: [{ name: 'Undeniable' }],
+      equipped: [
+        {
+          id: 'w1',
+          inventoryId: 'Weapon',
+          name: 'Imperial Claw',
+          baseType: 'Imperial Claw',
+          typeLine: 'Imperial Claw',
+          frameType: 2,
+          ilvl: 84,
+          properties: [
+            { name: 'Critical Strike Chance', value: '8.00%' },
+            { name: 'Attacks per Second', value: '1.80' }
+          ],
+          explicitMods: ['+450 to Accuracy Rating', '+35% to Global Critical Strike Multiplier']
+        },
+        {
+          id: 'f-dia',
+          inventoryId: 'Flask',
+          name: '',
+          baseType: 'Diamond Flask',
+          typeLine: 'Diamond Flask of Incision',
+          frameType: 1,
+          ilvl: 84,
+          explicitMods: ['50% increased Critical Strike Chance during Effect']
+        }
+      ]
+    });
+
+    const cfgOff = { ...buildDefaultCalcConfig(snap), flasksActive: false };
+    const cfgOn = { ...buildDefaultCalcConfig(snap), flasksActive: true };
+    const off = calculateCharacterStats(snap, cfgOff);
+    const on = calculateCharacterStats(snap, cfgOn);
+
+    assert.ok(off.offense.accuracy > 2000, 'Undeniable + Gear flat accuracy should push Accuracy well above 2,000');
+    assert.equal(off.offense.critMultiPct, 185, '150% base + 35% gear crit multi = 185%');
+    assert.ok(on.offense.critChancePct > off.offense.critChancePct * 1.8, 'Diamond Flask + Crit suffix should boost Crit Chance');
   });
 });

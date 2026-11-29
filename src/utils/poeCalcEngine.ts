@@ -79,11 +79,17 @@ export interface PoeCalcBreakdown {
     weaponBaseCrit: number;
     accuracy: number;
     hitChancePct: number;
+    hitsCantBeEvaded: boolean;
+    critChancePct: number;
+    critMultiPct: number;
+    accuracyTips: string[];
     frenzyMoreDmgPct: number;
     frenzySpeedPct: number;
     powerIncCritPct: number;
     precisionCritPct: number;
     precisionAccuracy: number;
+    flaskIncCritPct: number;
+    flaskIncAccPct: number;
     totalSpeedBonusPct: number;
   };
   attributes: {
@@ -568,6 +574,8 @@ export function calculateCharacterStats(
   let flaskMaxLight = 0;
   let flaskSuppress = 0;
   let flaskMoveSpeed = 0;
+  let flaskIncCritPct = 0;
+  let flaskIncAccPct = 0;
   let hasProgenesis = false;
   let progenesisEffMult = 1;
 
@@ -614,6 +622,7 @@ export function calculateCharacterStats(
         flaskLightRes += biRes;
       }
       if (fName.includes('quicksilver flask')) flaskMoveSpeed += Math.floor(40 * effMult);
+      if (fName.includes('diamond flask')) flaskIncCritPct += Math.floor(100 * effMult);
       if (fName.includes('progenesis')) {
         hasProgenesis = true;
         progenesisEffMult = effMult;
@@ -626,6 +635,10 @@ export function calculateCharacterStats(
         if (evM) flaskIncEvasion += Math.floor(Number(evM[1]) * effMult);
         const msM = m.match(/(\d+)% increased Movement Speed during Effect/i);
         if (msM) flaskMoveSpeed += Math.floor(Number(msM[1]) * effMult);
+        const critM = m.match(/(\d+)% increased Critical Strike Chance during Effect/i);
+        if (critM) flaskIncCritPct += Math.floor(Number(critM[1]) * effMult);
+        const accM = m.match(/(\d+)% increased Accuracy Rating during Effect/i);
+        if (accM) flaskIncAccPct += Math.floor(Number(accM[1]) * effMult);
         const allResM = m.match(/\+(\d+)% to all Elemental Resistances during Effect/i);
         if (allResM) {
           const rv = Math.floor(Number(allResM[1]) * effMult);
@@ -964,15 +977,78 @@ export function calculateCharacterStats(
   const precisionAccuracy = isAuraOn('Precision') ? Math.round(45 + precLvl * 33.3) : 0;
   const precisionCritPct = isAuraOn('Precision') ? Math.round(20 + precLvl * 1.9) : 0;
 
-  // Player Accuracy = Dex * 2 + Precision + Level base (~2 * level)
-  const accuracy = dexterity * 2 + lvl * 2 + precisionAccuracy;
+  // Parse Gear, Jewel & Passive Accuracy + Critical Strike modifiers
+  let flatAccFromGear = 0;
+  let incAccFromGear = 0;
+  let flatCritFromGear = 0;
+  let incCritFromGear = 0;
+  let critMultiFromGear = 0;
+  let hitsCantBeEvaded = false;
+
+  const nonFlaskGearAndJewels = [
+    ...(snap.equipped || []).filter((it) => it.inventoryId !== 'Flask'),
+    ...(snap.jewels?.base || []),
+    ...(snap.jewels?.cluster || []),
+    ...(snap.jewels?.abyss || [])
+  ];
+
+  for (const item of nonFlaskGearAndJewels) {
+    const isMainOrOffWeapon = item.inventoryId === 'Weapon' || item.inventoryId === 'Offhand';
+    const mods = [
+      ...(item.implicitMods || []),
+      ...(item.explicitMods || []),
+      ...(item.craftedMods || []),
+      ...(item.enchantMods || []),
+      ...(item.fracturedMods || [])
+    ];
+    for (const rawMod of mods) {
+      if (/hits can't be evaded/i.test(rawMod)) {
+        hitsCantBeEvaded = true;
+      }
+      const flatAccM = rawMod.match(/\+(\d+) to Accuracy Rating\b/i);
+      if (flatAccM) flatAccFromGear += Number(flatAccM[1]);
+
+      const incAccM = rawMod.match(/(\d+)% increased (?:Global )?Accuracy Rating\b/i);
+      if (incAccM) incAccFromGear += Number(incAccM[1]);
+
+      const flatCritM = rawMod.match(/\+(\d+(?:\.\d+)?)% to Critical Strike Chance\b/i);
+      if (flatCritM && !isMainOrOffWeapon) flatCritFromGear += Number(flatCritM[1]);
+
+      const incCritM = rawMod.match(
+        /(\d+)% increased (?:Global |Melee |Attack |Spell )?Critical Strike Chance\b/i
+      );
+      // Skip local weapon % increased crit since weaponBaseCrit already includes local weapon crit
+      if (incCritM && !(isMainOrOffWeapon && !/global/i.test(rawMod))) {
+        incCritFromGear += Number(incCritM[1]);
+      }
+
+      const critMultiM = rawMod.match(
+        /\+(\d+)% to (?:Global |Melee |Attack |Spell |Weapon )?Critical Strike Multiplier\b/i
+      );
+      if (critMultiM) critMultiFromGear += Number(critMultiM[1]);
+    }
+  }
+
+  // Juggernaut's Undeniable Ascendancy: +500 flat Accuracy + 2 Accuracy per Strength + 30% inc Accuracy
+  const hasUndeniable =
+    (snap.passives?.ascendancyNodes || []).some((n) => /undeniable/i.test(n.name || '')) ||
+    (snap.passives?.keystones || []).some((k) => /undeniable/i.test(k.name || '')) ||
+    (snap.passives?.allocatedHashes || []).includes(36582);
+  const undeniableFlatAcc = hasUndeniable ? 500 + strength * 2 : 0;
+  const undeniableIncAcc = hasUndeniable ? 30 : 0;
+
+  // Player Accuracy = (Dex * 2 + Level * 2 + Precision + Gear/Jewels + Undeniable) * (1 + incAcc / 100)
+  const rawFlatAccuracy = dexterity * 2 + lvl * 2 + precisionAccuracy + flatAccFromGear + undeniableFlatAcc;
+  const totalIncAccuracyPct = incAccFromGear + undeniableIncAcc + flaskIncAccPct;
+  const accuracy = Math.round(rawFlatAccuracy * (1 + totalIncAccuracyPct / 100));
   const enemyEvasion = config.enemyPreset === 'uber_85' ? 11000 : 10143;
   const rawHitChance = (accuracy / (accuracy + Math.pow(enemyEvasion / 5, 0.9))) * 125;
   const traits = detectBuildTraits(snap, mainSkill?.name || '');
-  // Resolute Technique guarantees 100% Hit Chance (Hits can't be Evaded)
-  const hitChancePct = traits.isResoluteTechnique
-    ? 100
-    : Math.round(Math.max(5, Math.min(100, rawHitChance)));
+  // Resolute Technique or "Hits can't be Evaded" guarantees 100% Hit Chance
+  const hitChancePct =
+    traits.isResoluteTechnique || hitsCantBeEvaded
+      ? 100
+      : Math.round(Math.max(5, Math.min(100, rawHitChance)));
 
   const frenzyCount = config.useFrenzyCharges ? Math.max(0, Math.min(12, config.frenzyCharges)) : 0;
   const powerCount = config.usePowerCharges ? Math.max(0, Math.min(12, config.powerCharges)) : 0;
@@ -980,6 +1056,58 @@ export function calculateCharacterStats(
   const frenzySpeedPct = frenzyCount * 4;
   const powerIncCritPct = traits.isResoluteTechnique ? 0 : powerCount * 50;
   const totalSpeedBonusPct = frenzySpeedPct + (config.onslaught ? 20 : 0) + (isAuraOn('Haste') ? 24 : 0);
+
+  // Critical Strike Chance & Multiplier (Weapon Base + Supports + Assassin's Mark + Charges + Precision + Flasks + Gear)
+  const mainSupports = mainSkill?.supports || [];
+  const hasIncCritStrikes = mainSupports.some((s) => /increased critical strikes/i.test(s.name));
+  const hasIncCritDmg = mainSupports.some((s) => /increased critical damage/i.test(s.name));
+  const hasNightblade = mainSupports.some((s) => /nightblade/i.test(s.name));
+  const hasAssassinsMark = detectedCurses.some((c) => /assassin's mark/i.test(c));
+
+  const baseCritChance =
+    (weaponBaseCrit || 5) +
+    flatCritFromGear +
+    (hasIncCritStrikes ? 2.0 : 0) +
+    (hasAssassinsMark ? 1.5 : 0);
+  const totalIncCritPct =
+    powerIncCritPct +
+    precisionCritPct +
+    flaskIncCritPct +
+    incCritFromGear +
+    (hasIncCritStrikes ? 108 : 0);
+  const effectiveCritRaw = baseCritChance * (1 + totalIncCritPct / 100) * (hitChancePct / 100);
+  const critChancePct = traits.isResoluteTechnique
+    ? 0
+    : Math.round(Math.max(0, Math.min(100, effectiveCritRaw)) * 10) / 10;
+
+  const critMultiPct =
+    traits.isResoluteTechnique || traits.isElementalOverload
+      ? 100
+      : Math.round(
+          150 +
+            critMultiFromGear +
+            (hasAssassinsMark ? 39 : 0) +
+            (hasIncCritDmg ? 139 : 0) +
+            (hasNightblade ? 98 : 0)
+        );
+
+  // Tailored Accuracy Tips when Hit Chance < 98% on an Attack build
+  const accuracyTips: string[] = [];
+  if (!traits.isResoluteTechnique && !hitsCantBeEvaded && !traits.isSpellOrMinionOrDot && hitChancePct < 98) {
+    if (!precGem) {
+      accuracyTips.push('Socket Precision (Lv 20 gives +715 flat Accuracy & +58% Crit Chance).');
+    } else if (!isAuraOn('Precision')) {
+      accuracyTips.push('Toggle Precision ON in the Config tab (+715 flat Accuracy at Lv 20).');
+    }
+    if (!config.flasksActive) {
+      accuracyTips.push('Flasks are OFF by default (like PoB) — toggle Flasks Active in Config to include flask buffs.');
+    }
+    accuracyTips.push('Craft "Hits can\'t be Evaded" on your weapon (Vagan veiled bench craft) for instant 100% Hit Chance.');
+    accuracyTips.push('Take the +500 Accuracy Mastery or roll T1–T2 flat Accuracy (+400–600) on Gloves, Helmet, or Rings.');
+    if (clsKey.includes('juggernaut') && !hasUndeniable) {
+      accuracyTips.push('Allocate Juggernaut\'s Undeniable ascendancy (+500 Acc & +2 Acc per Strength).');
+    }
+  }
 
   return {
     isCI,
@@ -997,11 +1125,17 @@ export function calculateCharacterStats(
       weaponBaseCrit,
       accuracy,
       hitChancePct,
+      hitsCantBeEvaded,
+      critChancePct,
+      critMultiPct,
+      accuracyTips,
       frenzyMoreDmgPct,
       frenzySpeedPct,
       powerIncCritPct,
       precisionCritPct,
       precisionAccuracy,
+      flaskIncCritPct,
+      flaskIncAccPct,
       totalSpeedBonusPct
     },
     attributes: { strength, dexterity, intelligence },
