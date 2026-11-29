@@ -1418,6 +1418,45 @@ export const CharacterPaperdollView: React.FC<CharacterPaperdollViewProps> = ({
                 </div>
               </div>
 
+              {/* Covens of Umbra (3.30) Wickerman Viscera Tray (4 Borrowed-Power Slots) */}
+              {activeSnapshot && (() => {
+                const visceraSlots = [
+                  { id: 'VisceraHead', label: 'Head' },
+                  { id: 'VisceraBody', label: 'Torso' },
+                  { id: 'VisceraArm', label: 'Upper Limb' },
+                  { id: 'VisceraLeg', label: 'Lower Limb' }
+                ] as const;
+                const equippedVisceraCount = visceraSlots.filter((vs) => Boolean(slotItem(vs.id))).length;
+                return (
+                  <div className="pt-3 border-t border-fuchsia-500/25 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-fuchsia-300 flex items-center gap-1.5">
+                        <Sparkles className="w-3 h-3 text-fuchsia-400" />
+                        <span>Wickerman Viscera — Covens of Umbra ({equippedVisceraCount}/4)</span>
+                      </div>
+                      {equippedVisceraCount === 0 && (
+                        <span className="text-[9px] font-mono text-slate-500">
+                          Re-sync gear after socketing Viscera
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {visceraSlots.map((vs) => {
+                        const vItem = slotItem(vs.id);
+                        return (
+                          <div key={vs.id} className="space-y-1">
+                            {renderSlot(vItem, vs.label, 'h-16')}
+                            <div className="text-[9px] font-mono text-center truncate text-fuchsia-200/80">
+                              {vItem ? vItem.name || vItem.baseType : vs.label}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Cluster Jewels, Base Jewels & Abyss Jewels Strip (poe.ninja style) */}
               {activeSnapshot && (
                 <div className="pt-3 border-t border-amber-500/20 grid grid-cols-1 sm:grid-cols-3 gap-3">

@@ -400,10 +400,14 @@ export async function handleAssetRoutes(ctx: AssetRouteContext): Promise<Respons
         return 'W';
       };
 
-      const rawItems: any[] = Array.isArray(itemsData.items) ? itemsData.items : [];
+      const rawItems: any[] = [
+        ...(Array.isArray(itemsData.items) ? itemsData.items : []),
+        ...(Array.isArray(itemsData.wickerman) ? itemsData.wickerman : [])
+      ];
       const equippedSlots = new Set([
         'Weapon', 'Offhand', 'Weapon2', 'Offhand2', 'Helm', 'BodyArmour',
-        'Amulet', 'Ring', 'Ring2', 'Gloves', 'Belt', 'Boots', 'Flask', 'Trinket'
+        'Amulet', 'Ring', 'Ring2', 'Ring3', 'Gloves', 'Belt', 'Boots', 'Flask', 'Trinket',
+        'VisceraHead', 'VisceraBody', 'VisceraArm', 'VisceraLeg'
       ]);
 
       const equipped: any[] = [];

@@ -394,4 +394,31 @@ describe('PoE Calc Engine — 10-Archetype Keystone & Mechanics Regression Suite
     assert.equal(off.offense.critMultiPct, 185, '150% base + 35% gear crit multi = 185%');
     assert.ok(on.offense.critChancePct > off.offense.critChancePct * 1.8, 'Diamond Flask + Crit suffix should boost Crit Chance');
   });
+
+  it('14. Covens of Umbra Wickerman Viscera slots contribute borrowed-power Accuracy & Crit stats', () => {
+    const baseSnap = makeSnap({
+      gearStats: { strength: 100, dexterity: 100, intelligence: 100 },
+      equipped: []
+    });
+    const visceraSnap = makeSnap({
+      gearStats: { strength: 100, dexterity: 100, intelligence: 100 },
+      equipped: [
+        {
+          id: 'v-head',
+          inventoryId: 'VisceraHead',
+          name: 'Greater Umbral Skull',
+          baseType: 'Viscera Head',
+          typeLine: 'Viscera Head',
+          frameType: 2,
+          ilvl: 84,
+          explicitMods: ['+350 to Accuracy Rating', '+25% to Global Critical Strike Multiplier']
+        }
+      ]
+    });
+
+    const baseCalc = calculateCharacterStats(baseSnap, buildDefaultCalcConfig(baseSnap));
+    const visceraCalc = calculateCharacterStats(visceraSnap, buildDefaultCalcConfig(visceraSnap));
+    assert.equal(visceraCalc.offense.accuracy, baseCalc.offense.accuracy + 350);
+    assert.equal(visceraCalc.offense.critMultiPct, baseCalc.offense.critMultiPct + 25);
+  });
 });

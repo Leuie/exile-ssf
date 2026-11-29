@@ -43,7 +43,12 @@ const SLOT_TO_POB_NAME: Record<string, string> = {
   Amulet: 'Amulet',
   Ring: 'Ring 1',
   Ring2: 'Ring 2',
-  Belt: 'Belt'
+  Ring3: 'Ring 3',
+  Belt: 'Belt',
+  VisceraHead: 'Head',
+  VisceraBody: 'Body',
+  VisceraArm: 'Arm',
+  VisceraLeg: 'Leg'
 };
 
 const RARITY_BY_FRAME: Record<number, string> = {
