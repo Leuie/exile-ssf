@@ -20,7 +20,8 @@ import {
   LIGHTNING_ARROW_FULL_GUIDE,
   PENANCE_BRAND_FULL_GUIDE,
   HOLY_RELIC_FULL_GUIDE,
-  ARCHMAGE_ICE_NOVA_FULL_GUIDE
+  ARCHMAGE_ICE_NOVA_FULL_GUIDE,
+  FACEBREAKER_LUMINARY_FULL_GUIDE
 } from './fullGuideContents';
 
 
@@ -908,6 +909,28 @@ export const INITIAL_COMMUNITY_GUIDES: CommunityGuide[] = [
     tags: ['3.30', 'Lightning Arrow', 'Deadeye', 'Storm Rain', 'Bow', 'Omniscience'],
     slug: 'lightning-arrow',
     fullGuideMarkdown: LIGHTNING_ARROW_FULL_GUIDE
+  },
+  {
+    id: 'guide-facebreaker-luminary-ssf',
+    title: 'Facebreaker Luminary (3.30 Early-Swap SSF Guide)',
+    authorName: 'Exile SSF (Adapted from Shayd / Maxroll)',
+    authorDiscord: '@leuie',
+    className: 'Scion',
+    ascendancy: 'Luminary',
+    playstyle: 'Unarmed Slam (Earthshatter) + Mercenary Rallying Cry Funnel',
+    starterRating: 0,
+    isSsfStarter: true,
+    uniqueDependency: '1 Farmable Unique',
+    pobCodeOrUrl: 'https://maxroll.gg/poe/build-guides/facebreaker-luminary-league-starter',
+    levelingNotes: 'Equip Facebreaker as early as Level 16 (Act 2) once you have 25–35+ flat phys across 2x Iron Rings, Rustic Sash, and Herald of Purity, or level with 2H Axe Sunder until Facebreaker drops/gambles from Gwennen. Take Noble Blood in Normal Lab (Lv 33), hire a Swiftblade Mercenary with Rallying Cry, and craft them a high-pDPS 2H Axe via the Rustic Sash vendor recipe for a massive damage spike.',
+    endgameNotes: 'Transition to 6-link Earthshatter + Autoexertion warcry detonation with Loyal Bodyguard (20% hit damage taken by your Mercenary) and Bestowed Knighthood (+50% non-curse aura effect & Taunt). Craft an 800–1,000+ pDPS 2H Axe for your Mercenary via Rog/Contempt Essences, equip Kaom\'s Binding on them, and stack flat phys Steel Rings + Wickerman Viscera.',
+    requiredUniques: ['Facebreaker', "Kaom's Binding", "Great Old One's Ward", 'Deidbell', 'Abyssus'],
+    atlasFocus: ['Expedition (Gwennen & Rog)', 'Essences (Contempt & Greed)', 'Harvest', 'Betrayal'],
+    upvotes: 0,
+    createdAt: '3.30 SSF Guide',
+    tags: ['3.30', 'Facebreaker', 'Luminary', 'Scion', 'Earthshatter', 'SSF', 'Mercenary', 'Wickerman'],
+    slug: 'facebreaker-luminary',
+    fullGuideMarkdown: FACEBREAKER_LUMINARY_FULL_GUIDE
   }
 ];
 

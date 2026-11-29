@@ -493,3 +493,148 @@ Socketing Frostbolt + Greater Multiple Projectiles + Faster Casting inside Kitav
 * **6 Link Engine:** Ice Nova of Frostbolts + Archmage Support + Spell Echo Support + Lightning Penetration + Awakened Added Lightning + Inspiration.
 * **Kitava Thirst (4 Link):** Frostbolt + Greater Multiple Projectiles + Faster Casting + Arcane Surge.
 `;
+
+export const FACEBREAKER_LUMINARY_FULL_GUIDE = `# Facebreaker Luminary (3.30 SSF Guide — Early Unarmed Swap & Breakpoints)
+
+Complete Solo Self-Found (SSF) progression guide for **Facebreaker Luminary** in **Path of Exile 3.30: Covens of Umbra**, ported and expanded from [Shayd's Facebreaker Luminary League Starter on Maxroll](https://maxroll.gg/poe/build-guides/facebreaker-luminary-league-starter) with dedicated **early-swap SSF breakpoints**, **Mercenary gearing**, **target farming**, and **Wickerman Viscera** priorities.
+
+## Chapter 1: How the Facebreaker Luminary Engine Works
+
+The **Facebreaker Luminary** pairs Scion's **Luminary** Ascendancy with **Facebreaker** unique gloves (**600% to 800% more Physical Damage with Unarmed Attacks**). Normally, unarmed builds struggle to scale enough flat physical damage in SSF—but Luminary completely breaks that ceiling:
+
+* **Mercenary Rallying Cry Funnel:** By permanently hiring a **Swiftblade Mercenary** who casts **Rallying Cry**, your character receives a massive chunk of flat added physical damage scaled directly off your Mercenary's two-handed weapon.
+* **Two-Handed Damage + Shield Defense:** Because you are unarmed, you multiply that flat physical damage by Facebreaker's massive "more" multiplier while still equipping a **high-Armour Shield** for Block, Spell Block, Life, and Resistances.
+* **Built-In Tankiness:** **Loyal Bodyguard** offloads 20% of hit damage onto your Mercenary's life pool (when their life exceeds yours), and **Bestowed Knighthood** adds Mercenary Taunt on hit plus **50% increased effect of non-curse auras**.
+
+### Luminary Ascendancy Order (SSF)
+
+1. **Normal Lab (Lv ~33) — Noble Blood:** Unlocks permanent Mercenary hiring and full gear customization. Immediately hire a **Swiftblade** (or Rallying Cry) Mercenary and hand them your highest-pDPS 2-Handed Axe or Mace.
+2. **Cruel Lab (Lv ~55) — Legendary Arms:** Lets your Mercenary equip Unique items (weapons, belts like *Kaom's Binding*, helmets, shields, jewellery) and grants **8% more damage per Unique equipped**.
+3. **Merciless Lab (Lv ~68) — Loyal Bodyguard:** 20% of damage from hits is taken from your Mercenary's life before you (while their life is higher than yours); otherwise 40% of damage they take is recouped as life.
+4. **Eternal / Uber Lab (Lv ~78+) — Bestowed Knighthood:** Your Mercenary Taunts on hit and grants **50% increased effect of non-curse auras** from skills.
+
+---
+
+## Chapter 2: Earliest Possible Facebreaker Swap — SSF Breakpoints
+
+You can equip **Facebreaker** as early as **Level 16 (Act 2)** if you already have a pair in SSF (or swap the moment you drop/gamble one). Follow these exact breakpoints so your damage never stalls:
+
+### Breakpoint 1: Level 16 — Act 2 Early Facebreaker Swap
+* **Required Item:** Any **Facebreaker** (even a 600% roll destroys the campaign).
+* **Flat Phys Threshold:** Aim for **25–35+ total flat added physical damage** before unequipping your weapon:
+  * **2x Iron Rings** (vendor or blue-rolled with flat phys / Essence of Contempt).
+  * **Rustic Sash** (12–24% increased Global Physical Damage implicit) or **Meginord's Girdle** if found.
+  * **Herald of Purity** (Act 2, Lv 16) — **mandatory early flat physical damage** for unarmed attacks!
+* **Skill Setup (Lv 16):** **Earthshatter** (or **Sunder** for linear campaign clear — note: Earthshatter works Unarmed!) + **Melee Physical Damage** + **Ruthless / Added Fire** + **Close Combat / Maim**.
+* **Keystone Priority:** Path straight to **Resolute Technique** early so you have **100% Hit Chance** with zero Accuracy rolls needed on gear.
+
+### Breakpoint 2: Level 33 — Normal Lab & Mercenary Power Spike
+* Allocate **Noble Blood** and recruit a **Swiftblade Mercenary** with **Rallying Cry**.
+* **Craft Your Mercenary's Weapon Immediately:** Use the **Rustic Sash Vendor Recipe** (*2H Axe/Mace + Rare Rustic Sash + Blacksmith's Whetstone*) every 10–12 levels to keep their flat physical damage huge.
+* **Damage Check:** As soon as your Mercenary's Rallying Cry is active, your unarmed tooltip jumps by **3x–5x**, melting Acts 4 through 10 effortlessly.
+
+### Breakpoint 3: Level 55 — Cruel Lab & Mercenary Uniques
+* Allocate **Legendary Arms**.
+* Hand your Mercenary any high-pDPS unique 2H weapon you find (*Tidebreaker*, *Marohi Erqi*, *Hezmana's Bloodlust*, *Kaom's Primacy*) or a high-pDPS rare 2H Axe/Mace.
+* **Defensive Breakpoint for Acts 6–10:** Cap Elemental Resistances (**75% / 75% / 75%** after Act 5 Kitava), **2,500+ Life**, and equip a **high-Armour Shield** with Life + Resistances.
+
+### Breakpoint 4: Level 68–75 — White & Yellow Maps (Earthshatter Warcry Loop)
+* Allocate **Loyal Bodyguard** in Merciless Lab.
+* **Mercenary Life Rule:** Keep your Mercenary's maximum life **higher than yours** (stack flat Life + % Life + capped resists on their gear) so Loyal Bodyguard's **20% hit damage redirect** stays active 100% of the time.
+* **Player Stat Targets:**
+  * **Life:** 4,200+
+  * **Armour:** 15,000+ (with Determination + Granite Flask)
+  * **Hit Chance:** 100% via **Resolute Technique**
+  * **Resistances:** 75% All Ele, 0%+ Chaos
+  * **5-Link or 6-Link Body Armour:** Earthshatter + Brutality + Melee Physical Damage + Fist of War + Impale + Fortify (or Pulverise).
+
+### Breakpoint 5: Level 88+ — Red Maps, 4 Voidstones & Endgame
+* Allocate **Bestowed Knighthood** in Eternal Lab.
+* **Player Stat Targets:**
+  * **Life:** 5,800–6,500+
+  * **Armour:** 28,000–40,000+
+  * **Block / Spell Block:** 50–75% Attack Block & 40–65% Spell Block (Shield nodes + **Versatile Combatant** or Tempest Shield).
+  * **Chaos Resistance:** 50–75%.
+  * **Mercenary Weapon:** **800–1,000+ pDPS** 2-Handed Axe/Mace (Rog / Essence of Contempt / Harvest Reforge Phys) + **Kaom's Binding** belt (25% of nearby enemy Physical Damage converted to Fire).
+
+---
+
+## Chapter 3: SSF Target Farming — How to Acquire Facebreaker & Core Uniques
+
+If you are league-starting fresh SSF without Facebreaker in your stash yet, **level as 2H Axe Sunder / Earthshatter** using the Rustic Sash vendor recipe while targeting these sources:
+
+* **Facebreaker (Strapped Mitts — Req Lv 16):**
+  * **Gwennen Expedition Gambling (Best SSF Method):** Buy **Strapped Mitts** bases from Gwennen. Because Strapped Mitts is a low-level base with a tiny unique pool, it is one of the fastest targetable uniques in SSF.
+  * **Chance Orbs:** Keep a stash of white **Strapped Mitts** and hit them with Chance/Scour orbs early.
+  * **Ancient Orbs on Low-iLvl Gloves:** Using Ancient Orbs on low item-level (ilvl 16–30) unique gloves restricts the outcome pool heavily toward Facebreaker.
+  * **Heist Unique Chests & Rogue Exiles:** Run early Lockpicking / Brute Force contracts and ghosted/titanic exiles for raw unique volume.
+* **High-Impact Optional SSF Uniques:**
+  * **Kaom's Binding (Mercenary Belt):** Converts 25% of nearby enemies' Physical Damage to Fire — massive physical max-hit upgrade for both you and your Mercenary.
+  * **Great Old One's Ward (Shield):** Grants huge flat Physical Damage to Attacks, Attack Speed, Life, and Spell Block — an incredible early-to-mid endgame shield for Facebreaker.
+  * **Deidbell / Deidbellow (Helmet):** Strong early flat physical damage and Warcry synergy before you craft a rare Armour/Life/Eldritch helm.
+  * **Abyssus (Endgame Glass-to-Tank Helmet):** Insane flat physical damage multiplier. **Warning:** Do NOT equip Abyssus in SSF until you have **Loyal Bodyguard**, **Kaom's Binding** on your Mercenary, **4+ Endurance Charges**, and **25,000+ Armour**.
+  * **Ryslatha's Coil (Endgame Belt):** Best-in-slot physical attack scaling belt if you chance or drop one.
+
+---
+
+## Chapter 4: Step-by-Step SSF Crafting (Player & Mercenary)
+
+### 1. Mercenary's 2-Handed Weapon (Your #1 DPS Craft!)
+* **Base:** Item Level 83+ **Karui Chopper**, **Despot Axe**, **Vaal Axe**, or **Piledriver**.
+* **Method:** Spam **Deafening/Shrieking Essence of Contempt** (flat phys) until you hit a high **% increased Physical Damage** roll (or hybrid phys/accuracy), then benchcraft the missing **% Physical Damage** or **Attack Speed**.
+* **Rog Expedition:** Always check Rog for high-ilvl 2H Axes/Maces—Rog prints 750–950 pDPS weapons in SSF with zero Essence burn.
+
+### 2. Player Jewellery (Steel Rings / Iron Rings & Amulet)
+* **Base:** **Steel Rings** (ilvl 80+ for flat phys implicit) or **Iron Rings** early.
+* **Method:** Craft with **Essence of Contempt** for guaranteed Tier 1–2 Added Physical Damage to Attacks, aiming for Life + Resistances + open prefix for **-Mana Cost of Non-Channelling Skills** (Elreon unveil).
+
+### 3. Player Shield (Colossal / Pinnacle Tower Shield)
+* **Method:** Roll with **Essence of Greed** (Life) or **Harvest Reforge Physical / Defence** for high Armour (1,800+), Life (100+), and **+Chance to Block**.
+* **Endgame Upgrade:** Shaper-influenced Tower Shield rolled with **Harvest Reforge Life** for **Recover 5% of Life when you Block**.
+
+### 4. Player Body Armour & Boots
+* **Body Armour:** High-ilvl **Royal Plate** or **Glorious Plate** rolled with Essence of Greed / Dense Fossils for 3,000+ Armour, 130+ Life, and **Physical Damage Reduction %**. Add **Eldritch Implicits** for **Determination Aura Effect** and **Pride Aura Effect / Max Res**.
+* **Mercenary Gear:** Prioritize **Life, Chaos Resistance, Capped Elemental Resistances, Life Regeneration, and Warcry Cooldown Recovery** so your bodyguard never dies in T16/T17 maps.
+
+---
+
+## Chapter 5: 3.30 Covens of Umbra — Wickerman Viscera Priorities
+
+Because Facebreaker multiplies every single point of flat physical damage, your 4 **Wickerman Viscera** slots (**Head, Torso, Upper Limb, Lower Limb**) are huge borrowed power in 3.30 SSF:
+
+* **Offensive Priorities:** Flat Added Physical Damage to Attacks, Increased Physical Damage, Impale Effect, Attack Speed, and Warcry Cooldown Recovery / Effect.
+* **Defensive Priorities:** Maximum Life, % Increased Armour, Additional Physical Damage Reduction, Maximum Elemental Resistances, and Life Regeneration.
+* **Tip:** Use the **3-to-1 Viscera Vendor Recipe** (Patch 3.30.0c+) to recycle surplus low-tier Viscera into higher-tier upgrades while progressing your Atlas.
+
+---
+
+## Chapter 6: Gem Links & Warcry Detonation Loop
+
+* **Main 6-Link (Earthshatter — Unarmed):**
+  * **Earthshatter** + **Brutality Support** + **Melee Physical Damage Support** + **Fist of War Support** + **Impale Support** + **Fortify Support** *(swap Fortify for Pulverise or Overexertion once Fortify is solved on tree/mastery)*.
+* **Automated Warcry Detonation (4-Link):**
+  * **Autoexertion** + **Intimidating Cry** + **Seismic Cry** + **General's Cry** *(shatters Earthshatter spikes automatically on cooldown for smooth radial clear)*.
+* **Manual Utility Warcry:**
+  * **Enduring Cry** + **Urgent Orders Support** *(instant Endurance Charges + burst Life Regeneration)*.
+* **Auras & Buffs:**
+  * **Early / Campaign:** **Herald of Purity** + **Determination** + **Blood and Sand**.
+  * **Maps / Endgame:** **Pride** + **Determination** + **Blood and Sand** *(+ Tempest Shield if scaling Spell Block)*.
+* **Movement, Guard & Curse:**
+  * **Shield Charge** + **Faster Attacks Support** + **Frostblink** (gap crossing).
+  * **Molten Shell** + **Automation** *(remember: Automation is an active skill gem)*.
+  * **Vulnerability** (self-cast on bosses or Battlemage's Cry / Curse-on-Hit ring).
+
+---
+
+## Chapter 7: SSF Atlas Strategy & Pantheons
+
+* **Atlas Tree Core:**
+  * **Expedition:** Mandatory early — **Gwennen** for Facebreaker Strapped Mitts, **Rog** for Mercenary 2H Axe and Steel Rings, **Tujen** for raw currency & GCPs.
+  * **Essences:** Farm **Essence of Contempt** (flat phys on rings/amulet/Mercenary axe) and **Essence of Greed** (Life on shield/chest/helm).
+  * **Harvest:** Reforge Physical for Mercenary weapons & Reforge Chaos to cap Chaos Resistance.
+  * **Betrayal (Syndicate):** Unlock **-Mana Cost of Non-Channelling Skills** on rings/amulet (Elreon) and **Phys Taken as Fire** on Helmet (Korell).
+* **Pantheons:**
+  * **Major:** **Soul of the Brine King** (Freeze immunity + stun avoidance) or **Soul of Solaris** (boss crit & physical mitigation).
+  * **Minor:** **Soul of Gruthkul** (up to 5% extra Physical Damage Reduction) or **Soul of Tukohama** (stationary PDR & life regen during slam windups).
+`;
+

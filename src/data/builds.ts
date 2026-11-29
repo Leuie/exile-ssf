@@ -2,6 +2,61 @@ import type { SSFBuild } from '../types';
 
 export const SSF_BUILDS: SSFBuild[] = [
   {
+    id: 'facebreaker-luminary-ssf',
+    name: 'Facebreaker Luminary (Earthshatter + Mercenary Rallying Cry)',
+    class: 'Scion',
+    ascendancy: 'Luminary',
+    creator: 'Exile SSF (Adapted from Shayd / Maxroll)',
+    creatorUrl: 'https://maxroll.gg/poe/build-guides/facebreaker-luminary-league-starter',
+    pobUrl: 'https://maxroll.gg/poe/build-guides/facebreaker-luminary-league-starter',
+    ssfViabilityScore: 9.2,
+    uniqueDependency: '1 Farmable Unique',
+    playstyle: 'Melee',
+    summary: '3.30 Covens of Umbra powerhouse pairing Scion\'s Luminary Ascendancy with Facebreaker unarmed scaling. Your Swiftblade Mercenary casts Rallying Cry off a massive Rog/Essence-crafted 2H Axe to funnel huge flat physical damage into your unarmed Earthshatter slams while you wear a high-Armour Shield and offload 20% of hit damage via Loyal Bodyguard.',
+    pros: [
+      'Can swap to Facebreaker as early as Level 16 (Act 2) with 2x Iron Rings + Herald of Purity',
+      'Massive 2H weapon damage scaling while keeping full Shield Block & Armour defenses',
+      'Loyal Bodyguard (20% damage taken by Mercenary) + Bestowed Knighthood (+50% Aura Effect & Taunt)',
+      'Resolute Technique gives instant 100% Hit Chance with zero Accuracy investment',
+      'Full chapter-by-chapter SSF breakpoint guide hosted right on Exile SSF (/builds/facebreaker-luminary)'
+    ],
+    cons: [
+      'Requires finding or gambling Facebreaker (Strapped Mitts via Gwennen / Chance Orbs / low-ilvl Ancient Orbs) before going unarmed',
+      'Requires keeping your Mercenary\'s Life higher than yours and capping their resistances so Loyal Bodyguard stays active'
+    ],
+    levelingGems: [
+      'Acts 1–2 (Lv 1–15): Ground Slam / Sunder + Ruthless + Added Fire (2H Axe Rustic Sash vendor recipe)',
+      'Early Facebreaker Swap (Lv 16+): Earthshatter / Sunder + Melee Phys + Brutality + Fist of War + Herald of Purity',
+      'Normal Lab (Lv 33): Noble Blood -> Hire Swiftblade Mercenary (Rallying Cry) + Autoexertion Warcry detonation loop'
+    ],
+    keyCraftingSteps: [
+      'Mercenary 2H Axe (#1 DPS Craft): ilvl 83+ Karui Chopper / Vaal Axe via Essence of Contempt or Rog Expedition (750–1,000+ pDPS)',
+      'Player Rings & Amulet: Iron Rings early -> Steel Rings (ilvl 80+) with Essence of Contempt for T1–T2 Flat Phys + Life + -Mana Cost benchcraft',
+      'Player Shield: Colossal / Pinnacle Tower Shield with Essence of Greed for High Armour + Life + Block (Shaper Recover 5% Life on Block endgame)',
+      '3.30 Wickerman Viscera: Prioritize Flat Added Phys to Attacks, Life, Armour, and Warcry CDR across Head/Torso/Limb slots'
+    ],
+    targetUniquesOrCards: [
+      {
+        name: 'Facebreaker',
+        farmLocation: 'Gwennen Gambling (Strapped Mitts) / Chance Orbs / Low-ilvl Ancient Orbs / Heist',
+        poeWikiUrl: 'https://www.poewiki.net/wiki/Facebreaker',
+        poeDbUrl: 'https://poedb.tw/us/Facebreaker'
+      },
+      {
+        name: "Kaom's Binding",
+        farmLocation: 'Heavy Belt Gwennen / Heist / Random Drops (equip on Mercenary for 25% Phys-to-Fire)',
+        poeWikiUrl: 'https://www.poewiki.net/wiki/Kaom%27s_Binding',
+        poeDbUrl: 'https://poedb.tw/us/Kaoms_Binding'
+      },
+      {
+        name: "Great Old One's Ward",
+        farmLocation: 'Corrugated Buckler drops / Heist / Gwennen (strong flat phys + Spell Block shield)',
+        poeWikiUrl: 'https://www.poewiki.net/wiki/Great_Old_One%27s_Ward',
+        poeDbUrl: 'https://poedb.tw/us/Great_Old_Ones_Ward'
+      }
+    ]
+  },
+  {
     id: 'thyworm-srs-guardian-ssf',
     name: 'Summon Raging Spirits (SRS) Minion Guardian',
     class: 'Templar',
