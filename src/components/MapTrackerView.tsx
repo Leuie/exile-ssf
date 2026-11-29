@@ -1106,6 +1106,24 @@ export const MapTrackerView: React.FC<MapTrackerViewProps> = ({
         storageKey="map_tracker"
         widgets={[
           {
+            id: 'daily_mapping_calendar',
+            title: 'Daily Mapping Calendar',
+            icon: <Calendar className="w-3.5 h-3.5 text-cyan-400" />,
+            defaultSpan: 12,
+            render: () => (
+              <DailyMappingCalendar
+                runs={runs.map((r) => ({
+                  areaName: r.areaName,
+                  kind: r.kind,
+                  startedAtMs: r.enteredAtMs,
+                  durationSec: r.durationSec,
+                  areaLevel: r.areaLevel
+                }))}
+                savedSessions={savedSessions}
+              />
+            )
+          },
+          {
             id: 'kpis',
             title: 'Session Telemetry KPIs',
             icon: <Activity className="w-3.5 h-3.5 text-emerald-400" />,
@@ -1390,24 +1408,6 @@ export const MapTrackerView: React.FC<MapTrackerViewProps> = ({
                   </table>
                 </div>
               )
-          },
-          {
-            id: 'daily_mapping_calendar',
-            title: 'Daily Mapping Calendar',
-            icon: <Calendar className="w-3.5 h-3.5 text-cyan-400" />,
-            defaultSpan: 12,
-            render: () => (
-              <DailyMappingCalendar
-                runs={runs.map((r) => ({
-                  areaName: r.areaName,
-                  kind: r.kind,
-                  startedAtMs: r.enteredAtMs,
-                  durationSec: r.durationSec,
-                  areaLevel: r.areaLevel
-                }))}
-                savedSessions={savedSessions}
-              />
-            )
           },
           {
             id: 'client_telemetry_suite',
