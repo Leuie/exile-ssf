@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Sparkles,
   Maximize2,
@@ -11,7 +11,13 @@ import {
 } from 'lucide-react';
 import { buildPoeWikiUrl } from '../assets/assetEngine';
 import type { PaperdollItem, PaperdollGem } from './CharacterPaperdollView';
-import { OfficialPassiveTreeCanvas } from './OfficialPassiveTreeCanvas';
+import {
+  OfficialPassiveTreeCanvas,
+  loadOfficialSkillTreeGraph,
+  getOrLoadSpriteImage,
+  type SkillTreeGraphData,
+  type SpriteSheet
+} from './OfficialPassiveTreeCanvas';
 
 export interface ResolvedPassiveNode {
   id: number;
@@ -42,18 +48,126 @@ export interface CharacterPassiveTreeAndSkillsProps {
   onClearHover?: () => void;
 }
 
-function buildPassiveWikiIconUrl(nodeName: string): string {
-  const clean = (nodeName || '').trim().replace(/\s+/g, '_');
-  if (!clean) return '';
-  return `https://www.poewiki.net/wiki/Special:FilePath/${encodeURIComponent(clean)}_passive_skill_icon.png`;
+function findSpriteForIcon(
+  sprites: Record<string, SpriteSheet | null> | undefined,
+  iconPath: string,
+  kind: 'ascendancy' | 'keystone' | 'mastery'
+): { sheet: SpriteSheet; coord: { x: number; y: number; w: number; h: number } } | null {
+  if (!sprites || !iconPath) return null;
+  const preferredKeys =
+    kind === 'keystone'
+      ? ['keystoneActive', 'keystoneInactive', 'notableActive', 'normalActive']
+      : kind === 'ascendancy'
+      ? ['notableActive', 'normalActive', 'keystoneActive', 'notableInactive', 'normalInactive']
+      : ['masteryActive', 'mastery', 'notableActive', 'normalActive'];
+
+  for (const key of preferredKeys) {
+    const sheet = sprites[key];
+    const coord = sheet?.coords?.[iconPath];
+    if (sheet && coord) return { sheet, coord };
+  }
+  for (const sheet of Object.values(sprites)) {
+    const coord = sheet?.coords?.[iconPath];
+    if (sheet && coord) return { sheet, coord };
+  }
+  return null;
 }
 
 const PassiveNodeIcon: React.FC<{
   name: string;
+  iconPath?: string;
   kind: 'ascendancy' | 'keystone' | 'mastery';
-}> = ({ name, kind }) => {
-  const [failed, setFailed] = useState(false);
-  const src = buildPassiveWikiIconUrl(name);
+  sprites?: Record<string, SpriteSheet | null>;
+}> = ({ name, iconPath, kind, sprites }) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [tick, setTick] = useState(0);
+  const [rendered, setRendered] = useState(false);
+
+  const spriteMatch = useMemo(
+    () => findSpriteForIcon(sprites, iconPath || '', kind),
+    [sprites, iconPath, kind]
+  );
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !spriteMatch) {
+      setRendered(false);
+      return;
+    }
+
+    const bump = () => setTick((t) => t + 1);
+    const iconImg = getOrLoadSpriteImage(spriteMatch.sheet.url, bump);
+    const frameSheet = sprites?.frame || null;
+    const frameKey =
+      kind === 'keystone'
+        ? 'KeystoneFrameAllocated'
+        : kind === 'ascendancy'
+        ? 'AscendancyFrameLargeAllocated'
+        : '';
+    const frameCoord = frameKey ? frameSheet?.coords?.[frameKey] : undefined;
+    const frameImg = frameSheet && frameCoord ? getOrLoadSpriteImage(frameSheet.url, bump) : null;
+
+    if (!iconImg) {
+      setRendered(false);
+      return;
+    }
+
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const size = 40;
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+
+    const cx = size / 2;
+    const cy = size / 2;
+    const iconRadius = kind === 'mastery' ? 16 : 14.5;
+
+    // Dark recessed medallion background
+    ctx.beginPath();
+    ctx.arc(cx, cy, iconRadius, 0, Math.PI * 2);
+    ctx.fillStyle = '#090d16';
+    ctx.fill();
+
+    // Official GGG circular artwork
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, iconRadius, 0, Math.PI * 2);
+    ctx.clip();
+    const { x, y, w, h } = spriteMatch.coord;
+    ctx.drawImage(iconImg, x, y, w, h, cx - iconRadius, cy - iconRadius, iconRadius * 2, iconRadius * 2);
+    ctx.restore();
+
+    // Official GGG ornate frame overlay (Keystone / Ascendancy)
+    if (frameImg && frameCoord) {
+      const maxDim = Math.max(frameCoord.w, frameCoord.h);
+      const scale = size / maxDim;
+      const dw = frameCoord.w * scale;
+      const dh = frameCoord.h * scale;
+      ctx.drawImage(
+        frameImg,
+        frameCoord.x,
+        frameCoord.y,
+        frameCoord.w,
+        frameCoord.h,
+        cx - dw / 2,
+        cy - dh / 2,
+        dw,
+        dh
+      );
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx, cy, iconRadius, 0, Math.PI * 2);
+      ctx.strokeStyle = kind === 'ascendancy' ? '#f59e0b' : kind === 'keystone' ? '#c084fc' : '#34d399';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    setRendered(true);
+  }, [spriteMatch, sprites, kind, tick]);
 
   const borderClass =
     kind === 'ascendancy'
@@ -62,34 +176,25 @@ const PassiveNodeIcon: React.FC<{
       ? 'border-purple-500/35 bg-purple-500/15 text-purple-300'
       : 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300';
 
-  if (!src || failed) {
-    return (
-      <div className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${borderClass}`}>
-        {kind === 'ascendancy' ? (
-          <Flame className="w-4 h-4" />
-        ) : kind === 'keystone' ? (
-          <Sparkles className="w-4 h-4" />
-        ) : (
-          <Layers className="w-4 h-4" />
-        )}
-      </div>
-    );
-  }
-
   return (
-    <img
-      src={src}
-      alt={name}
-      loading="lazy"
-      onError={() => setFailed(true)}
-      className={`w-8 h-8 rounded-lg object-contain bg-slate-950 border shrink-0 p-0.5 ${
-        kind === 'ascendancy'
-          ? 'border-amber-500/35'
-          : kind === 'keystone'
-          ? 'border-purple-500/35'
-          : 'border-emerald-500/35'
-      }`}
-    />
+    <div className="relative w-10 h-10 shrink-0 flex items-center justify-center" title={name}>
+      <canvas
+        ref={canvasRef}
+        className={`w-10 h-10 ${rendered ? 'block' : 'hidden'}`}
+        aria-label={name}
+      />
+      {!rendered && (
+        <div className={`w-9 h-9 rounded-full border flex items-center justify-center ${borderClass}`}>
+          {kind === 'ascendancy' ? (
+            <Flame className="w-4 h-4" />
+          ) : kind === 'keystone' ? (
+            <Sparkles className="w-4 h-4" />
+          ) : (
+            <Layers className="w-4 h-4" />
+          )}
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -140,6 +245,37 @@ export const CharacterPassiveTreeAndSkills: React.FC<CharacterPassiveTreeAndSkil
   const [showTree, setShowTree] = useState<boolean>(true);
   const [enlargeTree, setEnlargeTree] = useState<boolean>(false);
   const [showSkills, setShowSkills] = useState<boolean>(true);
+  const [treeGraph, setTreeGraph] = useState<SkillTreeGraphData | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadOfficialSkillTreeGraph().then((data) => {
+      if (!cancelled && data) setTreeGraph(data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const nodeIconLookup = useMemo(() => {
+    const byId = new Map<number, string>();
+    const byName = new Map<string, string>();
+    for (const tuple of treeGraph?.nodes || []) {
+      const id = tuple[0];
+      const name = tuple[4];
+      const icon = tuple[6];
+      if (icon) {
+        byId.set(id, icon);
+        if (name) byName.set(name.toLowerCase(), icon);
+      }
+    }
+    return { byId, byName };
+  }, [treeGraph]);
+
+  const resolveNodeIcon = (id: number, name: string, explicitIcon?: string): string => {
+    if (explicitIcon) return explicitIcon;
+    return nodeIconLookup.byId.get(id) || nodeIconLookup.byName.get((name || '').toLowerCase()) || '';
+  };
 
   const clusterNotables = useMemo(() => {
     const out: Array<{ name: string; jewelName: string }> = [];
@@ -278,7 +414,12 @@ export const CharacterPassiveTreeAndSkills: React.FC<CharacterPassiveTreeAndSkil
                         key={`asc-${nd.id}`}
                         className="p-2.5 rounded-lg bg-slate-900/90 border border-amber-500/25 flex items-start gap-2.5"
                       >
-                        <PassiveNodeIcon name={nd.name} kind="ascendancy" />
+                        <PassiveNodeIcon
+                          name={nd.name}
+                          iconPath={resolveNodeIcon(nd.id, nd.name, nd.icon)}
+                          kind="ascendancy"
+                          sprites={treeGraph?.sprites}
+                        />
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="flex items-center justify-between gap-2">
                             <a
@@ -307,7 +448,12 @@ export const CharacterPassiveTreeAndSkills: React.FC<CharacterPassiveTreeAndSkil
                         key={`key-${nd.id}`}
                         className="p-2.5 rounded-lg bg-slate-900/90 border border-purple-500/30 flex items-start gap-2.5"
                       >
-                        <PassiveNodeIcon name={nd.name} kind="keystone" />
+                        <PassiveNodeIcon
+                          name={nd.name}
+                          iconPath={resolveNodeIcon(nd.id, nd.name, nd.icon)}
+                          kind="keystone"
+                          sprites={treeGraph?.sprites}
+                        />
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="flex items-center justify-between gap-2">
                             <a
@@ -351,7 +497,12 @@ export const CharacterPassiveTreeAndSkills: React.FC<CharacterPassiveTreeAndSkil
                         key={m.id}
                         className="p-2 rounded-lg bg-slate-900/90 border border-slate-800 flex items-start gap-2.5"
                       >
-                        <PassiveNodeIcon name={m.name} kind="mastery" />
+                        <PassiveNodeIcon
+                          name={m.name}
+                          iconPath={resolveNodeIcon(m.id, m.name)}
+                          kind="mastery"
+                          sprites={treeGraph?.sprites}
+                        />
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="text-[11px] font-bold text-emerald-200">{m.name}</div>
                           {m.effectStats.length > 0 ? (

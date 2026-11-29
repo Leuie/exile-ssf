@@ -13,19 +13,19 @@ import {
 // [id, x, y, kind (0=small,1=notable,2=keystone,3=jewel,4=mastery,5=classStart), name, stats, icon, groupId, orbit, angleRad, ascName, isAscStart]
 type GraphNodeTuple = [number, number, number, number, string, string[], string, number, number, number, string, number];
 
-interface SpriteCoord {
+export interface SpriteCoord {
   x: number;
   y: number;
   w: number;
   h: number;
 }
 
-interface SpriteSheet {
+export interface SpriteSheet {
   url: string;
   coords: Record<string, SpriteCoord>;
 }
 
-interface SkillTreeGraphData {
+export interface SkillTreeGraphData {
   nodes: GraphNodeTuple[];
   edges: Array<[number, number]>;
   groupBgs?: Array<[number, number, number, string, number]>;
@@ -68,7 +68,7 @@ let cachedTreeGraph: SkillTreeGraphData | null = null;
 let inflightTreeFetch: Promise<SkillTreeGraphData | null> | null = null;
 const spriteImageCache = new Map<string, HTMLImageElement>();
 
-async function loadOfficialSkillTreeGraph(): Promise<SkillTreeGraphData | null> {
+export async function loadOfficialSkillTreeGraph(): Promise<SkillTreeGraphData | null> {
   if (cachedTreeGraph) return cachedTreeGraph;
   if (inflightTreeFetch) return inflightTreeFetch;
   inflightTreeFetch = fetch('/api/farming/skilltree-graph')
@@ -87,15 +87,17 @@ async function loadOfficialSkillTreeGraph(): Promise<SkillTreeGraphData | null> 
   return inflightTreeFetch;
 }
 
-function getOrLoadSpriteImage(url: string, onLoaded: () => void): HTMLImageElement | null {
+export function getOrLoadSpriteImage(url: string, onLoaded: () => void): HTMLImageElement | null {
   if (!url) return null;
   const existing = spriteImageCache.get(url);
   if (existing) {
-    return existing.complete && existing.naturalWidth > 0 ? existing : null;
+    if (existing.complete && existing.naturalWidth > 0) return existing;
+    existing.addEventListener('load', onLoaded, { once: true });
+    return null;
   }
   const img = new Image();
   img.decoding = 'async';
-  img.onload = () => onLoaded();
+  img.addEventListener('load', onLoaded, { once: true });
   img.src = url;
   spriteImageCache.set(url, img);
   return null;
