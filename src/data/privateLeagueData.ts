@@ -21,7 +21,8 @@ import {
   PENANCE_BRAND_FULL_GUIDE,
   HOLY_RELIC_FULL_GUIDE,
   ARCHMAGE_ICE_NOVA_FULL_GUIDE,
-  FACEBREAKER_LUMINARY_FULL_GUIDE
+  FACEBREAKER_LUMINARY_FULL_GUIDE,
+  INCINERATE_OF_VENTING_FULL_GUIDE
 } from './fullGuideContents';
 
 
@@ -931,6 +932,28 @@ export const INITIAL_COMMUNITY_GUIDES: CommunityGuide[] = [
     tags: ['3.30', 'Facebreaker', 'Luminary', 'Scion', 'Earthshatter', 'SSF', 'Mercenary', 'Wickerman'],
     slug: 'facebreaker-luminary',
     fullGuideMarkdown: FACEBREAKER_LUMINARY_FULL_GUIDE
+  },
+  {
+    id: 'guide-incinerate-of-venting-ssf',
+    title: 'Incinerate of Venting Elementalist (3.30 SSF Breakpoints & Crit Pivot)',
+    authorName: 'Exile SSF (Adapted from smokie_777)',
+    authorDiscord: '@leuie',
+    className: 'Witch',
+    ascendancy: 'Elementalist',
+    playstyle: 'Channelling Fire Spell (15+ Stage Ramp) + Instant Frostblink & Golems',
+    starterRating: 0,
+    isSsfStarter: true,
+    uniqueDependency: 'Transfigured Gem',
+    pobCodeOrUrl: 'https://www.youtube.com/watch?v=2NYMoUk7LIM',
+    levelingNotes: 'Level smoothly with Rolling Magma + Flame Wall -> Armageddon Brand + Cremation until Normal Lab (Lv 33). Farm Incinerate of Venting deterministically at the Divine Font (1–3 Normal Lab runs), allocate Liege of the Primordial (auto-resummoning Flame/Lightning/Ice/Chaos Golems) + Elemental Overload, and use Instant Frostblink to reposition without breaking your channel.',
+    endgameNotes: 'Hit 6.5–10+ casts/sec via Essence of Zeal rings and Cast Speed sceptre/wand, solve channelling mana with Mastermind of Discord + Elreon -Mana Cost of Channelling craft, layer Cloak of Flame + Arctic Armour + Soul of Tukohama for stationary tankiness, and pivot from Elemental Overload into full Critical Strike scaling for 4 Voidstones and Ubers.',
+    requiredUniques: ['Cloak of Flame', 'Aegis Aurora'],
+    atlasFocus: ['Betrayal (Elreon & Korell)', 'Essences (Zeal & Misery)', 'Harvest (Reforge Fire/Chaos)', 'Expedition (Rog & Tujen)'],
+    upvotes: 0,
+    createdAt: '3.30 SSF Guide',
+    tags: ['3.30', 'Incinerate of Venting', 'Elementalist', 'Witch', 'Channelling', 'Golems', 'SSF', 'Crit'],
+    slug: 'incinerate-of-venting',
+    fullGuideMarkdown: INCINERATE_OF_VENTING_FULL_GUIDE
   }
 ];
 

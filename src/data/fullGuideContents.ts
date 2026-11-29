@@ -638,3 +638,105 @@ Because Facebreaker multiplies every single point of flat physical damage, your 
   * **Minor:** **Soul of Gruthkul** (up to 5% extra Physical Damage Reduction) or **Soul of Tukohama** (stationary PDR & life regen during slam windups).
 `;
 
+export const INCINERATE_OF_VENTING_FULL_GUIDE = `# Incinerate of Venting Elementalist (3.30 SSF Guide — Breakpoints & Crit Pivot)
+
+Complete Solo Self-Found (SSF) progression guide for **Incinerate of Venting Elementalist** in **Path of Exile 3.30: Covens of Umbra**, adapted from [smokie_777's 3.30 SSF League Starter](https://www.youtube.com/watch?v=2NYMoUk7LIM), the [PoE 3.30 SSF League Start Compendium](https://poe330.wiki/league-mechanics/poe-330ssf-league-start), and community high-end Crit scaling research.
+
+## Chapter 1: How Incinerate of Venting Elementalist Works
+
+Unlike base Incinerate, the transfigured gem **Incinerate of Venting** removes the final release wave and instead ramps smoothly up to **15+ stages** (base 0.17s cast time), granting **25% more Damage with Hits and Ailments per stage** alongside massive expanding cone Area of Effect.
+
+* **Zero Required Uniques (1 Transfigured Gem):** All you need to start the build in SSF is **Incinerate of Venting** from the Labyrinth Divine Font. Every other gear slot can be pure SSF rares until you optionally add **Cloak of Flame** or endgame uniques.
+* **Instant Frostblink (Zero Channel Drop!):** Because **Frostblink** is an Instant skill, tapping Frostblink while holding down Incinerate of Venting teleports you out of danger **without breaking your channel or losing your 15 stages**.
+* **Stationary Tankiness:** Channelling locks you in place, so the build turns standing still into an advantage using **Arctic Armour** (Less Phys & Fire Damage Taken while stationary), **Infused Channelling Support** (Less Damage Taken while channelling), **Chaos Golem** (Physical Damage Reduction), **Cloak of Flame** (40% Phys Taken as Fire), and **Soul of Tukohama**.
+
+### Elementalist Ascendancy Order (SSF)
+
+1. **Normal Lab (Lv ~33) — Liege of the Primordial:** Auto-resummons your **Flame, Lightning, Ice, Chaos, and Stone Golems** with massive increased buff effect. Instantly solves early Cast Speed, Damage, Crit Chance, Life Regen, and Physical Damage Reduction.
+2. **Cruel Lab (Lv ~55) — Shaper of Storms:** Every hit always Shocks (15% minimum baseline, scaling easily to 35–50% more damage taken on bosses).
+3. **Merciless Lab (Lv ~68) — Mastermind of Discord:** Adds an extra **-25% Fire Exposure** and grants massive **Mana Regeneration** whenever you inflict Exposure (completely solving channelling mana sustain in SSF!).
+4. **Eternal / Uber Lab (Lv ~78+) — Bastion of Elements (or Shaper of Flames):** **Bastion of Elements** gives a recharging Elemental Aegis shield and **Elemental Reflect Immunity** for effortless map rolling. *(Alternatively, take **Shaper of Flames** if leaning into early Ignite + 40% Phys-to-Fire conversion).*
+
+---
+
+## Chapter 2: Concrete SSF Breakpoints (Act 1 to Ubers)
+
+### Breakpoint 1: Acts 1 to 3 (Lv 1–33 — Zero-Friction Leveling)
+* **Leveling Skills:** Start **Rolling Magma + Holy Flame Totem + Flame Wall** (Act 1), then swap to **Armageddon Brand + Cremation** (Lv 28) or **Righteous Fire + Fire Trap** until you farm your transfigured gem.
+* **Normal Lab Divine Font (Lv 33):** Buy a base **Incinerate** gem from Nessa/Clarissa and run Normal Labyrinth until the Divine Font offers **Transform a Skill Gem to be a Transfigured version of the same Skill** (100% deterministic — Incinerate only has 2 transfigured variants, so it usually takes 1 to 3 quick Normal Lab runs!).
+* **Early Swap Requirement:** You can equip **Incinerate of Venting** immediately in Act 3–4 once you have **Liege of the Primordial** (Lightning + Flame + Stone Golems) and **Elemental Overload** allocated.
+
+### Breakpoint 2: Cast Speed & Ramp Breakpoints (The "Feel" Thresholds)
+Because Incinerate of Venting ramps to **15 stages** (0.17s base cast time), **Cast Speed** is your single biggest Quality of Life and DPS stat:
+* **Campaign / White Maps Minimum:** **4.5+ casts/sec** (reaches max 15 stages in ~3.3s; feels playable with Lightning Golem + Onslaught + Cast Speed wand).
+* **Yellow / Red Maps Comfort Breakpoint:** **6.5–8.0+ casts/sec** (reaches max 15 stages in ~1.8–2.2s; clears screens effortlessly with Frostblink hops).
+* **Endgame / Bossing Breakpoint:** **10.0+ casts/sec** (reaches max 15 stages in ~1.4s via **Essence of Zeal** rings, T1 Cast Speed wand/sceptre, **20% Quality Lightning Golem**, **Frenzy Charges**, and **Caster Mastery**).
+
+### Breakpoint 3: Level 68–75 — White & Yellow Maps (Elemental Overload Phase)
+* Keep **Elemental Overload** allocated until your crit gear is ready—it gives **40% more Elemental Damage** with zero Crit Multi investment.
+* **Stat Targets:**
+  * **Life + ES Pool:** 4,000+ Life (or 4,500+ combined Life/ES with Divine Shield or Ghost Dance).
+  * **Resistances:** 75% / 75% / 75% Elemental, 0%+ Chaos.
+  * **Mana Sustain:** **Mastermind of Discord** + **-Mana Cost of Non-Channelling**? Note: Incinerate IS a Channelling skill, so craft **-3 to Total Mana Cost of Channelling Skills** (Elreon unveil) on Rings/Amulet or run **Inspiration Support** + **Clarity** / **Eldritch Battery**!
+  * **5-Link Setup:** Incinerate of Venting + **Infused Channelling** + **Focused Channelling** (or **Controlled Destruction** while EO) + **Combustion** + **Fire Penetration / Inspiration**.
+
+### Breakpoint 4: Level 88+ — Red Maps & 4 Voidstones (The Crit Hit Pivot)
+Once you have **60%+ Effective Crit Chance** and **300%+ Crit Multiplier** (from Ice Golem buff effect, Power Charges, Assassin's Mark, Diamond Flask, and Crit Multi on Wand/Amulet/Jewels):
+* **Drop Elemental Overload** and **Controlled Destruction**.
+* **Swap to Full Crit 6-Link:** Incinerate of Venting + **Infused Channelling** + **Focused Channelling** + **Increased Critical Damage** + **Fire Penetration** + **Inspiration** (or **Awakened Elemental Focus / Empower**).
+* **Defensive Targets for T16 / 4 Voidstones:**
+  * **Physical Mitigation:** **Cloak of Flame** (40% Phys as Fire) + **Arctic Armour** (Lv 20) + **Chaos Golem** + **Korell Helmet Craft** (Phys taken as Fire) + **Endurance Charges** (Enduring Composure small cluster or Enduring Cry).
+  * **Chaos Resistance:** 60–75%.
+  * **Block / Recovery:** High Spell/Attack Block shield (or **Aegis Aurora** / Shaper **Recover 5% ES/Life on Block** shield) + **Fire Damage Leeched as Life** (Eldritch Glove implicit or Fire Mastery).
+
+---
+
+## Chapter 3: SSF Target Farming & Deterministic Crafting
+
+### 1. Farming Incinerate of Venting (100% Deterministic)
+* **Method:** Run **Normal Lab** (fastest, 2–3 minutes per run) or **Merciless Lab** (higher odds of the "same skill" font option) with a base **Incinerate** gem in your backpack. Never rely on random gem drops.
+
+### 2. +1 / +2 Fire Spell Wand or Sceptre (SSF Core Craft)
+* **Early Campaign:** Vendor Recipe (**Magic Wand + Ruby Ring + Alteration Orb**) for flat Added Fire Damage to Spells, or **40% Total Quality Fire Gems + Wand** for **+1 to Level of all Fire Spell Skill Gems**.
+* **Maps / Endgame:** Roll an **ilvl 82+ Opal Sceptre / Profane Wand** with **Harvest Reforge Fire** or **Essence of Misery** (Cast Speed) targeting **+1 Fire Spell Gems**, **T1–T2 Cast Speed**, **Spell Damage**, and **Spell Crit Chance / Crit Multi**.
+
+### 3. Rings & Amulet (Solving Cast Speed & Channelling Mana)
+* **Method:** Spam **Essence of Zeal** on **Amethyst Rings** (Chaos Res implicit) for guaranteed **Cast Speed** + Life + Resistances.
+* **Benchcraft:** Unlock Elreon's **-3 to Total Mana Cost of Channelling Skills** from Betrayal so Incinerate of Venting costs almost zero mana at 10+ casts/sec.
+
+### 4. Body Armour (Cloak of Flame vs Rare Armour/ES Chest)
+* **Cloak of Flame (Top SSF Target):** Very common low-ilvl unique (**Scholar's Robe** — Chance Orbs, Gwennen, Heist, or natural drops). 40% of Physical Damage from Hits taken as Fire is absurdly strong with Arctic Armour and Ruby Flask.
+* **Rare Alternative:** High-ilvl **Twilight Regalia** or **Sacred Chainmail** crafted with **Essence of Greed / Woe** + Eldritch implicits for **Aura Effect** and **Phys Taken as Elemental**.
+
+---
+
+## Chapter 4: 3.30 Covens of Umbra — Wickerman Viscera Priorities
+
+* **Offensive Priorities:** **Cast Speed**, **Fire Damage / Spell Damage**, **Critical Strike Multiplier**, **Added Fire Damage to Spells**, and **Area of Effect**.
+* **Defensive Priorities:** **Maximum Life / Energy Shield**, **Maximum Fire Resistance** (scales Cloak of Flame mitigation!), **Physical Damage Reduction**, and **Life/ES Regeneration**.
+
+---
+
+## Chapter 5: Complete Gem Links & Automation
+
+* **Main 6-Link (Crit Endgame):** **Incinerate of Venting** + **Infused Channelling Support** + **Focused Channelling Support** + **Increased Critical Damage Support** + **Fire Penetration Support** + **Inspiration Support**.
+* **Movement (Zero-Interrupt):** **Frostblink** + **Arcane Surge Support** *(tap while channelling to reposition without dropping stages!)* + **Shield Charge** + **Faster Attacks** for zooming between packs.
+* **Golem Engine (4-Link):** **Summon Flame Golem** + **Summon Lightning Golem** + **Summon Ice Golem** + **Summon Chaos Golem** *(auto-resummoned by Liege of the Primordial)*.
+* **Auras & Stationary Defense:** **Arctic Armour** + **Determination** (or **Zealotry** / **Anger** once tanky) + **Tempest Shield** + **Petrified Blood** *(if running low-life / Pain Attunement variant)*.
+* **Curse & Exposure:** **Wave of Conviction** (or **Scorching Ray** / Eldritch Glove Fire Exposure implicit) + **Flammability** (early EO) or **Assassin's Mark** (Crit pivot) + **Molten Shell + Automation**.
+
+---
+
+## Chapter 6: SSF Atlas Strategy & Pantheons
+
+* **Atlas Tree Core:**
+  * **Betrayal (Syndicate):** Unlock **-Mana Cost of Channelling Skills** (Elreon) and **Phys Taken as Fire** helmet craft (Korell) ASAP.
+  * **Essences:** Farm **Essence of Zeal** (Cast Speed on rings), **Essence of Misery** (Cast Speed on wand/sceptre), and **Essence of Greed / Loathing**.
+  * **Harvest:** **Reforge Fire** on Sceptres/Wands for +1 Fire Gems & **Reforge Chaos** on Amethyst Rings to cap Chaos Resistance.
+  * **Expedition (Rog & Tujen):** Rog prints endgame Spell Crit shields, rings, and wands; Tujen funds GCPs, Regrets, and Chisels.
+* **Pantheons:**
+  * **Major:** **Soul of the Brine King** (Freeze immunity + stun immunity — getting stunned breaks your Incinerate channel!).
+  * **Minor:** **Soul of Tukohama** (up to 9% Physical Damage Reduction and Life Regen while stationary — permanent uptime while channelling!).
+`;
+
+

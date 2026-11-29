@@ -2,6 +2,56 @@ import type { SSFBuild } from '../types';
 
 export const SSF_BUILDS: SSFBuild[] = [
   {
+    id: 'incinerate-of-venting-elementalist-ssf',
+    name: 'Incinerate of Venting Elementalist (Golem Engine & Crit Pivot)',
+    class: 'Witch',
+    ascendancy: 'Elementalist',
+    creator: 'Exile SSF (Adapted from smokie_777)',
+    creatorUrl: 'https://www.youtube.com/watch?v=2NYMoUk7LIM',
+    pobUrl: 'https://www.youtube.com/watch?v=2NYMoUk7LIM',
+    videoGuideUrl: 'https://www.youtube.com/watch?v=2NYMoUk7LIM',
+    ssfViabilityScore: 9.6,
+    uniqueDependency: 'Transfigured Gem',
+    playstyle: 'Spell Caster',
+    summary: 'Zero-unique-required 3.30 SSF powerhouse built around the transfigured Incinerate of Venting (15+ stages, massive expanding fire cone) paired with Elementalist\'s auto-resummoning Golems, Mastermind of Discord mana/exposure, Instant Frostblink (moves without dropping channel stages), and an endgame Crit Hit pivot capable of melting 4 Voidstones and Ubers.',
+    pros: [
+      'Zero unique items required—Incinerate of Venting is deterministically farmable in 1–3 Normal Lab runs',
+      'Instant Frostblink lets you dodge boss slams while keeping 100% of your 15 channel stages',
+      'Liege of the Primordial Golems grant massive free Cast Speed, Crit Chance, Damage, and Phys DR',
+      'Arctic Armour + Infused Channelling + Cloak of Flame + Soul of Tukohama reward standing still',
+      'Full 6-chapter SSF breakpoint & Crit pivot guide hosted on Exile SSF (/builds/incinerate-of-venting)'
+    ],
+    cons: [
+      'Channelling playstyle requires standing still briefly to ramp stages (feels sluggish below 5–6 casts/sec)',
+      'Getting stunned interrupts your channel—Brine King Pantheon or Stun Immunity is mandatory'
+    ],
+    levelingGems: [
+      'Acts 1–3 (Lv 1–32): Rolling Magma + Holy Flame Totem + Flame Wall -> Armageddon Brand + Cremation',
+      'Normal Lab (Lv 33): Farm Incinerate of Venting at Divine Font + allocate Liege of the Primordial & Elemental Overload',
+      'Maps / Endgame: Swap to 6L Crit setup (Infused Channelling + Focused Channelling + Inc Crit Damage + Fire Pen + Inspiration)'
+    ],
+    keyCraftingSteps: [
+      'Wand / Sceptre: +1 Fire Spell Gems vendor recipe early -> ilvl 82+ Opal Sceptre with Harvest Reforge Fire / Essence of Misery (Cast Speed + Crit)',
+      'Rings & Amulet: Amethyst Rings with Essence of Zeal (Cast Speed + Life + Chaos Res) + Elreon -3 Mana Cost of Channelling benchcraft',
+      'Body Armour: Target Cloak of Flame (40% Phys as Fire via Chance Orbs / Gwennen) or craft a high Armour/ES rare with Eldritch Aura Effect',
+      '3.30 Wickerman Viscera: Prioritize Cast Speed, Fire/Spell Damage, Crit Multi, Max Fire Res, and Life/ES'
+    ],
+    targetUniquesOrCards: [
+      {
+        name: 'Incinerate of Venting',
+        farmLocation: 'Normal / Merciless Labyrinth Divine Font (Transform a Skill Gem into a Transfigured version of the same Skill)',
+        poeWikiUrl: 'https://www.poewiki.net/wiki/Incinerate_of_Venting',
+        poeDbUrl: 'https://poedb.tw/us/Incinerate_of_Venting'
+      },
+      {
+        name: 'Cloak of Flame',
+        farmLocation: 'Scholar\'s Robe Chance Orbs / Gwennen / Heist / Natural Drops (40% Phys Taken as Fire)',
+        poeWikiUrl: 'https://www.poewiki.net/wiki/Cloak_of_Flame',
+        poeDbUrl: 'https://poedb.tw/us/Cloak_of_Flame'
+      }
+    ]
+  },
+  {
     id: 'facebreaker-luminary-ssf',
     name: 'Facebreaker Luminary (Earthshatter + Mercenary Rallying Cry)',
     class: 'Scion',
