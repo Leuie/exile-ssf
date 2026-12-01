@@ -35,6 +35,7 @@ import type { UserAccount } from '../types';
 import { readActiveCharacter, type ActiveCharacterContext } from '../utils/activeCharacter';
 import { InboxBellDrawer } from './ui/InboxBellDrawer';
 import type { DeepSearchHit } from '../utils/deepSearchIndex';
+import { getGroupedSeasonMechanics } from '../data/seasonMechanicsData';
 
 export interface NavbarProps {
   activeTab: string;
@@ -102,7 +103,24 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenProfile,
   onPrefetchTab
 }) => {
-  const [openMenu, setOpenMenu] = useState<'tools' | 'guides' | 'more' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'tools' | 'guides' | 'seasons' | 'more' | null>(null);
+  const seasonGroups = useMemo(() => getGroupedSeasonMechanics(selectedGame), [selectedGame]);
+
+  const handleSelectSeason = (seasonId?: string) => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+    setActiveTab('season_mechanics');
+    if (seasonId && typeof window !== 'undefined') {
+      setTimeout(() => {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('season', seasonId);
+          window.history.replaceState({}, '', url.pathname + url.search);
+        } catch {}
+        window.dispatchEvent(new CustomEvent('exile-select-season-mechanic', { detail: seasonId }));
+      }, 30);
+    }
+  };
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -726,6 +744,94 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
+            {/* SEASON MECHANICS MEGA-DROPDOWN (4-Column Expansion / Era Matrix) */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen(false);
+                  setOpenMenu((m) => (m === 'seasons' ? null : 'seasons'));
+                }}
+                aria-expanded={openMenu === 'seasons'}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                  activeTab === 'season_mechanics' || openMenu === 'seasons'
+                    ? 'bg-indigo-500/20 text-white border border-indigo-400/45'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent'
+                }`}
+              >
+                <span>Season Mechanics</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${openMenu === 'seasons' ? 'rotate-180' : ''}`}
+                />
+              </button>
+              {openMenu === 'seasons' && (
+                <div className="fixed left-1/2 -translate-x-1/2 top-[60px] w-[min(1120px,95vw)] rounded-2xl border border-slate-700/90 bg-[#0b101d]/98 backdrop-blur-xl shadow-2xl p-5 z-50 space-y-4 max-h-[82vh] overflow-y-auto">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="font-cinzel font-bold text-white">
+                        {selectedGame === 'poe2' ? 'Path of Exile 2 — Season & Endgame Mechanics' : 'Path of Exile 1 — Expansion & League Mechanics'}
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        Click any expansion to view rewards, boss &amp; SSF tips
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectSeason()}
+                      className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-[11px] font-bold cursor-pointer"
+                    >
+                      View Full Compendium →
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    {seasonGroups.map((group) => (
+                      <div key={group.eraGroup} className="space-y-2.5">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold pb-1.5 border-b border-slate-800/90">
+                          {group.eraGroup}
+                        </div>
+                        <div className="space-y-1">
+                          {group.items.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => handleSelectSeason(item.id)}
+                              className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-slate-800/80 transition-colors cursor-pointer group space-y-0.5"
+                            >
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="text-xs font-bold text-slate-100 group-hover:text-amber-300 transition-colors truncate">
+                                  <span className="font-mono text-amber-400/90 mr-1">{item.patch}</span>
+                                  {item.name}
+                                </span>
+                                <span
+                                  className={`text-[9px] font-mono px-1.5 py-0.2 rounded shrink-0 ${
+                                    item.status === 'Current'
+                                      ? 'bg-emerald-500/20 text-emerald-300'
+                                      : item.status === 'Core'
+                                      ? 'bg-indigo-500/20 text-indigo-300'
+                                      : item.status === 'Reworked'
+                                      ? 'bg-amber-500/20 text-amber-300'
+                                      : item.status === 'Upcoming'
+                                      ? 'bg-cyan-500/20 text-cyan-300'
+                                      : 'bg-slate-800 text-slate-400'
+                                  }`}
+                                >
+                                  {item.status}
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-slate-400 group-hover:text-slate-300 leading-snug line-clamp-2">
+                                {item.shortDesc}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* DIRECTORY DROPDOWN (Clean — no time, About, or Privacy) */}
             <div className="relative">
               <button
@@ -1067,6 +1173,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
           ))}
+          <div className="space-y-1.5 pt-2 border-t border-slate-800">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold">
+              Season Mechanics ({selectedGame === 'poe2' ? 'PoE 2' : 'PoE 1'})
+            </div>
+            <button
+              type="button"
+              onClick={() => handleSelectSeason()}
+              className="w-full px-3 py-2 rounded-xl border border-amber-500/35 bg-amber-500/10 text-amber-200 text-xs font-bold text-left cursor-pointer"
+            >
+              Browse All {selectedGame === 'poe2' ? 'PoE 2 (0.1–1.0)' : 'PoE 1 (2.4–3.30)'} Season Mechanics →
+            </button>
+          </div>
         </div>
       )}
     </header>

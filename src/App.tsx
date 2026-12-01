@@ -80,6 +80,7 @@ const NotesWhiteboardView = lazyWithRetry(() => import('./components/tools/Notes
 const AscendancyPickerView = lazyWithRetry(() => import('./components/tools/AscendancyPickerView').then((m) => ({ default: m.AscendancyPickerView })));
 const MechanicHelpersView = lazyWithRetry(() => import('./components/tools/MechanicHelpersView').then((m) => ({ default: m.MechanicHelpersView })));
 const LevellingUniquesView = lazyWithRetry(() => import('./components/tools/LevellingUniquesView').then((m) => ({ default: m.LevellingUniquesView })));
+const SeasonMechanicsView = lazyWithRetry(() => import('./components/guides/SeasonMechanicsView').then((m) => ({ default: m.SeasonMechanicsView })));
 
 const PageLoader = (
   <div className="min-h-[40vh] flex items-center justify-center text-xs font-mono text-slate-400">
@@ -900,6 +901,13 @@ export const App: React.FC = () => {
           />
         )}
         {activeTab === 'patch_notes' && <PatchNotesView initialGame={selectedGame} />}
+        {activeTab === 'season_mechanics' && (
+          <SeasonMechanicsView
+            selectedGame={selectedGame}
+            onSelectGame={handleSelectGame}
+            onNavigateTab={handleSelectTab}
+          />
+        )}
         {activeTab === 'regex_studio' && <PoERegexStudioView selectedGame={selectedGame} userAccount={userAccount} />}
         {activeTab === 'asset_tracker' && (
           <AssetTrackerView

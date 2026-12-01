@@ -161,6 +161,14 @@ export const ROUTE_DEFINITIONS: RouteDefinition[] = [
     gameOverride: 'poe2'
   },
   {
+    tabId: 'season_mechanics',
+    path: '/season-mechanics1',
+    poe2Path: '/season-mechanics2',
+    aliases: ['/season-mechanics', '/seasons', '/league-mechanics'],
+    label: 'Season Mechanics',
+    poe2Label: 'Season Mechanics'
+  },
+  {
     tabId: 'feedback',
     path: '/changelog',
     aliases: ['/feedback', '/roadmap'],

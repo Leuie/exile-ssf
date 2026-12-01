@@ -16,6 +16,7 @@ import { POE1_LEVELLING_UNIQUES, POE2_LEVELLING_UNIQUES } from '../src/data/leve
 import { POE2_ALL_RUNES } from '../src/data/poe2RunesComplete.ts';
 import { POE1_RUNEGRAFTS } from '../src/data/poe1RunegraftsComplete.ts';
 import { POE1_ASCENDANCIES, POE2_ASCENDANCIES } from '../src/data/ascendancyData.ts';
+import { POE1_SEASON_MECHANICS, POE2_SEASON_MECHANICS } from '../src/data/seasonMechanicsData.ts';
 import { encodeBuildToShareHash, decodeBuildFromShareHash } from '../src/utils/exileSynergyBus.ts';
 
 function assertUniqueIdsAndValidUrls(
@@ -308,5 +309,18 @@ describe('Data Integrity — Levelling Uniques, Runes, Runegrafts & Ascendancies
     assert.equal(decoded?.customAvatarUrl, '', 'Inline data: URLs should be stripped from share links');
     assert.equal(decoded?.customBannerUrl, 'https://i.imgur.com/abc1234.png', 'External image URLs should be preserved');
     assert.equal(decoded?.loadouts?.midgame?.paperdoll?.Weapon?.name, 'Spark Wand');
+  });
+
+  it('validates PoE 1 & PoE 2 Season Mechanics encyclopedia entries and routes', () => {
+    assert.equal(resolveTabFromLocation('/season-mechanics1'), 'season_mechanics');
+    assert.equal(resolveTabFromLocation('/season-mechanics2'), 'season_mechanics');
+    assert.ok(POE1_SEASON_MECHANICS.length >= 18, `Expected >= 18 PoE 1 season mechanics, got ${POE1_SEASON_MECHANICS.length}`);
+    assert.ok(POE2_SEASON_MECHANICS.length >= 12, `Expected >= 12 PoE 2 season mechanics, got ${POE2_SEASON_MECHANICS.length}`);
+    const seen = new Set<string>();
+    for (const s of [...POE1_SEASON_MECHANICS, ...POE2_SEASON_MECHANICS]) {
+      assert.ok(!seen.has(s.id), `Duplicate season mechanic id: ${s.id}`);
+      seen.add(s.id);
+      assert.ok(s.name.trim() && s.shortDesc.trim() && s.overview.trim(), `Missing text on ${s.id}`);
+    }
   });
 });
