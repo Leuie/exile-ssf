@@ -11,17 +11,20 @@ import {
   ShieldCheck,
   History,
   Calendar,
-  Sliders,
   RotateCcw,
   Save,
   Move,
   CheckCircle2,
-  Maximize2
+  Maximize2,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import type { UserAccount } from '../../types';
 import {
   fetchSiteOverrides,
+  isAdminInlineEditEnabled,
   saveSiteOverride,
+  subscribeAdminInlineEdit,
   subscribeSiteOverrides
 } from '../../services/siteOverrides';
 import {
@@ -270,7 +273,8 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
   const [selectedId, setSelectedId] = useState<string>(() => readSeasonIdFromUrl() || allEntries[0]?.id || '');
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'All' | SeasonStatus>('All');
-  const [editArtworkMode, setEditArtworkMode] = useState<boolean>(false);
+  const [showDirectory, setShowDirectory] = useState<boolean>(false);
+  const [editArtworkMode, setEditArtworkMode] = useState<boolean>(() => isAdminInlineEditEnabled());
   const [cloudSiteOverrides, setCloudSiteOverrides] = useState<Record<string, any>>({});
   const [adminDraftOverrides, setAdminDraftOverrides] = useState<SeasonArtworkOverridesMap>(() =>
     readLocalDraftOverrides()
@@ -278,12 +282,14 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
   const [publishing, setPublishing] = useState<boolean>(false);
   const [publishNotice, setPublishNotice] = useState<string | null>(null);
 
-  // If user signs out or is not admin, immediately disable edit mode
+  // Bind directly to the global floating bottom-right Admin Edit pill
   useEffect(() => {
-    if (!isAdmin && editArtworkMode) {
-      setEditArtworkMode(false);
-    }
-  }, [isAdmin, editArtworkMode]);
+    setEditArtworkMode(isAdmin && isAdminInlineEditEnabled());
+    const unsubAdmin = subscribeAdminInlineEdit((enabled) => {
+      setEditArtworkMode(isAdmin && enabled);
+    });
+    return () => unsubAdmin();
+  }, [isAdmin]);
 
   // Fetch global admin-published artwork overrides for ALL visitors
   useEffect(() => {
@@ -572,21 +578,6 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     )}
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => setEditArtworkMode((v) => !v)}
-                        className={`px-3 py-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer backdrop-blur-sm transition-colors ${
-                          editArtworkMode
-                            ? 'bg-indigo-600 border-indigo-400 text-white'
-                            : 'bg-slate-950/85 hover:bg-slate-900 border-slate-700 text-slate-200'
-                        }`}
-                        title="Admin: drag images to reposition, scroll wheel or drag corner to resize"
-                      >
-                        <Sliders className="w-3.5 h-3.5" />
-                        <span>{editArtworkMode ? 'Done Editing Art' : 'Admin Edit Art'}</span>
-                      </button>
-                    )}
                   </div>
                 </div>
               </EditableArtworkFrame>
@@ -632,20 +623,6 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
                     <span>{selectedEntry.announcementUrl ? 'Official Announcement' : 'Official Wiki'}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      onClick={() => setEditArtworkMode((v) => !v)}
-                      className={`px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
-                        editArtworkMode
-                          ? 'bg-indigo-600 border-indigo-400 text-white'
-                          : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
-                      }`}
-                    >
-                      <Sliders className="w-3.5 h-3.5" />
-                      <span>{editArtworkMode ? 'Done Editing Art' : 'Admin Edit Art'}</span>
-                    </button>
-                  )}
                 </div>
               </div>
             )}
@@ -927,85 +904,115 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
         );
       })()}
 
-      {/* Search & Status Filter Strip */}
-      <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Filter ${selectedGame === 'poe2' ? 'PoE 2' : 'PoE 1'} seasons, patches (e.g. 3.25, 0.5), or rewards...`}
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
-          {(['All', 'Current', 'Core', 'Reworked', 'Legacy', 'Upcoming'] as const).map((st) => (
-            <button
-              key={st}
-              type="button"
-              onClick={() => setStatusFilter(st)}
-              className={`px-2.5 py-1 rounded-lg border cursor-pointer transition-colors ${
-                statusFilter === st
-                  ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 font-bold'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-              }`}
-            >
-              {st}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Multi-Column Era Directory */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        {filteredGroups.map((group) => (
-          <div
-            key={group.eraGroup}
-            className="rounded-2xl border border-slate-800 bg-[#0c111d] p-4 space-y-3"
-          >
-            <div className="text-[11px] font-mono uppercase tracking-wider font-bold text-slate-400 border-b border-slate-800 pb-2">
-              {group.eraGroup}
-            </div>
-            <div className="space-y-2">
-              {group.items.map((item) => {
-                const isSel = selectedEntry?.id === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleSelectEntry(item)}
-                    className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer space-y-1 ${
-                      isSel
-                        ? 'bg-indigo-600/20 border-indigo-400/70 shadow-md'
-                        : 'bg-slate-950/75 border-slate-800/90 hover:border-amber-500/45 hover:bg-slate-900/70'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-white truncate">
-                        <span className="font-mono text-amber-300 mr-1.5">{item.patch}</span>
-                        {item.name}
-                      </span>
-                      <span
-                        className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded border shrink-0 ${STATUS_BADGE[item.status]}`}
-                      >
-                        {item.status}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[10px] font-mono text-sky-300/80">
-                      <Calendar className="w-2.5 h-2.5 shrink-0" />
-                      <span>{item.dateRange}</span>
-                    </div>
-                    <div className="text-[11px] text-slate-400 leading-snug line-clamp-2">
-                      {item.shortDesc}
-                    </div>
-                  </button>
-                );
-              })}
+      {/* Collapsible Season Mechanics Directory (Closed by default) */}
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowDirectory((v) => !v)}
+          aria-expanded={showDirectory}
+          className="w-full px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-800/60 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-2.5 text-left">
+            <History className="w-4 h-4 text-amber-400 shrink-0" />
+            <div>
+              <div className="text-xs sm:text-sm font-cinzel font-bold text-white">
+                Browse All {selectedGame === 'poe2' ? 'PoE 2' : 'PoE 1'} Season Mechanics ({allEntries.length})
+              </div>
+              <div className="text-[11px] text-slate-400">
+                {showDirectory ? 'Hide full searchable era directory' : 'Click to expand filterable era directory & switch seasons'}
+              </div>
             </div>
           </div>
-        ))}
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-mono text-slate-300 inline-flex items-center gap-1 shrink-0">
+            {showDirectory ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            <span>{showDirectory ? 'Hide' : 'Show'}</span>
+          </span>
+        </button>
+
+        {showDirectory && (
+          <div className="p-4 pt-0 space-y-4 border-t border-slate-800/80">
+            {/* Search & Status Filter Strip */}
+            <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="relative flex-1 max-w-md">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={`Filter ${selectedGame === 'poe2' ? 'PoE 2' : 'PoE 1'} seasons, patches (e.g. 3.25, 0.5), or rewards...`}
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                {(['All', 'Current', 'Core', 'Reworked', 'Legacy', 'Upcoming'] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={`px-2.5 py-1 rounded-lg border cursor-pointer transition-colors ${
+                      statusFilter === st
+                        ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 font-bold'
+                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Multi-Column Era Directory */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+              {filteredGroups.map((group) => (
+                <div
+                  key={group.eraGroup}
+                  className="rounded-2xl border border-slate-800 bg-[#0c111d] p-4 space-y-3"
+                >
+                  <div className="text-[11px] font-mono uppercase tracking-wider font-bold text-slate-400 border-b border-slate-800 pb-2">
+                    {group.eraGroup}
+                  </div>
+                  <div className="space-y-2">
+                    {group.items.map((item) => {
+                      const isSel = selectedEntry?.id === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleSelectEntry(item)}
+                          className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer space-y-1 ${
+                            isSel
+                              ? 'bg-indigo-600/20 border-indigo-400/70 shadow-md'
+                              : 'bg-slate-950/75 border-slate-800/90 hover:border-amber-500/45 hover:bg-slate-900/70'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-white truncate">
+                              <span className="font-mono text-amber-300 mr-1.5">{item.patch}</span>
+                              {item.name}
+                            </span>
+                            <span
+                              className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded border shrink-0 ${STATUS_BADGE[item.status]}`}
+                            >
+                              {item.status}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1 text-[10px] font-mono text-sky-300/80">
+                            <Calendar className="w-2.5 h-2.5 shrink-0" />
+                            <span>{item.dateRange}</span>
+                          </div>
+                          <div className="text-[11px] text-slate-400 leading-snug line-clamp-2">
+                            {item.shortDesc}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </article>
   );

@@ -1,11 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Crown,
   Search,
   Sparkles,
   ExternalLink,
   Shield,
-  Swords
+  Swords,
+  Pencil,
+  Save,
+  RotateCcw,
+  X
 } from 'lucide-react';
 import type { UserAccount } from '../../types';
 import {
@@ -13,6 +17,27 @@ import {
   POE2_ASCENDANCIES
 } from '../../data/ascendancyData';
 import { buildPoeWikiUrl } from '../assets/assetEngine';
+import {
+  fetchSiteOverrides,
+  isAdminInlineEditEnabled,
+  subscribeAdminInlineEdit,
+  subscribeSiteOverrides,
+  saveSiteOverride
+} from '../../services/siteOverrides';
+
+interface AscendancyOverride {
+  headline?: string;
+  ssfTip?: string;
+  artworkUrl?: string;
+}
+
+function normalizeArtworkUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const imgurMatch = trimmed.match(/^https?:\/\/(?:www\.)?imgur\.com\/([a-zA-Z0-9]+)(?:\/)?$/i);
+  if (imgurMatch) return `https://i.imgur.com/${imgurMatch[1]}.jpg`;
+  return trimmed;
+}
 
 interface AscendancyPickerViewProps {
   selectedGame: 'poe1' | 'poe2';
@@ -24,16 +49,61 @@ interface AscendancyPickerViewProps {
 export const AscendancyPickerView: React.FC<AscendancyPickerViewProps> = ({
   selectedGame,
   onSelectGame,
-  onNavigate
+  onNavigate,
+  userAccount
 }) => {
+  const isAdmin = Boolean(userAccount?.isAdmin);
+  const [adminEditMode, setAdminEditMode] = useState<boolean>(isAdminInlineEditEnabled);
+  const [overridesMap, setOverridesMap] = useState<Record<string, AscendancyOverride>>({});
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draftHeadline, setDraftHeadline] = useState('');
+  const [draftSsfTip, setDraftSsfTip] = useState('');
+  const [draftArtworkUrl, setDraftArtworkUrl] = useState('');
+  const [saving, setSaving] = useState(false);
+
   const [query, setQuery] = useState('');
   const [attrFilter, setAttrFilter] = useState<string>('All');
 
+  useEffect(() => {
+    const apply = (all: Record<string, any>) => {
+      const map = all?.['ascendancy_overrides_v1'];
+      if (map && typeof map === 'object') {
+        setOverridesMap(map as Record<string, AscendancyOverride>);
+      } else {
+        setOverridesMap({});
+      }
+    };
+    void fetchSiteOverrides().then(apply);
+    const unsub1 = subscribeSiteOverrides(apply);
+    const unsub2 = subscribeAdminInlineEdit(setAdminEditMode);
+    return () => {
+      unsub1();
+      unsub2();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!adminEditMode) setEditingId(null);
+  }, [adminEditMode]);
+
   const list = selectedGame === 'poe2' ? POE2_ASCENDANCIES : POE1_ASCENDANCIES;
+
+  const mergedList = useMemo(() => {
+    return list.map((asc) => {
+      const ov = overridesMap[asc.id];
+      if (!ov) return asc;
+      return {
+        ...asc,
+        headline: ov.headline || asc.headline,
+        ssfTip: ov.ssfTip || asc.ssfTip,
+        artworkUrl: ov.artworkUrl || asc.artworkUrl
+      };
+    });
+  }, [list, overridesMap]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return list.filter((asc) => {
+    return mergedList.filter((asc) => {
       if (attrFilter !== 'All' && asc.attribute !== attrFilter) return false;
       if (!q) return true;
       return (
@@ -45,7 +115,44 @@ export const AscendancyPickerView: React.FC<AscendancyPickerViewProps> = ({
         asc.keyStrengths.some((k) => k.toLowerCase().includes(q))
       );
     });
-  }, [list, query, attrFilter]);
+  }, [mergedList, query, attrFilter]);
+
+  const openCardEditor = (ascId: string, headline: string, ssfTip: string, artworkUrl: string) => {
+    setEditingId(ascId);
+    setDraftHeadline(headline);
+    setDraftSsfTip(ssfTip);
+    setDraftArtworkUrl(artworkUrl);
+  };
+
+  const handleSaveCard = async (ascId: string) => {
+    setSaving(true);
+    const nextMap: Record<string, AscendancyOverride> = {
+      ...overridesMap,
+      [ascId]: {
+        headline: draftHeadline.trim() || undefined,
+        ssfTip: draftSsfTip.trim() || undefined,
+        artworkUrl: normalizeArtworkUrl(draftArtworkUrl) || undefined
+      }
+    };
+    const ok = await saveSiteOverride('ascendancy_overrides_v1', nextMap);
+    setSaving(false);
+    if (ok) {
+      setOverridesMap(nextMap);
+      setEditingId(null);
+    }
+  };
+
+  const handleResetCard = async (ascId: string) => {
+    setSaving(true);
+    const nextMap = { ...overridesMap };
+    delete nextMap[ascId];
+    const ok = await saveSiteOverride('ascendancy_overrides_v1', nextMap);
+    setSaving(false);
+    if (ok) {
+      setOverridesMap(nextMap);
+      setEditingId(null);
+    }
+  };
 
   const attrs = ['All', 'STR', 'DEX', 'INT', 'STR/DEX', 'DEX/INT', 'STR/INT', ...(selectedGame === 'poe1' ? ['STR/DEX/INT'] : [])];
 
@@ -154,7 +261,88 @@ export const AscendancyPickerView: React.FC<AscendancyPickerViewProps> = ({
                     {asc.baseClass} · {asc.attribute}
                   </span>
                 </div>
+                {isAdmin && adminEditMode && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      editingId === asc.id
+                        ? setEditingId(null)
+                        : openCardEditor(asc.id, asc.headline, asc.ssfTip, asc.artworkUrl)
+                    }
+                    className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-slate-900 border border-amber-400/50 text-amber-200 text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer shadow-lg"
+                    title={`Edit ${asc.name} card`}
+                  >
+                    <Pencil className="w-3 h-3" />
+                    <span>{editingId === asc.id ? 'Close' : 'Edit'}</span>
+                  </button>
+                )}
               </div>
+
+              {isAdmin && adminEditMode && editingId === asc.id && (
+                <div className="p-3.5 border-b border-amber-500/35 bg-slate-950/95 space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px] font-mono font-bold text-amber-300">
+                    <span>Edit {asc.name} (Live)</span>
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                      className="p-0.5 text-slate-400 hover:text-white cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-mono text-slate-400">Headline</label>
+                    <input
+                      type="text"
+                      value={draftHeadline}
+                      onChange={(e) => setDraftHeadline(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-mono text-slate-400">SSF Tip</label>
+                    <textarea
+                      rows={2}
+                      value={draftSsfTip}
+                      onChange={(e) => setDraftSsfTip(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-mono text-slate-400">Artwork URL (Imgur supported)</label>
+                    <input
+                      type="url"
+                      value={draftArtworkUrl}
+                      onChange={(e) => setDraftArtworkUrl(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    {overridesMap[asc.id] ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleResetCard(asc.id)}
+                        disabled={saving}
+                        className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Reset</span>
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => void handleSaveCard(asc.id)}
+                      disabled={saving}
+                      className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Save className="w-3 h-3" />
+                      <span>{saving ? 'Saving...' : 'Publish Live'}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="p-4 space-y-3">
                 <div>

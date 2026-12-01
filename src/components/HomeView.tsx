@@ -25,7 +25,11 @@ import {
   Crown,
   UserCircle2,
   CheckCircle2,
-  Trash2
+  Trash2,
+  Pencil,
+  Save,
+  RotateCcw,
+  X
 } from 'lucide-react';
 import type { UserAccount } from '../types';
 import { downloadStarterSheetTemplate } from '../utils/spreadsheetEngine';
@@ -36,6 +40,14 @@ import {
   removeFarmingGoal,
   type SsfFarmingGoal
 } from '../utils/exileSynergyBus';
+import {
+  fetchSiteOverrides,
+  isAdminInlineEditEnabled,
+  subscribeAdminInlineEdit,
+  subscribeSiteOverrides,
+  saveSiteOverride,
+  removeSiteOverride
+} from '../services/siteOverrides';
 
 interface HomeViewProps {
   onNavigate?: (tab: string) => void;
@@ -50,6 +62,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenProfile,
   selectedGame = 'poe1'
 }) => {
+  const isAdmin = Boolean(userAccount?.isAdmin);
+  const [adminEditMode, setAdminEditMode] = useState<boolean>(isAdminInlineEditEnabled);
+  const [siteOverrides, setSiteOverrides] = useState<Record<string, any>>({});
+  const [editingHero, setEditingHero] = useState<boolean>(false);
+  const [heroHeadlineDraft, setHeroHeadlineDraft] = useState<string>('');
+  const [heroSubheadlineDraft, setHeroSubheadlineDraft] = useState<string>('');
+  const [savingHero, setSavingHero] = useState<boolean>(false);
+
   const [farmingGoals, setFarmingGoals] = useState<SsfFarmingGoal[]>(() => readFarmingGoals());
 
   useEffect(() => {
@@ -57,6 +77,50 @@ export const HomeView: React.FC<HomeViewProps> = ({
     window.addEventListener('exile-farming-goals-updated', sync);
     return () => window.removeEventListener('exile-farming-goals-updated', sync);
   }, []);
+
+  useEffect(() => {
+    void fetchSiteOverrides().then(setSiteOverrides);
+    const unsub1 = subscribeSiteOverrides(setSiteOverrides);
+    const unsub2 = subscribeAdminInlineEdit(setAdminEditMode);
+    return () => {
+      unsub1();
+      unsub2();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!adminEditMode) setEditingHero(false);
+  }, [adminEditMode]);
+
+  const heroOverride = siteOverrides['home_hero_override'] as
+    | { headline?: string; subheadline?: string }
+    | undefined;
+  const defaultHeroHeadline = 'Welcome to Exile SSF';
+  const defaultHeroSubheadline =
+    'Your second-monitor home for Solo Self Found and Private League progression across Path of Exile 1 & 2. Whether you are a returning veteran, trying SSF for the very first time, or a trade player curious how self-found works, everything you need lives right here.';
+
+  const openHeroEditor = () => {
+    setHeroHeadlineDraft(heroOverride?.headline || defaultHeroHeadline);
+    setHeroSubheadlineDraft(heroOverride?.subheadline || defaultHeroSubheadline);
+    setEditingHero(true);
+  };
+
+  const handleSaveHero = async () => {
+    setSavingHero(true);
+    const ok = await saveSiteOverride('home_hero_override', {
+      headline: heroHeadlineDraft.trim() || defaultHeroHeadline,
+      subheadline: heroSubheadlineDraft.trim() || defaultHeroSubheadline
+    });
+    setSavingHero(false);
+    if (ok) setEditingHero(false);
+  };
+
+  const handleResetHero = async () => {
+    setSavingHero(true);
+    await removeSiteOverride('home_hero_override');
+    setSavingHero(false);
+    setEditingHero(false);
+  };
 
   const quickResume = useMemo(() => {
     if (!userAccount?.displayName || typeof window === 'undefined') return null;
@@ -172,15 +236,87 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           {/* Headline & Welcoming Subheadline */}
-          <div className="space-y-3">
-            <h1 className="text-3xl sm:text-5xl font-cinzel font-bold text-white tracking-tight leading-tight">
-              Welcome to Exile SSF
-            </h1>
-            <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              Your second-monitor home for <strong className="text-white">Solo Self Found</strong> and{' '}
-              <strong className="text-white">Private League</strong> progression across Path of Exile 1 &amp; 2. Whether you are a returning veteran, trying SSF for the very first time, or a trade player curious how self-found works, everything you need lives right here.
-            </p>
-          </div>
+          {isAdmin && adminEditMode && editingHero ? (
+            <div className="w-full max-w-2xl mx-auto p-4 rounded-2xl border border-amber-500/45 bg-slate-950/90 space-y-3 text-left shadow-xl">
+              <div className="flex items-center justify-between text-xs font-mono font-bold text-amber-300">
+                <span>Edit Home Hero Copy (Live to All Visitors)</span>
+                <button
+                  type="button"
+                  onClick={() => setEditingHero(false)}
+                  className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <input
+                type="text"
+                value={heroHeadlineDraft}
+                onChange={(e) => setHeroHeadlineDraft(e.target.value)}
+                placeholder="Hero Headline..."
+                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-bold text-white"
+              />
+              <textarea
+                rows={3}
+                value={heroSubheadlineDraft}
+                onChange={(e) => setHeroSubheadlineDraft(e.target.value)}
+                placeholder="Hero Subheadline..."
+                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 leading-relaxed"
+              />
+              <div className="flex items-center justify-between gap-2">
+                {heroOverride ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleResetHero()}
+                    disabled={savingHero}
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset Default</span>
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <button
+                  type="button"
+                  onClick={() => void handleSaveHero()}
+                  disabled={savingHero}
+                  className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{savingHero ? 'Saving...' : 'Publish Live'}</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="inline-flex flex-wrap items-center justify-center gap-2">
+                <h1 className="text-3xl sm:text-5xl font-cinzel font-bold text-white tracking-tight leading-tight">
+                  {heroOverride?.headline || defaultHeroHeadline}
+                </h1>
+                {isAdmin && adminEditMode && (
+                  <button
+                    type="button"
+                    onClick={openHeroEditor}
+                    className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-200 text-[11px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                    title="Edit Home Hero headline & subheadline"
+                  >
+                    <Pencil className="w-3 h-3" />
+                    <span>Edit Hero</span>
+                  </button>
+                )}
+              </div>
+              {heroOverride?.subheadline ? (
+                <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed whitespace-pre-wrap">
+                  {heroOverride.subheadline}
+                </p>
+              ) : (
+                <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                  Your second-monitor home for <strong className="text-white">Solo Self Found</strong> and{' '}
+                  <strong className="text-white">Private League</strong> progression across Path of Exile 1 &amp; 2. Whether you are a returning veteran, trying SSF for the very first time, or a trade player curious how self-found works, everything you need lives right here.
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Dual Action Buttons */}
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
