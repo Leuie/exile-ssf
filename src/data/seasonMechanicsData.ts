@@ -3,6 +3,22 @@
 
 export type SeasonStatus = 'Current' | 'Core' | 'Reworked' | 'Legacy' | 'Upcoming';
 
+export interface SeasonShowcaseHighlight {
+  title: string;
+  tag?: string;
+  desc: string;
+}
+
+export interface SeasonShowcaseSection {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle?: string;
+  description: string;
+  imageUrl?: string;
+  highlights?: SeasonShowcaseHighlight[];
+}
+
 export interface SeasonMechanicEntry {
   id: string;
   game: 'poe1' | 'poe2';
@@ -18,6 +34,10 @@ export interface SeasonMechanicEntry {
   endgameBoss?: string;
   relatedTab?: { tabId: string; label: string };
   wikiSlug: string;
+  announcementUrl?: string;
+  heroBannerUrl?: string;
+  logoUrl?: string;
+  showcaseSections?: SeasonShowcaseSection[];
 }
 
 export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
@@ -417,13 +437,209 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     name: 'The Last of the Druids',
     dateRange: 'Dec 12, 2025 – May 2026',
     status: 'Core',
-    shortDesc: 'Druid class, Vaal Temple corruption chambers & Soul Cores',
+    shortDesc: 'Druid class (Wolf/Bear/Wyvern), Shaman & Oracle, Fate of the Vaal & Queen Atziri',
     overview:
-      'Winter Early Access expansion introducing the Druid class alongside expanded Vaal Temple endgame progression, double-corruption chambers, and high-tier Soul Core socketables.',
-    keyRewards: ['Druid Ascendancies', 'Vaal Soul Cores', 'Double-Corrupted Uniques & Temple Caches'],
-    ssfTips: 'Socket Soul Cores into martial weapons and armour to patch elemental resistances, rarity, or Spirit in SSF.',
-    relatedTab: { tabId: 'runes_sekhemas', label: 'Runes & Soul Cores' },
-    wikiSlug: 'Soul_Core'
+      'Path of Exile 2: The Last of the Druids introduced the hybrid Strength/Intelligence Druid class with Animal Talisman shapeshifting (Wolf, Bear, and fire-breathing Wyvern), the Shaman and Oracle Ascendancies, over 30 new Support & Lineage Gems, Abyss going Core, and the Fate of the Vaal league—where you craft your own Lira Vaal temple dungeon and challenge Queen Atziri at her prime.',
+    keyRewards: [
+      'Druid Class & Animal Talismans (Wolf / Bear / Wyvern)',
+      'Lira Vaal Customizable Temple & 6 Corruption Devices',
+      'Atziri’s Rule, Vaal Siphoner & Lineage Supports',
+      'Abyss Going Core + Abyss Precursor Tablets'
+    ],
+    ssfTips:
+      'In SSF, prioritize Lira Vaal rooms that unlock Kishara’s Acquisition (Orb of Extraction to recover rare Soul Cores/Runes) and Juatalotli’s Triumph (Vaal Cultivation Orbs) while farming Abyss Tablets for jewel upgrades.',
+    endgameBoss: 'The Royal Architect & Queen Atziri (Prime)',
+    relatedTab: { tabId: 'ascendancy2', label: 'Explore Druid Ascendancies' },
+    wikiSlug: 'The_Last_of_the_Druids',
+    announcementUrl: 'https://pathofexile2.com/druids',
+    heroBannerUrl:
+      'https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/banner_1_1x.webp?v=1764544837294&key=HftUWy1jQtQ4l_gLsJyL4w',
+    logoUrl:
+      'https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/the-last-of-the-druids-logo-en.webp?key=nziFodPpsDt4OkksmPBwpw',
+    showcaseSections: [
+      {
+        id: 'druid-class',
+        badge: 'New Class • STR / INT',
+        title: 'The Druid & Primal Shapeshifting',
+        subtitle: 'Seamless Human Spellcasting & Animal Talisman Combat',
+        description:
+          'A shape-changing elemental spellcaster wielding Animal Talismans to channel the power of Draiocht. Human-form nature spells persist for a duration—erupting volcanoes, ensnaring roots, and drenching thunderstorms—while you tear through enemies as a Wolf, Bear, or fire-breathing Wyvern.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/Panel1.png?key=mNfl66Vfkzo2hqId-sPwPA',
+        highlights: [
+          {
+            title: 'Wolf Form (Cold & Pack)',
+            tag: 'Agile / Freeze',
+            desc: 'Channels moonlight into fast Cold slashes (Lunar Assault, Cross Slash), summons a wolf pack, and spends Rage on Lunar Blessing to call down Moonbeams on hit.'
+          },
+          {
+            title: 'Bear Form (Rage & Slams)',
+            tag: 'Physical / Fire',
+            desc: 'Builds Rage with Furious Slam and Ferocious Roar (armour break + human Warcry triggers), culminating in Walking Calamity to rain meteors for 10 seconds.'
+          },
+          {
+            title: 'Wyvern Form (Aerial Fire & Lightning)',
+            tag: 'Power Charges',
+            desc: 'Devours corpses for Life & Power Charges (Devour), knocks back with Wing Blast, channels electrified Oil Barrage, and takes flight with Flame Breath.'
+          },
+          {
+            title: 'Human Nature Spells & Spell Totem',
+            tag: 'Duration / Meta',
+            desc: 'Volcano sprays molten projectiles when slammed, Entangle snares foes with Overgrown vines, Thunderstorm drenches targets, and Spell Totem consumes 3 charges to auto-cast socketed spells.'
+          }
+        ]
+      },
+      {
+        id: 'druid-ascendancies',
+        badge: 'Two New Ascendancies',
+        title: 'Shaman & Oracle',
+        subtitle: 'Master Elemental Fury or Alternate Timelines',
+        description:
+          'The Last of the Druids introduced two distinct Druid Ascendancy classes tailored to primal destruction and predictive utility.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/Panel6_1.png?key=15ez9XQNMM-2MIyKBWDVrA',
+        highlights: [
+          {
+            title: 'The Shaman',
+            tag: 'Rage / Elemental',
+            desc: 'Harnesses Rage to empower elemental Spells, transforming into a walking natural disaster raining down Meteors, Lightning, and Ice.'
+          },
+          {
+            title: 'The Oracle',
+            tag: 'Foresight / Timelines',
+            desc: 'Peers into the future with Foresight to predict monster movements and even allocate passives from alternate timelines.'
+          }
+        ]
+      },
+      {
+        id: 'new-supports',
+        badge: '30+ New Gems',
+        title: 'New Support Gems & Lineage Supports',
+        subtitle: 'Build-Defining Interactions Across Every Class',
+        description:
+          'Over 30 new Support Gems and Lineage Supports arrived alongside a sweeping balance pass on Unique Items and character skills.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/Panel7.png?key=4cMuacpEoTn_IEhwilYeQg',
+        highlights: [
+          {
+            title: 'Accelerated Growth',
+            tag: 'Plant Support',
+            desc: 'Triggers an explosion on Overgrowing Plants created by supported skills.'
+          },
+          {
+            title: 'Tectonic Slams',
+            tag: 'Melee Slam',
+            desc: 'Creates additional cascading Aftershocks ahead and to each side of your initial slam.'
+          },
+          {
+            title: 'Echoing Cry',
+            tag: 'Warcry',
+            desc: 'Supported Warcries echo twice after moving 10 metres, expanding larger with each echo.'
+          },
+          {
+            title: 'Bhatair’s Vengeance & Xibaqua’s Rending',
+            tag: 'Lineage / Cold & Fire',
+            desc: 'Freezing grants Cold damage per Rage to you and allies; leaping skills trigger Fiery Reclamation corpse explosions on landing.'
+          }
+        ]
+      },
+      {
+        id: 'fate-of-the-vaal',
+        badge: 'Challenge League Mechanic',
+        title: 'The Fate of the Vaal — Build Your Own Dungeon',
+        subtitle: 'Sacrifice Afflicted Monsters & Craft Lira Vaal Rooms',
+        description:
+          'Sacrifice Vaal-afflicted monsters across Wraeclast to power ancient beacons and travel to Lira Vaal at the height of the Vaal Empire. Place synergistic rooms side-by-side to level up over a dozen room types and unlock 6 high-risk Corruption crafting mechanisms—most usable as tradeable currencies back in your hideout.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/Panel9.png?key=e9UmIbu_-kSftQA-8xKvnA',
+        highlights: [
+          {
+            title: 'Corruption Altar (Architect’s Orb / Crystallised Corruption)',
+            tag: 'Double Enchant',
+            desc: 'Adds a second enchantment to already corrupted items or gems (e.g. Lv 21/23% Spark) with a 50% chance to destroy the item.'
+          },
+          {
+            title: 'Transcension Device',
+            tag: 'Vaal Limbs',
+            desc: 'Replaces your character’s arms and legs with upgraded mechanical Vaal limbs granting bonus modifiers—lost upon death.'
+          },
+          {
+            title: 'Juatalotli’s Triumph (Vaal Cultivation Orb)',
+            tag: 'Vaal Uniques',
+            desc: 'Alters a Corrupted Vaal Unique (such as Atziri’s Acuity or Soul Mantle) by replacing mods with exclusive Vaal Unique Modifiers.'
+          },
+          {
+            title: 'Corrupted Precursor Machine (Ancient Infuser)',
+            tag: 'Tablet Corruption',
+            desc: 'Corrupts Precursor Tablets to add extra modifiers or additional map uses.'
+          },
+          {
+            title: 'Kishara’s Acquisition (Orb of Extraction)',
+            tag: 'Socket Recovery',
+            desc: 'Recovers valuable socketed Runes or Soul Cores out of equipment by sacrificing the host item.'
+          },
+          {
+            title: 'Jiquani’s Triumph (Core Destabiliser)',
+            tag: 'Soul Core Mutation',
+            desc: 'Unpredictably mutates Soul Cores into rare Thesis variants like Guatelitzi’s Thesis and Citaqualotl’s Thesis.'
+          }
+        ]
+      },
+      {
+        id: 'atziri-architect',
+        badge: 'Pinnacle Bosses',
+        title: 'The Royal Architect & Queen Atziri',
+        subtitle: 'Rewrite Vaal History at the Height of Her Power',
+        description:
+          'Deep inside Lira Vaal you must defeat the Royal Architect to unlock an audience with Queen Atziri in her prime—a pinnacle endgame encounter guarding exclusive Lineage Supports, Vaal Siphoners, and iconic uniques.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/Panel15.png?key=q-bp3faETwYjooytWmw6HQ',
+        highlights: [
+          {
+            title: 'Atziri’s Rule (Reflecting Staff)',
+            tag: 'Unique Staff',
+            desc: 'Grants Lv 19 Mirror of Refraction, +19% max Life, +2 to Corrupted Spell Skill Gems, and 97% of Damage as Extra Physical for Life-cost spells.'
+          },
+          {
+            title: 'Vaal Siphoner',
+            tag: 'Jewellery Craft',
+            desc: 'Adds a kill threshold to Corrupted Rare Jewellery; once reached, siphons one random mod to amplify the numeric values of the remaining mods.'
+          },
+          {
+            title: 'Drillneck (Penetrating Quiver)',
+            tag: 'Unique Quiver',
+            desc: '100% Pierce, Deflection Rating from Evasion, returning projectiles after 2+ pierces, and scaling Hit Damage & Crit per Pierce.'
+          },
+          {
+            title: 'Hayoxi’s Fulmination & Guatelitzi’s Ablation',
+            tag: 'Architect Lineage Supports',
+            desc: 'Curse skills leave Cursed Ground that detonates with Annihilation after 7s; Offering skills sacrifice 25% Life for periodic Power Charges & recovery.'
+          }
+        ]
+      },
+      {
+        id: 'abyss-core',
+        badge: 'Endgame Expansion',
+        title: 'Abyss Going Core & New Endgame Tablets',
+        subtitle: 'Dedicated Atlas Passives & Abyss Precursor Tablets',
+        description:
+          'Abyssal encounters joined the permanent Path of Exile 2 endgame alongside a full Abyss Atlas Sub-Tree and specialized Precursor Tablets for juicing monster density, rares, and Gold.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/Panel14.png?key=btw4ZAotRDy-_cB88wtFbA',
+        highlights: [
+          {
+            title: 'Abyss Precursor Tablet of Champions',
+            tag: '10 Uses',
+            desc: 'Adds Abysses to maps, grants +8% increased Item Quantity, and spawns 2 additional Rare Monsters from Abysses.'
+          },
+          {
+            title: 'Bountiful Abyss Precursor Tablet of the Horde',
+            tag: '10 Uses',
+            desc: 'Spawns 28% increased Abyss monsters and 34% increased Gold found—ideal for SSF gambling and crafting.'
+          }
+        ]
+      }
+    ]
   },
   {
     id: 'poe2-03-edict',
