@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {
   extractItemStatsFromClipboard,
   compareItemStats,
-  buildAnointRecipeKey
+  buildAnointRecipeKey,
+  checkRecipeCraftability
 } from '../src/utils/itemCompareEngine.ts';
 
 describe('itemCompareEngine — PoE 1 & PoE 2 Item Compare + Anoint Key Matching', () => {
@@ -61,5 +62,25 @@ Item Level: 80
     const k1 = buildAnointRecipeKey(['Golden Oil', 'Clear Oil', 'Sepia Oil']);
     const k2 = buildAnointRecipeKey(['Sepia Oil', 'Golden Oil', 'Clear Oil']);
     assert.equal(k1, k2);
+  });
+
+  it('solves 3-to-1 SSF Oil/Emotion vendor upgrades accurately', () => {
+    const tiers = ['Clear Oil', 'Sepia Oil', 'Amber Oil', 'Verdant Oil'];
+    // 9 Clear Oils -> 3 Sepia -> 1 Amber, plus 1 Clear left? Here 10 Clear -> 1 Clear + 3 Sepia -> 1 Clear + 1 Amber!
+    const ok = checkRecipeCraftability(
+      { 'clear oil': 10 },
+      ['Clear Oil', 'Amber Oil'],
+      tiers
+    );
+    assert.equal(ok.craftableDirect, false);
+    assert.equal(ok.craftableWithUpgrades, true);
+    assert.equal(ok.usedUpgrades, true);
+
+    const fail = checkRecipeCraftability(
+      { 'clear oil': 8 },
+      ['Amber Oil'],
+      tiers
+    );
+    assert.equal(fail.craftableWithUpgrades, false);
   });
 });

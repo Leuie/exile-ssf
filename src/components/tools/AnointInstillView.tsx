@@ -11,8 +11,15 @@ import {
   Package
 } from 'lucide-react';
 import type { UserAccount } from '../../types';
-import { buildAnointRecipeKey } from '../../utils/itemCompareEngine';
+import { buildAnointRecipeKey, checkRecipeCraftability } from '../../utils/itemCompareEngine';
 import { buildPoeWikiUrl } from '../assets/assetEngine';
+import {
+  POE1_BUDGET_PROGRESSION_ANOINTS,
+  POE2_BUDGET_PROGRESSION_ANOINTS,
+  POE1_RING_ANOINTS,
+  POE1_BLIGHT_MAP_OILS,
+  POE2_WAYSTONE_EMOTIONS
+} from '../../data/anointExtras';
 import {
   loadOfficialSkillTreeGraph,
   getOrLoadSpriteImage,
@@ -231,6 +238,9 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
   const [query, setQuery] = useState<string>('');
   const [picked, setPicked] = useState<string[]>([]);
   const [onlyCraftable, setOnlyCraftable] = useState<boolean>(false);
+  const [allowVendorUpgrades, setAllowVendorUpgrades] = useState<boolean>(true);
+  const [subTab, setSubTab] = useState<'amulets' | 'budget' | 'rings' | 'maps'>('amulets');
+  const [towerFilter, setTowerFilter] = useState<string>('All');
   const [treeGraph, setTreeGraph] = useState<SkillTreeGraphData | null>(null);
 
   useEffect(() => {
@@ -288,22 +298,30 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
 
   useEffect(() => {
     setPicked([]);
+    if (selectedGame === 'poe2' && subTab === 'rings') setSubTab('amulets');
     void loadRecipes(selectedGame);
   }, [selectedGame]);
 
+  const ownedStockMap = selectedGame === 'poe2' ? poe2Owned : poe1OilStock;
+  const upgradeOrder = useMemo(
+    () =>
+      selectedGame === 'poe2'
+        ? POE2_EMOTIONS.map((e) => e.name)
+        : POE1_OILS.filter((o) => o.name !== 'Prismatic Oil').map((o) => o.name),
+    [selectedGame]
+  );
+
   const getOwnedCount = (ingredientName: string): number => {
     const key = ingredientName.toLowerCase();
-    if (selectedGame === 'poe2') return Number(poe2Owned[key] || 0);
-    return Number(poe1OilStock[key] || 0);
+    return Number(ownedStockMap[key] || 0);
   };
 
-  const canCraftRecipe = (recipe: string[]): boolean => {
-    const needed: Record<string, number> = {};
-    for (const r of recipe) {
-      const k = r.toLowerCase();
-      needed[k] = (needed[k] || 0) + 1;
-    }
-    return Object.entries(needed).every(([k, count]) => getOwnedCount(k) >= count);
+  const getCraftStatus = (recipe: string[]) => {
+    const status = checkRecipeCraftability(ownedStockMap, recipe, upgradeOrder);
+    return {
+      ...status,
+      canCraft: allowVendorUpgrades ? status.craftableWithUpgrades : status.craftableDirect
+    };
   };
 
   const bumpPoe2Stock = (name: string, delta: number) => {
@@ -334,7 +352,7 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
     const q = query.trim().toLowerCase();
     return recipes
       .filter((r) => {
-        if (onlyCraftable && !canCraftRecipe(r.recipe)) return false;
+        if (onlyCraftable && !getCraftStatus(r.recipe).canCraft) return false;
         if (picked.length > 0 && picked.length < 3) {
           const remaining = r.recipe.map((x) => x.toLowerCase());
           for (const p of picked) {
@@ -351,7 +369,19 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
         );
       })
       .slice(0, 60);
-  }, [recipes, query, picked, onlyCraftable, poe2Owned, poe1OilStock]);
+  }, [recipes, query, picked, onlyCraftable, allowVendorUpgrades, poe2Owned, poe1OilStock]);
+
+  const resolvedBudgetPicks = useMemo(() => {
+    const curated = selectedGame === 'poe2' ? POE2_BUDGET_PROGRESSION_ANOINTS : POE1_BUDGET_PROGRESSION_ANOINTS;
+    const byName = new Map<string, AnointRecipeEntry>();
+    for (const r of recipes) byName.set(r.name.toLowerCase(), r);
+    return curated
+      .map((pick) => ({
+        pick,
+        recipeEntry: byName.get(pick.name.toLowerCase()) || null
+      }))
+      .filter((x) => Boolean(x.recipeEntry));
+  }, [recipes, selectedGame]);
 
   const normalizeIngName = (raw: string): string => {
     const trimmed = String(raw || '').trim();
@@ -432,14 +462,57 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
         </div>
       )}
 
-      {/* Interactive 3-Slot Reverse Anoint Builder */}
+      {/* Sub-Tab Bar: Amulets | Budget Progression | Rings (PoE 1) | Blighted Maps / Waystones */}
+      <div className="flex flex-wrap items-center gap-1.5 bg-slate-900/75 p-1.5 rounded-2xl border border-slate-800 text-xs font-bold">
+        <button
+          type="button"
+          onClick={() => setSubTab('amulets')}
+          className={`px-3.5 py-2 rounded-xl cursor-pointer transition-colors ${
+            subTab === 'amulets' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          Amulets (Passives)
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('budget')}
+          className={`px-3.5 py-2 rounded-xl cursor-pointer transition-colors ${
+            subTab === 'budget' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          Budget Progression Gems ({resolvedBudgetPicks.length})
+        </button>
+        {selectedGame === 'poe1' && (
+          <button
+            type="button"
+            onClick={() => setSubTab('rings')}
+            className={`px-3.5 py-2 rounded-xl cursor-pointer transition-colors ${
+              subTab === 'rings' ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Rings (Blight Towers)
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setSubTab('maps')}
+          className={`px-3.5 py-2 rounded-xl cursor-pointer transition-colors ${
+            subTab === 'maps' ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          {selectedGame === 'poe2' ? 'Waystones (Delirium Instilling)' : 'Blighted Maps'}
+        </button>
+      </div>
+
+      {/* Interactive 3-Slot Reverse Anoint Builder (Amulets Tab) */}
+      {subTab === 'amulets' && (
       <section className="rounded-2xl border border-slate-800 bg-[#0d1220] p-4 sm:p-5 space-y-4 shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="text-xs font-mono font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
             <Sparkles className="w-4 h-4" />
             <span>Pick 3 {ingredientLabel} ({picked.length}/3)</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setOnlyCraftable((v) => !v)}
@@ -451,6 +524,18 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
             >
               <Package className="w-3.5 h-3.5" />
               <span>Only What I Own</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAllowVendorUpgrades((v) => !v)}
+              className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono inline-flex items-center gap-1 cursor-pointer ${
+                allowVendorUpgrades
+                  ? 'bg-cyan-500/15 border-cyan-400/50 text-cyan-200 font-bold'
+                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+              }`}
+              title="Count 3x lower-tier oils/emotions as 1x next-tier via vendor/reforging upgrade"
+            >
+              <span>3-to-1 Upgrades: {allowVendorUpgrades ? 'ON' : 'OFF'}</span>
             </button>
             {picked.length > 0 && (
               <button
@@ -584,8 +669,11 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
           })}
         </div>
       </section>
+      )}
 
-      {/* Search Bar & Forward Lookup Results */}
+      {/* Search Bar & Forward Lookup Results (Amulets Tab) */}
+      {subTab === 'amulets' && (
+      <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/70 p-4 rounded-2xl border border-slate-800">
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -619,13 +707,15 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
       {!loading && !errorMsg && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {filteredRecipes.map((r) => {
-            const craftable = canCraftRecipe(r.recipe);
+            const craft = getCraftStatus(r.recipe);
             return (
               <div
                 key={`${r.id}-${r.name}`}
                 className={`p-4 rounded-2xl border flex flex-col justify-between gap-3 ${
-                  craftable
+                  craft.craftableDirect
                     ? 'border-emerald-500/40 bg-emerald-950/10'
+                    : craft.canCraft
+                    ? 'border-cyan-500/40 bg-cyan-950/10'
                     : 'border-slate-800 bg-[#0d1220]'
                 }`}
               >
@@ -648,11 +738,15 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
                           <span>{r.name}</span>
                           <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
                         </a>
-                        {craftable && (
+                        {craft.craftableDirect ? (
                           <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 shrink-0">
                             Can Craft
                           </span>
-                        )}
+                        ) : craft.canCraft ? (
+                          <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 shrink-0">
+                            Via 3-to-1
+                          </span>
+                        ) : null}
                       </div>
                       <div className="space-y-0.5">
                         {r.stats.map((st, idx) => (
@@ -680,6 +774,174 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
             );
           })}
         </div>
+      )}
+      </>
+      )}
+
+      {/* TAB 2: BUDGET PROGRESSION HIDDEN GEMS */}
+      {subTab === 'budget' && (
+        <section className="space-y-3">
+          <div className="p-4 rounded-2xl border border-emerald-500/35 bg-emerald-950/15 text-xs text-emerald-100">
+            <strong className="text-emerald-200">SSF Hidden-Gem Progression Anoints:</strong> Cheap, high-impact passives that fix attributes, resistances, mana leech, recovery, or movement speed during Acts &amp; early Maps/Waystones—every recipe below is pulled live from the official game tree.
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {resolvedBudgetPicks.map(({ pick, recipeEntry }) => {
+              if (!recipeEntry) return null;
+              const craft = getCraftStatus(recipeEntry.recipe);
+              return (
+                <div
+                  key={pick.name}
+                  className="p-4 rounded-2xl border border-slate-800 bg-[#0d1220] flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start gap-2.5">
+                      <NotableArtworkBadge
+                        name={recipeEntry.name}
+                        iconPath={recipeEntry.icon}
+                        game={selectedGame}
+                        treeGraph={treeGraph}
+                      />
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <a
+                            href={buildPoeWikiUrl(recipeEntry.name, selectedGame)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm font-bold text-amber-200 hover:text-amber-100 inline-flex items-center gap-1"
+                          >
+                            <span>{recipeEntry.name}</span>
+                            <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
+                          </a>
+                          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 shrink-0">
+                            {pick.role}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-emerald-200/95 leading-snug">{pick.whyGood}</p>
+                        <div className="space-y-0.5 pt-1 border-t border-slate-800/70">
+                          {recipeEntry.stats.map((st, idx) => (
+                            <div key={idx} className="text-[10.5px] text-slate-400 leading-snug">
+                              • {st}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80 flex-wrap">
+                    <div className="flex flex-wrap gap-1.5">
+                      {recipeEntry.recipe.map((ing, idx) => (
+                        <span
+                          key={`${ing}-${idx}`}
+                          className={`px-2 py-0.5 rounded-lg border text-[10px] font-mono font-bold inline-flex items-center gap-1 ${badgeColorFor(ing)}`}
+                        >
+                          <img src={iconUrlFor(ing)} alt={ing} className="w-4 h-4 object-contain shrink-0" loading="lazy" />
+                          <span>{ing}</span>
+                        </span>
+                      ))}
+                    </div>
+                    {craft.canCraft && (
+                      <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+                        {craft.craftableDirect ? 'Can Craft' : 'Via 3-to-1'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* TAB 3 (PoE 1): RING ANOINTS (BLIGHT TOWERS) */}
+      {subTab === 'rings' && selectedGame === 'poe1' && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {['All', 'Meteor', 'Chilling', 'Empowering', 'Seismic', 'Arc', 'Scout / Minion', 'Flamethrower'].map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTowerFilter(t)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-mono cursor-pointer ${
+                  towerFilter === t
+                    ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold'
+                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {POE1_RING_ANOINTS.filter((r) => towerFilter === 'All' || r.tower === towerFilter).map((ring) => (
+              <div
+                key={ring.id}
+                className={`p-4 rounded-2xl border flex flex-col justify-between gap-3 ${
+                  ring.isMeta ? 'border-amber-500/45 bg-amber-950/15' : 'border-slate-800 bg-[#0d1220]'
+                }`}
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-mono font-bold uppercase text-amber-300">{ring.tower} Tower</span>
+                    {ring.isMeta && (
+                      <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200">
+                        Blight Meta
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-200 leading-relaxed">{ring.effect}</p>
+                </div>
+                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
+                  {ring.oils.map((oil, idx) => (
+                    <span
+                      key={`${oil}-${idx}`}
+                      className={`px-2 py-0.5 rounded-lg border text-[10px] font-mono font-bold inline-flex items-center gap-1 ${badgeColorFor(oil)}`}
+                    >
+                      <img src={iconUrlFor(oil)} alt={oil} className="w-4 h-4 object-contain shrink-0" loading="lazy" />
+                      <span>{oil}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* TAB 4: BLIGHTED MAPS (PoE 1) / WAYSTONE DELIRIUM INSTILLING (PoE 2) */}
+      {subTab === 'maps' && (
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {(selectedGame === 'poe2' ? POE2_WAYSTONE_EMOTIONS : POE1_BLIGHT_MAP_OILS).map((entry) => (
+            <div
+              key={entry.ingredient}
+              className={`p-4 rounded-2xl border space-y-2 ${
+                entry.isMvp ? 'border-cyan-500/45 bg-cyan-950/15' : 'border-slate-800 bg-[#0d1220]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <img
+                    src={iconUrlFor(entry.ingredient.split('/')[0].trim())}
+                    alt={entry.ingredient}
+                    className="w-6 h-6 object-contain shrink-0"
+                    loading="lazy"
+                  />
+                  <span className="text-sm font-bold text-white">{entry.ingredient}</span>
+                </div>
+                {entry.isMvp && (
+                  <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/45 text-cyan-200">
+                    SSF MVP
+                  </span>
+                )}
+              </div>
+              <div className="text-xs text-slate-200 leading-snug">{entry.effect}</div>
+              <div className="text-[11px] text-emerald-300/90 pt-1.5 border-t border-slate-800/70">
+                {entry.ssfTip}
+              </div>
+            </div>
+          ))}
+        </section>
       )}
     </div>
   );

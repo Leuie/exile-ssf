@@ -274,3 +274,63 @@ export function buildAnointRecipeKey(ingredients: string[]): string {
     .sort()
     .join('|');
 }
+
+export interface UpgradeCraftCheck {
+  craftableDirect: boolean;
+  craftableWithUpgrades: boolean;
+  usedUpgrades: boolean;
+}
+
+/**
+ * Checks whether a 3-ingredient Oil or Distilled Emotion recipe can be crafted
+ * directly from owned stock OR by using the 3-to-1 vendor/reforging upgrade recipe.
+ */
+export function checkRecipeCraftability(
+  ownedCounts: Record<string, number>,
+  recipe: string[],
+  orderedTiers: string[]
+): UpgradeCraftCheck {
+  const needed: Record<string, number> = {};
+  for (const r of recipe) {
+    const k = String(r || '').trim().toLowerCase();
+    if (!k) continue;
+    needed[k] = (needed[k] || 0) + 1;
+  }
+
+  const normalizedOwned: Record<string, number> = {};
+  for (const [k, v] of Object.entries(ownedCounts)) {
+    normalizedOwned[k.trim().toLowerCase()] = Math.max(0, Math.floor(Number(v) || 0));
+  }
+
+  // 1. Direct check (no vendor upgrades)
+  const craftableDirect = Object.entries(needed).every(
+    ([k, req]) => (normalizedOwned[k] || 0) >= req
+  );
+  if (craftableDirect) {
+    return { craftableDirect: true, craftableWithUpgrades: true, usedUpgrades: false };
+  }
+
+  // 2. 3-to-1 bottom-up tier cascade
+  const tierKeys = orderedTiers.map((t) => t.trim().toLowerCase());
+  const tierSet = new Set(tierKeys);
+
+  // Any non-upgradable special oil (e.g. Prismatic/Tainted/Reflective) must be owned directly
+  for (const [k, req] of Object.entries(needed)) {
+    if (!tierSet.has(k) && (normalizedOwned[k] || 0) < req) {
+      return { craftableDirect: false, craftableWithUpgrades: false, usedUpgrades: false };
+    }
+  }
+
+  let carryUp = 0;
+  for (const tierKey of tierKeys) {
+    const available = (normalizedOwned[tierKey] || 0) + carryUp;
+    const req = needed[tierKey] || 0;
+    if (available < req) {
+      return { craftableDirect: false, craftableWithUpgrades: false, usedUpgrades: false };
+    }
+    const leftover = available - req;
+    carryUp = Math.floor(leftover / 3);
+  }
+
+  return { craftableDirect: false, craftableWithUpgrades: true, usedUpgrades: true };
+}
