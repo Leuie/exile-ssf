@@ -29,33 +29,33 @@ interface AnointInstillViewProps {
 }
 
 const POE1_OILS = [
-  { name: 'Clear Oil', color: 'border-slate-400/50 bg-slate-500/15 text-slate-200' },
-  { name: 'Sepia Oil', color: 'border-amber-700/60 bg-amber-900/25 text-amber-200' },
-  { name: 'Amber Oil', color: 'border-amber-500/60 bg-amber-500/15 text-amber-300' },
-  { name: 'Verdant Oil', color: 'border-lime-500/50 bg-lime-500/15 text-lime-200' },
-  { name: 'Teal Oil', color: 'border-teal-500/50 bg-teal-500/15 text-teal-200' },
-  { name: 'Azure Oil', color: 'border-sky-500/50 bg-sky-500/15 text-sky-200' },
-  { name: 'Indigo Oil', color: 'border-indigo-500/50 bg-indigo-500/15 text-indigo-200' },
-  { name: 'Violet Oil', color: 'border-purple-500/50 bg-purple-500/15 text-purple-200' },
-  { name: 'Crimson Oil', color: 'border-rose-500/50 bg-rose-500/15 text-rose-200' },
-  { name: 'Black Oil', color: 'border-zinc-500/60 bg-zinc-800/70 text-zinc-200' },
-  { name: 'Opalescent Oil', color: 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200' },
-  { name: 'Silver Oil', color: 'border-slate-300/60 bg-slate-300/15 text-white' },
-  { name: 'Golden Oil', color: 'border-yellow-400/70 bg-yellow-500/20 text-yellow-200' },
-  { name: 'Prismatic Oil', color: 'border-fuchsia-400/60 bg-fuchsia-500/15 text-fuchsia-200' }
+  { name: 'Clear Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/ClearOil.png', color: 'border-slate-400/50 bg-slate-500/15 text-slate-200' },
+  { name: 'Sepia Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/SepiaOil.png', color: 'border-amber-700/60 bg-amber-900/25 text-amber-200' },
+  { name: 'Amber Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/AmberOil.png', color: 'border-amber-500/60 bg-amber-500/15 text-amber-300' },
+  { name: 'Verdant Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/VerdantOil.png', color: 'border-lime-500/50 bg-lime-500/15 text-lime-200' },
+  { name: 'Teal Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/TealOil.png', color: 'border-teal-500/50 bg-teal-500/15 text-teal-200' },
+  { name: 'Azure Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/AzureOil.png', color: 'border-sky-500/50 bg-sky-500/15 text-sky-200' },
+  { name: 'Indigo Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/IndigoOil.png', color: 'border-indigo-500/50 bg-indigo-500/15 text-indigo-200' },
+  { name: 'Violet Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/VioletOil.png', color: 'border-purple-500/50 bg-purple-500/15 text-purple-200' },
+  { name: 'Crimson Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/CrimsonOil.png', color: 'border-rose-500/50 bg-rose-500/15 text-rose-200' },
+  { name: 'Black Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/BlackOil.png', color: 'border-zinc-500/60 bg-zinc-800/70 text-zinc-200' },
+  { name: 'Opalescent Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/OpalescentOil.png', color: 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200' },
+  { name: 'Silver Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/SilverOil.png', color: 'border-slate-300/60 bg-slate-300/15 text-white' },
+  { name: 'Golden Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/GoldenOil.png', color: 'border-yellow-400/70 bg-yellow-500/20 text-yellow-200' },
+  { name: 'Prismatic Oil', icon: 'https://web.poecdn.com/image/Art/2DItems/Currency/Oils/PrismaticOil.png', color: 'border-fuchsia-400/60 bg-fuchsia-500/15 text-fuchsia-200' }
 ];
 
 const POE2_EMOTIONS = [
-  { name: 'Distilled Ire', color: 'border-rose-500/50 bg-rose-500/15 text-rose-200' },
-  { name: 'Distilled Guilt', color: 'border-amber-600/50 bg-amber-700/20 text-amber-200' },
-  { name: 'Distilled Greed', color: 'border-yellow-500/60 bg-yellow-500/15 text-yellow-200' },
-  { name: 'Distilled Paranoia', color: 'border-lime-500/50 bg-lime-500/15 text-lime-200' },
-  { name: 'Distilled Envy', color: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200' },
-  { name: 'Distilled Disgust', color: 'border-teal-500/50 bg-teal-500/15 text-teal-200' },
-  { name: 'Distilled Despair', color: 'border-sky-500/50 bg-sky-500/15 text-sky-200' },
-  { name: 'Distilled Fear', color: 'border-indigo-500/50 bg-indigo-500/15 text-indigo-200' },
-  { name: 'Distilled Suffering', color: 'border-purple-500/60 bg-purple-500/15 text-purple-200' },
-  { name: 'Distilled Isolation', color: 'border-fuchsia-400/70 bg-fuchsia-500/20 text-fuchsia-100' }
+  { name: 'Distilled Ire', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledIre.webp', color: 'border-rose-500/50 bg-rose-500/15 text-rose-200' },
+  { name: 'Distilled Guilt', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledGuilt.webp', color: 'border-amber-600/50 bg-amber-700/20 text-amber-200' },
+  { name: 'Distilled Greed', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledGreed.webp', color: 'border-yellow-500/60 bg-yellow-500/15 text-yellow-200' },
+  { name: 'Distilled Paranoia', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledParanoia.webp', color: 'border-lime-500/50 bg-lime-500/15 text-lime-200' },
+  { name: 'Distilled Envy', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledEnvy.webp', color: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200' },
+  { name: 'Distilled Disgust', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledDisgust.webp', color: 'border-teal-500/50 bg-teal-500/15 text-teal-200' },
+  { name: 'Distilled Despair', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledDespair.webp', color: 'border-sky-500/50 bg-sky-500/15 text-sky-200' },
+  { name: 'Distilled Fear', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledFear.webp', color: 'border-indigo-500/50 bg-indigo-500/15 text-indigo-200' },
+  { name: 'Distilled Suffering', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledSuffering.webp', color: 'border-purple-500/60 bg-purple-500/15 text-purple-200' },
+  { name: 'Distilled Isolation', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledIsolation.webp', color: 'border-fuchsia-400/70 bg-fuchsia-500/20 text-fuchsia-100' }
 ];
 
 const POE2_LOCAL_STOCK_KEY = 'exile_ssf_poe2_emotion_stock_v1';
@@ -206,6 +206,15 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
     return found?.color || 'border-slate-700 bg-slate-900 text-slate-200';
   };
 
+  const iconUrlFor = (name: string): string => {
+    const found = palette.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    if (found?.icon) return found.icon;
+    const compact = name.replace(/\s+/g, '');
+    return selectedGame === 'poe2'
+      ? `https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/${compact}.webp`
+      : `https://web.poecdn.com/image/Art/2DItems/Currency/Oils/${compact}.png`;
+  };
+
   return (
     <div className="w-full space-y-5 pb-16 font-sans text-slate-200">
       {/* Header */}
@@ -302,13 +311,20 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
                 key={slotIdx}
                 type="button"
                 onClick={() => val && setPicked((prev) => prev.filter((_, i) => i !== slotIdx))}
-                className={`h-12 rounded-xl border px-3 text-xs font-bold flex items-center justify-center transition-colors ${
+                className={`h-12 rounded-xl border px-2.5 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                   val
                     ? `${badgeColorFor(val)} cursor-pointer`
                     : 'border-dashed border-slate-700 bg-slate-950/60 text-slate-500'
                 }`}
               >
-                {val ? `${val} ×` : `Slot ${slotIdx + 1}`}
+                {val ? (
+                  <>
+                    <img src={iconUrlFor(val)} alt={val} className="w-6 h-6 object-contain shrink-0" loading="lazy" />
+                    <span className="truncate">{val} ×</span>
+                  </>
+                ) : (
+                  `Slot ${slotIdx + 1}`
+                )}
               </button>
             );
           })}
@@ -366,9 +382,10 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setPicked((prev) => (prev.length < 3 ? [...prev, ing.name] : prev))}
-                  className="text-left text-[11px] font-bold leading-tight cursor-pointer hover:underline"
+                  className="flex items-center gap-2 text-left text-[11px] font-bold leading-tight cursor-pointer hover:underline"
                 >
-                  {ing.name}
+                  <img src={ing.icon} alt={ing.name} className="w-7 h-7 object-contain shrink-0 drop-shadow" loading="lazy" />
+                  <span>{ing.name}</span>
                 </button>
                 <div className="flex items-center justify-between text-[10px] font-mono opacity-85">
                   <span>Owned: {owned}</span>
@@ -471,9 +488,10 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
                   {r.recipe.map((ing, idx) => (
                     <span
                       key={`${ing}-${idx}`}
-                      className={`px-2 py-0.5 rounded-lg border text-[10px] font-mono font-bold ${badgeColorFor(ing)}`}
+                      className={`px-2 py-0.5 rounded-lg border text-[10px] font-mono font-bold inline-flex items-center gap-1 ${badgeColorFor(ing)}`}
                     >
-                      {ing}
+                      <img src={iconUrlFor(ing)} alt={ing} className="w-4 h-4 object-contain shrink-0" loading="lazy" />
+                      <span>{ing}</span>
                     </span>
                   ))}
                 </div>

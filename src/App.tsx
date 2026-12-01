@@ -4,6 +4,7 @@ import { readLiveFarmingSession, LIVE_SESSION_EVENT, type LiveFarmingSession } f
 import { Sidebar } from './components/Sidebar';
 import { SiteNoticeBanner } from './components/SiteNoticeBanner';
 import { RouteErrorBoundary } from './components/ui/RouteErrorBoundary';
+import { AdminInlineBar } from './components/ui/AdminInlineBar';
 import { cloudAuthLogout } from './services/cloudSync';
 
 // Resilient lazy loader that auto refreshes once if a newly deployed Cloudflare build invalidates an older chunk hash
@@ -1044,6 +1045,12 @@ export const App: React.FC = () => {
             </span>
           </div>
         )}
+        <AdminInlineBar
+          userAccount={userAccount}
+          activeTab={activeTab}
+          selectedGame={selectedGame}
+          onOpenAdminPortal={() => navigateToRoute('admin')}
+        />
         <RouteErrorBoundary routeKey={`${selectedGame}:${activeTab}:${armoryHandle}:${armoryCharName}`}>
         <Suspense fallback={PageLoader}>
         {(activeTab === 'home' || activeTab === 'manifesto') && <HomeView onNavigate={handleSelectTab} />}

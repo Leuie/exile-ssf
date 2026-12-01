@@ -10,6 +10,11 @@ export interface ToolStateRouteDeps {
   readVerifiedSession: (request: Request, env: any) => Promise<{ handle: string; isAdmin: boolean } | null>;
 }
 
+const isPrivateToolKey = (key: string): boolean => {
+  const k = String(key || '').trim().toLowerCase();
+  return k.startsWith('notes_') || k.startsWith('private_');
+};
+
 export async function handleToolStateRoutes(deps: ToolStateRouteDeps): Promise<Response | null> {
   const { request, url, env, db, now, corsHeaders, readVerifiedSession } = deps;
 
@@ -26,6 +31,15 @@ export async function handleToolStateRoutes(deps: ToolStateRouteDeps): Promise<R
         });
       }
       if (toolKey) {
+        if (isPrivateToolKey(toolKey)) {
+          const sess = await readVerifiedSession(request, env);
+          if (!sess || sess.handle.trim().toLowerCase() !== handle) {
+            return new Response(
+              JSON.stringify({ error: 'Private notes can only be viewed by the signed-in owner.' }),
+              { status: 403, headers: corsHeaders }
+            );
+          }
+        }
         const row = await db
           .prepare('SELECT data, updated_at FROM user_tool_state WHERE handle_lower = ? AND tool_key = ?')
           .bind(handle, toolKey)
@@ -41,14 +55,18 @@ export async function handleToolStateRoutes(deps: ToolStateRouteDeps): Promise<R
           { headers: corsHeaders }
         );
       }
+      const sess = await readVerifiedSession(request, env);
+      const isSelf = Boolean(sess && sess.handle.trim().toLowerCase() === handle);
       const rows = await db
         .prepare('SELECT tool_key, data, updated_at FROM user_tool_state WHERE handle_lower = ?')
         .bind(handle)
         .all();
       const map: Record<string, any> = {};
       for (const r of (rows.results || []) as any[]) {
+        const k = String(r.tool_key);
+        if (isPrivateToolKey(k) && !isSelf) continue;
         try {
-          map[String(r.tool_key)] = JSON.parse(String(r.data));
+          map[k] = JSON.parse(String(r.data));
         } catch {}
       }
       return new Response(JSON.stringify({ status: 'ok', handle, states: map }), { headers: corsHeaders });
@@ -72,7 +90,9 @@ export async function handleToolStateRoutes(deps: ToolStateRouteDeps): Promise<R
         });
       }
       const toolSession = await readVerifiedSession(request, env);
-      if (!toolSession || (toolSession.handle.trim().toLowerCase() !== handle && !toolSession.isAdmin)) {
+      const isOwner = Boolean(toolSession && toolSession.handle.trim().toLowerCase() === handle);
+      const canWrite = isPrivateToolKey(toolKey) ? isOwner : isOwner || Boolean(toolSession?.isAdmin);
+      if (!canWrite) {
         return new Response(JSON.stringify({ error: 'You may only save tool state for your own signed in account.' }), {
           status: 403,
           headers: corsHeaders

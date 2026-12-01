@@ -5,7 +5,9 @@ export interface ToolsRouteDeps {
   request: Request;
   url: URL;
   env: any;
+  db?: any;
   corsHeaders: Record<string, string>;
+  readVerifiedSession?: (request: Request, env: any) => Promise<{ handle: string; isAdmin: boolean } | null>;
 }
 
 export interface AnointRecipeEntry {
@@ -96,8 +98,99 @@ function extractRecipesFromTreeJson(rawTree: any, game: 'poe1' | 'poe2'): Anoint
   return entries;
 }
 
+let overridesTableReady = false;
+
+async function ensureOverridesTable(db: any): Promise<void> {
+  if (overridesTableReady || !db) return;
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS site_content_overrides (
+        override_key TEXT PRIMARY KEY,
+        data TEXT NOT NULL,
+        updated_by TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`
+    )
+    .run();
+  overridesTableReady = true;
+}
+
 export async function handleToolsRoutes(deps: ToolsRouteDeps): Promise<Response | null> {
-  const { request, url, env, corsHeaders } = deps;
+  const { request, url, env, db, corsHeaders, readVerifiedSession } = deps;
+
+  // GET /api/site-overrides (Public read of live admin inline content overrides)
+  if (url.pathname === '/api/site-overrides' && request.method === 'GET') {
+    try {
+      if (!db) {
+        return new Response(JSON.stringify({ status: 'ok', overrides: {} }), { headers: corsHeaders });
+      }
+      await ensureOverridesTable(db);
+      const rows = await db.prepare('SELECT override_key, data, updated_by, updated_at FROM site_content_overrides').all();
+      const overrides: Record<string, any> = {};
+      for (const r of (rows.results || []) as any[]) {
+        try {
+          overrides[String(r.override_key)] = JSON.parse(String(r.data));
+        } catch {}
+      }
+      return new Response(JSON.stringify({ status: 'ok', overrides }), { headers: corsHeaders });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ status: 'error', error: err?.message || 'Failed to read overrides.' }), {
+        status: 500,
+        headers: corsHeaders
+      });
+    }
+  }
+
+  // POST /api/admin/site-overrides (Admin-only inline create/update/delete for any sitewide content)
+  if (url.pathname === '/api/admin/site-overrides' && request.method === 'POST') {
+    try {
+      const sess = readVerifiedSession ? await readVerifiedSession(request, env) : null;
+      if (!sess || !sess.isAdmin) {
+        return new Response(JSON.stringify({ error: 'Administrator authentication required.' }), {
+          status: 403,
+          headers: corsHeaders
+        });
+      }
+      if (!db) {
+        return new Response(JSON.stringify({ error: 'Database unavailable.' }), { status: 503, headers: corsHeaders });
+      }
+      await ensureOverridesTable(db);
+      const body: any = await request.json();
+      const key = String(body?.key || '').trim();
+      if (!key || key.length > 160) {
+        return new Response(JSON.stringify({ error: 'Valid override key is required.' }), {
+          status: 400,
+          headers: corsHeaders
+        });
+      }
+      if (body?.remove) {
+        await db.prepare('DELETE FROM site_content_overrides WHERE override_key = ?').bind(key).run();
+        return new Response(JSON.stringify({ status: 'ok', key, removed: true }), { headers: corsHeaders });
+      }
+      const serialized = JSON.stringify(body?.value ?? null);
+      if (serialized.length > 200000) {
+        return new Response(JSON.stringify({ error: 'Override payload too large.' }), {
+          status: 413,
+          headers: corsHeaders
+        });
+      }
+      const nowIso = new Date().toISOString();
+      await db
+        .prepare(
+          `INSERT INTO site_content_overrides (override_key, data, updated_by, updated_at)
+           VALUES (?, ?, ?, ?)
+           ON CONFLICT(override_key) DO UPDATE SET data = excluded.data, updated_by = excluded.updated_by, updated_at = excluded.updated_at`
+        )
+        .bind(key, serialized, sess.handle, nowIso)
+        .run();
+      return new Response(JSON.stringify({ status: 'ok', key, updatedAt: nowIso }), { headers: corsHeaders });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: err?.message || 'Failed to save override.' }), {
+        status: 500,
+        headers: corsHeaders
+      });
+    }
+  }
 
   if (url.pathname === '/api/tools/anoint-recipes' && request.method === 'GET') {
     const gameParam = (url.searchParams.get('game') || 'poe1').toLowerCase() === 'poe2' ? 'poe2' : 'poe1';

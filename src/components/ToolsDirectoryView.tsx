@@ -20,11 +20,22 @@ import {
   Package,
   Droplets,
   Scale,
-  NotebookPen
+  NotebookPen,
+  Pencil,
+  Trash2,
+  Save,
+  X
 } from 'lucide-react';
 import { DIRECTORY_LINKS } from '../data/directoryData';
 import type { UserAccount } from '../types';
 import { fetchUserToolState, saveUserToolState } from '../services/cloudSync';
+import {
+  getCachedSiteOverrides,
+  isAdminInlineEditEnabled,
+  saveSiteOverride,
+  subscribeAdminInlineEdit,
+  subscribeSiteOverrides
+} from '../services/siteOverrides';
 
 interface ToolsDirectoryViewProps {
   selectedGame?: 'poe1' | 'poe2';
@@ -65,6 +76,50 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
     }
   });
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
+  const isAdmin = Boolean(userAccount?.isAdmin);
+  const [adminEditMode, setAdminEditMode] = useState<boolean>(isAdminInlineEditEnabled);
+  const [siteOverrides, setSiteOverrides] = useState<Record<string, any>>(getCachedSiteOverrides);
+  const [editingLinkId, setEditingLinkId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState<{ title: string; description: string; url: string }>({
+    title: '',
+    description: '',
+    url: ''
+  });
+
+  useEffect(() => {
+    const unsub1 = subscribeAdminInlineEdit(setAdminEditMode);
+    const unsub2 = subscribeSiteOverrides(setSiteOverrides);
+    return () => {
+      unsub1();
+      unsub2();
+    };
+  }, []);
+
+  const toolOverrides = (siteOverrides.tools_directory_overrides || {}) as Record<
+    string,
+    { title?: string; description?: string; url?: string; deleted?: boolean }
+  >;
+
+  const handleSaveToolOverride = async (id: string) => {
+    const next = {
+      ...toolOverrides,
+      [id]: {
+        title: editDraft.title.trim(),
+        description: editDraft.description.trim(),
+        url: editDraft.url.trim(),
+        deleted: false
+      }
+    };
+    const ok = await saveSiteOverride('tools_directory_overrides', next);
+    if (ok) setEditingLinkId(null);
+  };
+
+  const handleDeleteToolOverride = async (id: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const next = { ...toolOverrides, [id]: { ...(toolOverrides[id] || {}), deleted: true } };
+    await saveSiteOverride('tools_directory_overrides', next);
+  };
 
   useEffect(() => {
     if (!userAccount?.displayName) return;
@@ -106,8 +161,12 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
 
   const filteredLinks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return [...DIRECTORY_LINKS]
+    return DIRECTORY_LINKS.map((l) => {
+      const ov = toolOverrides[l.id];
+      return ov ? { ...l, title: ov.title || l.title, description: ov.description || l.description, url: ov.url || l.url } : l;
+    })
       .filter((l) => {
+        if (toolOverrides[l.id]?.deleted) return false;
         if (selectedDirectoryCat !== 'all' && l.category !== selectedDirectoryCat) return false;
         if (gameFilter === 'poe2') {
           const hay = `${l.title} ${l.description} ${l.url}`.toLowerCase();
@@ -309,6 +368,55 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredLinks.map((link) => {
           const isPinned = pinnedIds.includes(link.id);
+          const isEditingThis = isAdmin && adminEditMode && editingLinkId === link.id;
+          if (isEditingThis) {
+            return (
+              <div
+                key={link.id}
+                className="p-4 rounded-2xl border border-amber-500/50 bg-[#0d1220] space-y-2.5 shadow-lg"
+              >
+                <div className="flex items-center justify-between text-xs font-mono font-bold text-amber-300">
+                  <span>Inline Edit Tool</span>
+                  <button
+                    type="button"
+                    onClick={() => setEditingLinkId(null)}
+                    className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={editDraft.title}
+                  onChange={(e) => setEditDraft((d) => ({ ...d, title: e.target.value }))}
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white"
+                  placeholder="Title"
+                />
+                <input
+                  type="text"
+                  value={editDraft.url}
+                  onChange={(e) => setEditDraft((d) => ({ ...d, url: e.target.value }))}
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-sky-300"
+                  placeholder="URL"
+                />
+                <textarea
+                  rows={3}
+                  value={editDraft.description}
+                  onChange={(e) => setEditDraft((d) => ({ ...d, description: e.target.value }))}
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+                  placeholder="Description"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleSaveToolOverride(link.id)}
+                  className="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Save Live</span>
+                </button>
+              </div>
+            );
+          }
           return (
             <a
               key={link.id}
@@ -327,6 +435,31 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
                     {renderIcon(link.iconName)}
                   </div>
                   <div className="flex items-center gap-1.5">
+                    {isAdmin && adminEditMode && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setEditingLinkId(link.id);
+                            setEditDraft({ title: link.title, description: link.description, url: link.url });
+                          }}
+                          className="p-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 hover:bg-amber-500/30 cursor-pointer"
+                          title="Admin: Edit tool inline"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => void handleDeleteToolOverride(link.id, e)}
+                          className="p-1.5 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-300 hover:bg-rose-500/30 cursor-pointer"
+                          title="Admin: Delete tool"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </>
+                    )}
                     {link.isEssential && (
                       <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
                         Essential

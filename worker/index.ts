@@ -1470,8 +1470,15 @@ export default {
       const pobResolveRes = await handlePobResolveRoute(request, url, CORS_HEADERS);
       if (pobResolveRes) return pobResolveRes;
 
-      // GET /api/tools/* (Dual-Game Anoint/Instill Official Recipes)
-      const toolsRes = await handleToolsRoutes({ request, url, env, corsHeaders: CORS_HEADERS });
+      // GET /api/tools/* & /api/site-overrides & /api/admin/site-overrides
+      const toolsRes = await handleToolsRoutes({
+        request,
+        url,
+        env,
+        db,
+        corsHeaders: CORS_HEADERS,
+        readVerifiedSession
+      });
       if (toolsRes) return toolsRes;
 
       // GET & POST /api/tool-state (Extracted to worker/routes/toolState.ts)

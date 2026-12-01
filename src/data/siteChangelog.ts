@@ -19,13 +19,29 @@ export interface SiteChangelogRelease {
 
 export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
+    id: 'rel-2026-11-30-art-private-notes-admin-inline',
+    version: 'v3.51.0',
+    title: 'Official GGG Oil & Emotion Artwork, Private Organized Notes & Sitewide Admin Inline Editing',
+    dateEst: 'Nov 30, 2026 • 10:25 PM EST',
+    isMajor: true,
+    tier: 'major',
+    badge: 'Latest Release',
+    summary: 'Upgraded the Oil Anoint & Emotion Instill Calculator with real official game artwork, locked down personal Notes so only you can ever see your own notes (with Save button, folders, pin, search, rename, and reordering), and added a Sitewide Admin Inline Edit bar for live updates.',
+    changes: [
+      { tag: 'Improved', text: 'Official GGG artwork for every PoE 1 Blight Oil and PoE 2 Distilled Emotion inside the Anoint & Instill Calculator (slots, picker palette, and every recipe card).' },
+      { tag: 'Added', text: 'Private Notes Organizer (/notes): added an explicit Save Note button (plus Ctrl+S), folders (General, Crafting, Bossing, Gear Goals), search, pin to top, move up/down, duplicate, rename, and delete.' },
+      { tag: 'Fixed', text: 'Enforced strict server-side privacy on personal notes (/api/tool-state) so no other user can ever read or edit your saved notes.' },
+      { tag: 'Added', text: 'Sitewide Admin Inline Edit Mode: signed-in site admins can toggle Inline Edit Mode on any page to add/edit/delete live page notices and edit or remove cards inline with instant cloud persistence.' }
+    ]
+  },
+  {
     id: 'rel-2026-11-30-phase1-anoint-compare-notes',
     version: 'v3.50.0',
     title: 'Oil Anoint & Emotion Instill Calculator, Compare Item Upgrade Checker & Notes Whiteboard (PoE 1 & PoE 2)',
     dateEst: 'Nov 30, 2026 • 10:10 PM EST',
     isMajor: true,
     tier: 'major',
-    badge: 'Latest Release',
+    badge: 'Phase 1 Tools',
     summary: 'Shipped Phase 1 of our free PoE 1 & PoE 2 tool suite: look up every official Blight Oil and Distilled Emotion recipe, paste in-game items to see if they are an upgrade, and keep saved personal notes and sketches right inside Exile SSF.',
     changes: [
       { tag: 'Added', text: 'Oil Anoint & Emotion Instill Calculator (/anoint-calculator): pulls every official PoE 1 Blight Oil recipe and PoE 2 Distilled Emotion recipe, lets you search by skill or stat OR pick 3 ingredients to see the result, and checks what you own.' },
