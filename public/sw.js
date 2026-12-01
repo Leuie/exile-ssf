@@ -1,9 +1,9 @@
-// Exile SSF Offline-Ready PWA Service Worker (v3.41.0)
+// Exile SSF Offline-Ready PWA Service Worker (v3.58.0)
 // - Navigation requests: Network-First (cache: 'no-cache') so new deploys always serve fresh index.html
-// - Hashed /assets/*: Strictly validate Content-Type (never cache HTML SPA fallbacks as JS/CSS)
+// - Immutable hashed /assets/*: Cache-First after strict Content-Type check (never caches HTML SPA fallbacks as JS/CSS)
 // - Live API routes (/api/*): Network-Only so Cloudflare league and stash data are never stale
 
-const CACHE_NAME = 'exile-ssf-pwa-v341';
+const CACHE_NAME = 'exile-ssf-pwa-v358';
 const APP_SHELL_URLS = ['/manifest.webmanifest', '/logo.png'];
 
 self.addEventListener('install', (event) => {
@@ -79,7 +79,8 @@ self.addEventListener('fetch', (event) => {
             return res;
           })
           .catch(() => cached);
-        return isCodeAsset ? networkFetch : cached || networkFetch;
+        // Content-hashed /assets/* files are immutable per deploy, so returning a valid cached copy is instant & safe
+        return cached || networkFetch;
       })
     );
   }

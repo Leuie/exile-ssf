@@ -19,13 +19,30 @@ export interface SiteChangelogRelease {
 
 export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
+    id: 'rel-2026-12-01-season-mechanics-paperdoll-synergies-universal-editor',
+    version: 'v3.58.0',
+    title: 'Season Mechanics Encyclopedia & PoE 2 Official Showcases, Full-Width Build Paperdoll, 9 Cross-Tool Synergies, Universal Admin Editor & Speed/Security Audit',
+    dateEst: 'Dec 1, 2026 • 6:25 PM EST',
+    isMajor: true,
+    tier: 'major',
+    badge: 'Latest Release',
+    summary: 'Launched the complete PoE 1 & PoE 2 Season Mechanics Encyclopedia with official GGG expansion showcases (0.2 Dawn of the Hunt through 0.5.5 Forbidden Rites & 1.0 Conquerors of Wraeclast), upgraded the Build Planner with an Armory-style 8-stage Character Inventory Paperdoll, wired 9 cross-tool synergies, built a sitewide click-to-edit Admin Visual Editor, and hardened bundle splitting, Service Worker caching, and URL security.',
+    changes: [
+      { tag: 'Added', text: 'Season Mechanics Encyclopedia (/season-mechanics1 & /season-mechanics2): 4-column navbar mega-menu and dedicated compendium covering PoE 1 (2.4–3.30 Covens of Umbra) and PoE 2 (0.1–0.5.5 Forbidden Rites & 1.0 Conquerors of Wraeclast, Dec 11, 2026) with verified league run dates, cinematic hero banners, and official announcement showcases.' },
+      { tag: 'Added', text: 'Full-Width Build Planner & Armory-Style Character Inventory Paperdoll (/build-planner): interactive 8-stage gear paperdoll (PoE 1 Act 1 through Aspirational & PoE 2 Act 1–5 through Aspirational) with inline slot editing, skill groups, and compressed #share-build= share links.' },
+      { tag: 'Added', text: '9 Cross-Tool Synergies (exileSynergyBus): send gems from Gem Browsers to active Build Planner groups, pick Levelling Uniques directly into Build Planner slots, send Anoints straight to your planned Amulet, import Armory characters into Build Planner, auto-sync Passive Tree keystones/ascendancy, preload planned slots in Item Compare, insert wiki links in Notes, and pin Active SSF Farming Goals to Home.' },
+      { tag: 'Added', text: 'Universal Sitewide Admin Visual Editor: toggling the floating bottom-right Admin Edit pill unlocks click-to-edit on any heading, card, text block, or image across the site (with mouse drag-to-pan, wheel zoom, corner resize on Season Mechanics, Page Notices, Feature Cards, and Edits history), strictly gated to authenticated admins.' },
+      { tag: 'Fixed', text: 'PoE 2 Distilled Emotions Artwork & Deploy Recovery: enriched 874/875 PoE 2 notable recipes with local official WebP icons, hardened sw.js (v3.58) with Cache-First immutable hashed assets + Network-First HTML + chunk preload auto-recovery, and fixed navbar circular logo & centered GGG disclaimer footer.' },
+      { tag: 'Improved', text: 'Speed, Security & Homepage Overhaul: split React & Lucide into dedicated long-cached vendor chunks via Vite 8 Rolldown, enforced strict URL protocol sanitization on admin links/images, and expanded the Homepage into a 16-card full-platform capability directory.' }
+    ]
+  },
+  {
     id: 'rel-2026-12-01-poe2-complete-client-data-suite',
     version: 'v3.57.0',
     title: 'PoE 2 Full-Art Passive Skill Tree Canvas (5,152 Nodes), Spirit & Gem Planner, Trial of Chaos, Ritual Omens, 64 Levelling Uniques & Live Client Data',
     dateEst: 'Dec 1, 2026 • 3:15 PM EST',
     isMajor: true,
     tier: 'major',
-    badge: 'Latest Release',
     summary: 'Shipped a complete Path of Exile 2 client-data upgrade across 7 tools: full-art interactive PoE 2 Passive Tree Canvas with Weapon Set I/II modes, Spirit Reservation Planner & 1,098-Gem Browser, 64 verified-art PoE 2 Levelling Uniques, 875 live-patch Distilled Emotions recipes, 120 Trial of Chaos modifiers, 45 Ritual Omens, Endgame Biomes & Precursor Tablets, and official Campaign Act Zone levels.',
     changes: [
       { tag: 'Added', text: 'Full-Art PoE 2 Passive Skill Tree Canvas (/passive-planner2): interactive 5,152-node canvas with 589 official GGG node icons & frames, all 8 PoE 2 class starts, Weapon Set I / Set II point coloring, curved orbit arcs, shortest-path auto-allocation, and live stat totals.' },

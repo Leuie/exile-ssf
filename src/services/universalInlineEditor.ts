@@ -86,6 +86,21 @@ export function normalizeTextFingerprint(raw: string): string {
   return raw.replace(/\s+/g, ' ').trim();
 }
 
+export function sanitizeSafeUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
 export function normalizeUniversalImageUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
@@ -93,7 +108,7 @@ export function normalizeUniversalImageUrl(raw: string): string {
   if (imgurMatch) {
     return `https://i.imgur.com/${imgurMatch[1]}.jpg`;
   }
-  return trimmed;
+  return sanitizeSafeUrl(trimmed);
 }
 
 export function getUniversalEditsKey(selectedGame: 'poe1' | 'poe2', activeTab: string): string {

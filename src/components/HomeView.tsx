@@ -29,7 +29,14 @@ import {
   Pencil,
   Save,
   RotateCcw,
-  X
+  X,
+  BookOpen,
+  Layers,
+  GitBranch,
+  Map,
+  Gem as GemIcon,
+  Shield,
+  Flame
 } from 'lucide-react';
 import type { UserAccount } from '../types';
 import { downloadStarterSheetTemplate } from '../utils/spreadsheetEngine';
@@ -577,15 +584,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <ul className="space-y-2 text-xs text-slate-300 border-t border-slate-800 pt-3">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
-                <span><strong className="text-white">Dedicated SSF tools:</strong> Character Armory, Anoint/Instill solver, Item Compare, Regex Studio &amp; Notes.</span>
+                <span><strong className="text-white">Planners &amp; Armory:</strong> Build Planner with 8-stage Gear Paperdoll, full-art Passive &amp; Atlas Trees, PoB Build Doctor, and Live Character Armory.</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
-                <span><strong className="text-white">Progression trackers:</strong> Asset Tracker, Map Tracker, Campaign &amp; Labyrinth checklists.</span>
+                <span><strong className="text-white">Encyclopedias &amp; Calculators:</strong> Season Mechanics Showcases, Anoint &amp; Distilled Emotions Solver, Item Compare, Levelling Uniques (173), Runes &amp; Regex Studio.</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
-                <span><strong className="text-white">Private League Hub:</strong> Cloud-synced wishlists, bounties, Atlas roles, and Google Sheets sync.</span>
+                <span><strong className="text-white">Trackers &amp; Private Leagues:</strong> Asset &amp; Map Trackers with Client.txt telemetry, cloud-synced Private League Hub, Wishlists, Bounties &amp; Google Sheets sync.</span>
               </li>
             </ul>
           </article>
@@ -763,87 +770,167 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </div>
 
-          {/* Quick Navigation Utility Grid */}
+          {/* Complete Platform Capabilities & Quick Navigation Grid */}
           {onNavigate && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => onNavigate('armory')}
-                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-amber-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
               >
                 <Swords className="w-4 h-4 text-amber-400 mb-1.5" />
                 <div className="font-poppins font-bold text-xs text-slate-100">Character Armory</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">Live EHP, Passive Tree &amp; Anoint Finder</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Live EHP, PoB2 import, Passive Tree &amp; Anoint Finder</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('build_planner')}
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-indigo-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+              >
+                <Layers className="w-4 h-4 text-indigo-400 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">Build Planner &amp; Paperdoll</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">8-stage gear paperdoll, Spirit &amp; 1,098 Gems, share links</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('passive_planner')}
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-cyan-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+              >
+                <GitBranch className="w-4 h-4 text-cyan-400 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">Passive &amp; Atlas Planners</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Full-art 5,152-node PoE 2 Tree &amp; 9 Atlas Trees</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('season_mechanics')}
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-amber-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+              >
+                <BookOpen className="w-4 h-4 text-amber-300 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">Season Mechanics</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">PoE 1 (2.4–3.30) &amp; PoE 2 (0.1–1.0) official showcases</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('builds')}
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-orange-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+              >
+                <Flame className="w-4 h-4 text-orange-400 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">Builds Hub &amp; PoB Doctor</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">SSF starters, guide ingestion &amp; PoB diagnostics</div>
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('anoint_calculator')}
-                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-cyan-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
               >
                 <Droplets className="w-4 h-4 text-cyan-400 mb-1.5" />
                 <div className="font-poppins font-bold text-xs text-slate-100">Anoint &amp; Instill Calc</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">3-to-1 Oil Solver &amp; Budget Anoints</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">875 Distilled Emotions, 3-to-1 Oil Solver &amp; Budget</div>
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('item_compare')}
-                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-emerald-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
               >
                 <Scale className="w-4 h-4 text-emerald-400 mb-1.5" />
                 <div className="font-poppins font-bold text-xs text-slate-100">Compare Item</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">Ctrl+C upgrade checker (PoE 1 &amp; 2)</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Ctrl+C upgrade checker vs Armory &amp; Planned Slots</div>
               </button>
 
               <button
                 type="button"
-                onClick={() => onNavigate('notes_whiteboard')}
-                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+                onClick={() => onNavigate('levelling_uniques')}
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-purple-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
               >
-                <NotebookPen className="w-4 h-4 text-purple-400 mb-1.5" />
-                <div className="font-poppins font-bold text-xs text-slate-100">Private Notes &amp; Board</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">Cloud notes, folders &amp; whiteboard</div>
+                <GemIcon className="w-4 h-4 text-purple-400 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">Levelling Uniques</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">109 PoE 1 &amp; 64 PoE 2 alt-levelling BiS tracker</div>
               </button>
 
               <button
                 type="button"
-                onClick={() => onNavigate(selectedGame === 'poe2' ? 'ascendancy2' : 'ascendancy1')}
-                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+                onClick={() => onNavigate('asset_tracker')}
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-emerald-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
               >
-                <Crown className="w-4 h-4 text-amber-300 mb-1.5" />
-                <div className="font-poppins font-bold text-xs text-slate-100">Ascendancy Explorer</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">All PoE 1 &amp; PoE 2 classes + top skills</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate(selectedGame === 'poe2' ? 'runes_sekhemas' : 'tattoos_runegrafts')}
-                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4 text-sky-400 mb-1.5" />
-                <div className="font-poppins font-bold text-xs text-slate-100">Tattoos, Runegrafts &amp; Runes</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">140 PoE 2 Runes, 31 Runegrafts &amp; Trials</div>
+                <Activity className="w-4 h-4 text-emerald-400 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">Asset &amp; Wealth Tracker</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">18-slot tab mapper, net profit &amp; SSF Utility mode</div>
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('map_tracker')}
-                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-indigo-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
               >
-                <Compass className="w-4 h-4 text-indigo-400 mb-1.5" />
-                <div className="font-poppins font-bold text-xs text-slate-100">Map &amp; Asset Trackers</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">Daily Calendar, Client.txt &amp; Atlas</div>
+                <Map className="w-4 h-4 text-indigo-400 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">Map Tracker &amp; Telemetry</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Daily Calendar, Client.txt, Seer alerts &amp; Atlas</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate(selectedGame === 'poe2' ? 'ascendancy2' : 'ascendancy1')}
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-amber-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+              >
+                <Crown className="w-4 h-4 text-amber-300 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">Ascendancy Explorer</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">19 PoE 1 &amp; 17 PoE 2 classes with official art</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate(selectedGame === 'poe2' ? 'runes_sekhemas' : 'tattoos_runegrafts')}
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-sky-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 text-sky-400 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">Runes, Tattoos &amp; Trials</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">140 Runes, 31 Runegrafts, Chaos (120) &amp; Omens</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('regex_studio')}
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-rose-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+              >
+                <Filter className="w-4 h-4 text-rose-400 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">PoE Regex Studio</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Safe T16/T17 map rolling &amp; vendor regex builder</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('notes_whiteboard')}
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-purple-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+              >
+                <NotebookPen className="w-4 h-4 text-purple-400 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">Private Notes &amp; Board</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Owner-only cloud notes, wiki insert &amp; whiteboard</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('defenses')}
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-sky-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+              >
+                <Shield className="w-4 h-4 text-sky-400 mb-1.5" />
+                <div className="font-poppins font-bold text-xs text-slate-100">Defense, Offense &amp; Acts</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Mechanics labs, Campaign &amp; Labyrinth checklists</div>
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('vendor_recipes')}
-                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+                className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-rose-500/45 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
               >
                 <Scroll className="w-4 h-4 text-rose-400 mb-1.5" />
-                <div className="font-poppins font-bold text-xs text-slate-100">Vendor &amp; Salvage</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">Verified formulas &amp; reforging</div>
+                <div className="font-poppins font-bold text-xs text-slate-100">Vendor &amp; Tools Directory</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Verified formulas, Craft of Exile, Wiki &amp; PoEDB</div>
               </button>
             </div>
           )}

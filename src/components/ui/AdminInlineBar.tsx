@@ -34,6 +34,7 @@ import {
   normalizeTextFingerprint,
   normalizeUniversalImageUrl,
   revertSingleEdit,
+  sanitizeSafeUrl,
   type EditableTarget,
   type UniversalDomEdit
 } from '../../services/universalInlineEditor';
@@ -403,7 +404,7 @@ export const AdminInlineBar: React.FC<AdminInlineBarProps> = ({
       body: featureBody.trim(),
       imageUrl: normalizeUniversalImageUrl(featureImageUrl),
       ctaLabel: featureCtaLabel.trim(),
-      ctaUrl: featureCtaUrl.trim()
+      ctaUrl: sanitizeSafeUrl(featureCtaUrl)
     };
     const ok = await saveSiteOverride(featureOverrideKey, payload);
     setSaving(false);
@@ -507,10 +508,10 @@ export const AdminInlineBar: React.FC<AdminInlineBarProps> = ({
                   </div>
                 )}
               </div>
-              {currentFeature.ctaUrl && (
+              {sanitizeSafeUrl(currentFeature.ctaUrl || '') && (
                 <div>
                   <a
-                    href={currentFeature.ctaUrl}
+                    href={sanitizeSafeUrl(currentFeature.ctaUrl || '')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors"
