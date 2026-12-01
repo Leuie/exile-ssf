@@ -1,5 +1,6 @@
 export interface Poe2EmotionRecipe {
   name: string;
+  icon?: string;
   emotions: string[];
   stats: string[];
 }

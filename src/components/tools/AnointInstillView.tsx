@@ -139,7 +139,9 @@ const NotableArtworkBadge: React.FC<{
   }
 
   const poe2Url = iconPath
-    ? `https://cdn.poe2db.tw/image/${iconPath.replace(/^\/+/, '').replace(/\.(dds|png)$/i, '.webp')}`
+    ? iconPath.startsWith('/') || /^https?:\/\//i.test(iconPath)
+      ? iconPath
+      : `https://cdn.poe2db.tw/image/${iconPath.replace(/^\/+/, '').replace(/\.(dds|png)$/i, '.webp')}`
     : '';
 
   if (!poe2Url || imgFailed) {
@@ -288,6 +290,7 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
           const normalized: AnointRecipeEntry[] = localData.emotionRecipes.map((r, idx) => ({
             id: idx + 1,
             name: r.name,
+            icon: r.icon || '',
             stats: r.stats || [],
             recipe: (r.emotions || []).map((ing) => normalizePoe2EmotionName(ing))
           }));
