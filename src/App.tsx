@@ -64,6 +64,8 @@ const ToolSetupModal = lazyWithRetry(() => import('./components/ToolSetupModal')
 const AnointInstillView = lazyWithRetry(() => import('./components/tools/AnointInstillView').then((m) => ({ default: m.AnointInstillView })));
 const ItemCompareView = lazyWithRetry(() => import('./components/tools/ItemCompareView').then((m) => ({ default: m.ItemCompareView })));
 const NotesWhiteboardView = lazyWithRetry(() => import('./components/tools/NotesWhiteboardView').then((m) => ({ default: m.NotesWhiteboardView })));
+const AscendancyPickerView = lazyWithRetry(() => import('./components/tools/AscendancyPickerView').then((m) => ({ default: m.AscendancyPickerView })));
+const MechanicHelpersView = lazyWithRetry(() => import('./components/tools/MechanicHelpersView').then((m) => ({ default: m.MechanicHelpersView })));
 
 const PageLoader = (
   <div className="min-h-[40vh] flex items-center justify-center text-xs font-mono text-slate-400">
@@ -208,6 +210,12 @@ export const App: React.FC = () => {
     }
     if (path === '/notes' || path === '/whiteboard' || hash === 'notes') {
       return 'notes_whiteboard';
+    }
+    if (path === '/ascendancy-picker' || path === '/ascendancies' || hash === 'ascendancy-picker') {
+      return 'ascendancy_picker';
+    }
+    if (path === '/mechanics-helper' || path === '/runes' || path === '/tattoos' || hash === 'mechanics-helper') {
+      return 'mechanics_helper';
     }
     if (path === '/crafting-simulator' || path === '/craft-sim' || hash === 'crafting-simulator') {
       return 'tools_directory';
@@ -526,6 +534,8 @@ export const App: React.FC = () => {
     anoint_calculator: selectedGame === 'poe2' ? 'Emotion Instill Calculator' : 'Oil Anoint Calculator',
     item_compare: 'Compare Item & Upgrade',
     notes_whiteboard: 'Notes & Whiteboard',
+    ascendancy_picker: 'Ascendancy Explorer',
+    mechanics_helper: selectedGame === 'poe2' ? 'Runes, Soul Cores & Sekhemas' : 'Tattoos & Sanctum Helper',
     poe2_hub: 'PoE 2 Hub & Roadmap',
     feedback: 'Changelog & Feedback',
     asset_tracker: 'Asset Tracker',
@@ -561,6 +571,8 @@ export const App: React.FC = () => {
         anoint_calculator: '/anoint-calculator',
         item_compare: '/item-compare',
         notes_whiteboard: '/notes',
+        ascendancy_picker: '/ascendancy-picker',
+        mechanics_helper: '/mechanics-helper',
         poe2_hub: '/poe2',
         feedback: '/changelog',
         builds: '/builds',
@@ -1122,6 +1134,21 @@ export const App: React.FC = () => {
         )}
         {activeTab === 'notes_whiteboard' && (
           <NotesWhiteboardView
+            selectedGame={selectedGame}
+            onSelectGame={handleSelectGame}
+            userAccount={userAccount}
+          />
+        )}
+        {activeTab === 'ascendancy_picker' && (
+          <AscendancyPickerView
+            selectedGame={selectedGame}
+            onSelectGame={handleSelectGame}
+            onNavigate={handleSelectTab}
+            userAccount={userAccount}
+          />
+        )}
+        {activeTab === 'mechanics_helper' && (
+          <MechanicHelpersView
             selectedGame={selectedGame}
             onSelectGame={handleSelectGame}
             userAccount={userAccount}

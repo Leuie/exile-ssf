@@ -19,13 +19,28 @@ export interface SiteChangelogRelease {
 
 export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
+    id: 'rel-2026-12-01-phase4-ascendancy-mechanics-pob2',
+    version: 'v3.53.0',
+    title: 'Class & Ascendancy Explorer, Runes/Soul Cores/Sekhemas & Tattoos/Sanctum Helpers, PoE 2 PoB Armory Import & HideoutShowcase',
+    dateEst: 'Dec 1, 2026 • 12:05 AM EST',
+    isMajor: true,
+    tier: 'major',
+    badge: 'Latest Release',
+    summary: 'Shipped Phase 4 with verified official GGG artwork across the board: interactive PoE 1 & PoE 2 Ascendancy Explorer, Runes/Soul Cores/Sekhemas & Tattoos/Sanctum Helpers, PoE 2 Path of Building paste import in Character Armory, direct new-tab External Database links, and HideoutShowcase.com in Tools Directory.',
+    changes: [
+      { tag: 'Added', text: 'Class & Ascendancy Explorer (/ascendancy-picker): compare all 19 PoE 1 Ascendancies and 17 PoE 2 Ascendancies with official game artwork, SSF starter tier ratings, key nodes, and signature skills.' },
+      { tag: 'Added', text: 'Runes, Soul Cores & Sekhemas Helper (PoE 2) + Tattoos & Forbidden Sanctum Helper (PoE 1) on /mechanics-helper: official GGG artwork for every Rune, Soul Core, and Tattoo, interactive Sekhemas 75% Honour Resistance cap calculator, Well of Souls tips, and Run-Ender Affliction warnings.' },
+      { tag: 'Added', text: 'PoE 2 Path of Building Paste Import inside Character Armory: paste any PoB2 export code to inspect your PoE 2 character stats, resistances, and skills while GGG live PoE 2 API is pending.' },
+      { tag: 'Improved', text: 'Tools Directory & Sidebar cleanup: added HideoutShowcase.com, collapsed Built-In Tools by default, strictly separated PoE 1 vs PoE 2 external links, and made PoE Wiki, PoEDB, PoE Ninja, and Craft of Exile Beta open directly in new tabs.' }
+    ]
+  },
+  {
     id: 'rel-2026-11-30-phase2-craft-sim-anoint-optimizer',
     version: 'v3.52.0',
     title: 'Best Anoint & Instill Finder, 3-to-1 SSF Oil Solver, Budget Anointments & Craft of Exile Beta Integration',
     dateEst: 'Nov 30, 2026 • 11:30 PM EST',
     isMajor: true,
     tier: 'major',
-    badge: 'Latest Release',
     summary: 'Added a Best Anoint/Instill Finder to Character Armory and the Anoint Calculator with 3-to-1 Oil/Emotion upgrade math, Budget Anointments, Ring/Map/Waystone tabs, official GGG notable artwork, floating bottom-right Admin Edit button, and direct Craft of Exile Beta links for both PoE 1 and PoE 2.',
     changes: [
       { tag: 'Added', text: 'Best Anoint & Instill Finder (Character Armory & /anoint-calculator): simulates unallocated notables against your live PoE 1 character for EHP, Resists, Suppression, Accuracy/Hit Chance, Crit, Offense, or +1 Curse/Utility, audits missing or duplicate Amulet anoints, and gives PoE 2 players a Goal-Driven Instill Finder ready for live PoE 2 API hookup.' },

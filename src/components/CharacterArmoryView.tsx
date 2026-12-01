@@ -20,6 +20,9 @@ import {
   type CloudExileProfileResponse
 } from '../services/cloudSync';
 import { CharacterPaperdollView, type CharacterGearSnapshot } from './profile/CharacterPaperdollView';
+import { decodePoBCode, parsePoBXml } from '../utils/pobDecoder';
+
+type ParsedPobChar = ReturnType<typeof parsePoBXml>;
 
 export interface CharacterArmoryViewProps {
   initialHandle?: string;
@@ -52,6 +55,36 @@ export const CharacterArmoryView: React.FC<CharacterArmoryViewProps> = ({
   const [loadingProfile, setLoadingProfile] = useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [publishingBuild, setPublishingBuild] = useState<boolean>(false);
+  const [poe2PobInput, setPoe2PobInput] = useState('');
+  const [poe2PobError, setPoe2PobError] = useState('');
+  const [poe2ImportedChar, setPoe2ImportedChar] = useState<ParsedPobChar | null>(() => {
+    try {
+      const saved = localStorage.getItem('exile_ssf_poe2_pob_armory_v1');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const handleImportPoe2Pob = () => {
+    setPoe2PobError('');
+    const raw = poe2PobInput.trim();
+    if (!raw) {
+      setPoe2PobError('Paste a Path of Building 2 export code or XML first.');
+      return;
+    }
+    try {
+      const xml = decodePoBCode(raw);
+      const parsed = parsePoBXml(xml);
+      setPoe2ImportedChar(parsed);
+      try {
+        localStorage.setItem('exile_ssf_poe2_pob_armory_v1', JSON.stringify(parsed));
+      } catch {}
+      setPoe2PobInput('');
+    } catch (err: any) {
+      setPoe2PobError(err?.message || 'Could not decode PoB2 export code. Make sure you copied the full code.');
+    }
+  };
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -351,13 +384,13 @@ export const CharacterArmoryView: React.FC<CharacterArmoryViewProps> = ({
               <div className="space-y-1.5">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 text-[11px] font-mono font-bold uppercase">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Path of Exile 2 Armory • In Development</span>
+                  <span>Path of Exile 2 Armory • PoB2 Import Ready</span>
                 </div>
                 <h2 className="text-xl font-cinzel font-bold text-white">
-                  PoE 2 Character Armory — Coming Soon
+                  PoE 2 Character Armory (PoB2 Paste Import)
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-                  Live character sync for Path of Exile 2 is currently in development. Grinding Gear Games has not yet opened the public PoE 2 character and passive tree API, so automatic gear and skill tree imports are unavailable for now. As soon as GGG releases the PoE 2 character API, full Armory support will go live here.
+                  Grinding Gear Games has not opened the public PoE 2 live character API yet—so automatic GGG sync activates automatically once released. In the meantime, paste any <strong>Path of Building 2</strong> export code below to inspect your PoE 2 character&apos;s stats, skills, and gear right here!
                 </p>
               </div>
               {onSwitchGame && (
@@ -369,6 +402,92 @@ export const CharacterArmoryView: React.FC<CharacterArmoryViewProps> = ({
                   <Swords className="w-4 h-4" />
                   <span>Switch to PoE 1 Armory</span>
                 </button>
+              )}
+            </div>
+
+            {/* PoB2 Paste Import Box */}
+            <div className="p-4 rounded-xl border border-cyan-500/30 bg-slate-950/75 space-y-3">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={poe2PobInput}
+                  onChange={(e) => setPoe2PobInput(e.target.value)}
+                  placeholder="Paste Path of Building 2 export code (eNo...) or PoB2 XML here..."
+                  className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                />
+                <button
+                  type="button"
+                  onClick={handleImportPoe2Pob}
+                  className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold cursor-pointer shrink-0"
+                >
+                  Import PoB2 Code
+                </button>
+                {poe2ImportedChar && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPoe2ImportedChar(null);
+                      try {
+                        localStorage.removeItem('exile_ssf_poe2_pob_armory_v1');
+                      } catch {}
+                    }}
+                    className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold cursor-pointer shrink-0"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              {poe2PobError && (
+                <div className="text-xs text-rose-300 font-mono">{poe2PobError}</div>
+              )}
+
+              {poe2ImportedChar && (
+                <div className="pt-3 border-t border-slate-800 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-base font-black text-cyan-200">
+                        Lv {poe2ImportedChar.level} {poe2ImportedChar.ascendClassName || poe2ImportedChar.className}
+                      </div>
+                      <div className="text-[11px] font-mono text-slate-400">
+                        Base Class: {poe2ImportedChar.className} • {poe2ImportedChar.items?.length || 0} items • {poe2ImportedChar.skillGroups?.length || 0} skill groups
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+                    <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                      <div className="text-[10px] text-slate-400">LIFE</div>
+                      <div className="text-rose-300 font-bold">{Math.round(poe2ImportedChar.stats?.life || 0).toLocaleString()}</div>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                      <div className="text-[10px] text-slate-400">ENERGY SHIELD</div>
+                      <div className="text-sky-300 font-bold">{Math.round(poe2ImportedChar.stats?.energyShield || 0).toLocaleString()}</div>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                      <div className="text-[10px] text-slate-400">ARMOUR / EVASION</div>
+                      <div className="text-amber-200 font-bold">
+                        {Math.round(poe2ImportedChar.stats?.armour || 0).toLocaleString()} / {Math.round(poe2ImportedChar.stats?.evasion || 0).toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                      <div className="text-[10px] text-slate-400">RESISTANCES (F/C/L/Ch)</div>
+                      <div className="text-emerald-300 font-bold">
+                        {Math.round(poe2ImportedChar.stats?.fireRes || 0)}/{Math.round(poe2ImportedChar.stats?.coldRes || 0)}/{Math.round(poe2ImportedChar.stats?.lightningRes || 0)}/{Math.round(poe2ImportedChar.stats?.chaosRes || 0)}%
+                      </div>
+                    </div>
+                  </div>
+                  {poe2ImportedChar.skillGroups && poe2ImportedChar.skillGroups.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {poe2ImportedChar.skillGroups.slice(0, 8).map((sg, idx) => (
+                        <span
+                          key={idx}
+                          className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-cyan-200"
+                        >
+                          {sg.gems.map((g) => g.name).filter(Boolean).slice(0, 3).join(' + ')}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 

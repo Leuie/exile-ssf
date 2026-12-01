@@ -172,17 +172,21 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
         if (toolOverrides[l.id]?.deleted) return false;
         if (selectedDirectoryCat !== 'all' && l.category !== selectedDirectoryCat) return false;
         const hay = `${l.id} ${l.title} ${l.description} ${l.url}`.toLowerCase();
+        const isDualGame =
+          hay.includes('filterblade') ||
+          hay.includes('mobalytics') ||
+          hay.includes('maxroll') ||
+          hay.includes('hideoutshowcase');
         const isPoe2Only =
-          hay.includes('poe2') ||
-          hay.includes('poe 2') ||
-          hay.includes('game=poe2');
+          !isDualGame &&
+          (hay.includes('poe2') ||
+            hay.includes('poe 2') ||
+            hay.includes('game=poe2'));
         const isPoe1Only =
-          hay.includes('game=poe1') ||
-          hay.includes('poe 1') ||
-          (!isPoe2Only &&
-            !hay.includes('filterblade') &&
-            !hay.includes('mobalytics') &&
-            !hay.includes('maxroll'));
+          !isDualGame &&
+          (hay.includes('game=poe1') ||
+            hay.includes('poe 1') ||
+            !isPoe2Only);
 
         if (gameFilter === 'poe1' && isPoe2Only) {
           return false;
@@ -267,6 +271,8 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
               { id: 'anoint_calculator', title: 'Distilled Emotion Instill Calculator', desc: 'Search any PoE 2 passive notable or click 3 Distilled Emotions to see the exact recipe and track what you own.', badge: 'NEW', icon: Droplets },
               { id: 'item_compare', title: 'Compare Item & Quick Upgrade', desc: 'Paste two PoE 2 items (Ctrl+C) side-by-side to compare Spirit, Life, ES, Resistances, Crit Bonus, and Weapon DPS.', badge: 'NEW', icon: Scale },
               { id: 'notes_whiteboard', title: 'Notes & Mini Whiteboard', desc: 'Cloud-synced PoE 2 scratchpad notes plus a touch/mouse drawing whiteboard for boss mechanics and build plans.', badge: 'NEW', icon: NotebookPen },
+              { id: 'ascendancy_picker', title: 'PoE 2 Class & Ascendancy Explorer', desc: 'Compare every PoE 2 Ascendancy with official artwork, SSF starter ratings, signature skills, and key nodes.', badge: 'NEW', icon: Crown },
+              { id: 'mechanics_helper', title: 'Runes, Soul Cores & Sekhemas Helper', desc: 'Official artwork reference for PoE 2 Runes & Soul Cores (Weapon vs Armour), Honour Res cap math, Boons, Afflictions & Well of Souls.', badge: 'NEW', icon: Sparkles },
               { id: 'atlas', title: 'Endgame Atlas & Waystones', desc: 'Track Waystone tiers (T1–T15+), 40/40 Atlas points, Citadel bosses, and Pinnacle progression.', badge: 'Cloud Synced', icon: Compass },
               { id: 'campaign', title: 'Campaign Walkthrough (Acts 1–3)', desc: 'Checklist for every permanent Spirit boss, +10% Resistance boss, Weapon Set skill book, and Bench unlock.', badge: 'Acts + Cruel', icon: BookOpen },
               { id: 'labyrinth', title: 'Trials of Ascendancy', desc: 'Track all 8 Ascendancy points across Trial of the Sekhemas (Honour Res) and Trial of Chaos (Ultimatum).', badge: '0/8 Points', icon: Crown },
@@ -281,6 +287,8 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
               { id: 'anoint_calculator', title: 'Blight Oil Anoint Calculator', desc: 'Official GGG oil recipes for every PoE 1 notable—forward search, 3-oil reverse builder, and synced Oil stash check.', badge: 'NEW', icon: Droplets },
               { id: 'item_compare', title: 'Compare Item & Quick Upgrade', desc: 'Paste any Ctrl+C item to auto-compare against your synced Armory slot for instant Life, Res, Acc, Crit & DPS deltas.', badge: 'NEW', icon: Scale },
               { id: 'notes_whiteboard', title: 'Notes & Mini Whiteboard', desc: 'Cloud-synced PoE 1 crafting checklists, boss reminders, and a touch/mouse drawing whiteboard.', badge: 'NEW', icon: NotebookPen },
+              { id: 'ascendancy_picker', title: 'PoE 1 Class & Ascendancy Explorer', desc: 'Compare all 19 PoE 1 Ascendancies with official GGG splash artwork, SSF tiers, key nodes, and starter tips.', badge: 'NEW', icon: Crown },
+              { id: 'mechanics_helper', title: 'Tattoos & Forbidden Sanctum Helper', desc: 'Official GGG Tattoo artwork reference (STR/DEX/INT nodes) plus Sanctum Boons, Run-Ender Afflictions & Divine Font tips.', badge: 'NEW', icon: Sparkles },
               { id: 'armory', title: 'Character Armory & Passive Tree', desc: 'Live GGG paperdoll, official passive tree canvas, Flask/Pantheon/Crit math, Gem Audit, and 3.30 Wickerman Viscera.', badge: 'Live Sync', icon: Swords },
               { id: 'asset_tracker', title: 'Asset Tracker & Wealth Analytics', desc: 'Sync stash tabs, track farming profit per hour, auto-match Squad Wishlists, and export spreadsheets.', badge: 'Cloud Synced', icon: Package },
               { id: 'map_tracker', title: 'Map Tracker & Daily Calendar', desc: 'Watch Client.txt live for map pace, Daily Mapping Calendar, Mechanic Spawns, Death Log, and Atlas Planner.', badge: 'Live Watch', icon: Compass },

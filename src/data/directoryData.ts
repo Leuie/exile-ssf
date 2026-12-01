@@ -167,6 +167,17 @@ export const DIRECTORY_LINKS: DirectoryLink[] = [
     "poeDbUrl": "https://poe2db.tw/us/"
   },
   {
+    "id": "hideout-showcase",
+    "title": "HideoutShowcase.com (Free PoE 1 & PoE 2 Hideouts)",
+    "category": "Databases & Wikis",
+    "description": "The premier community library of free downloadable .hideout files, MTX-free layouts, screenshots, and creator showcases for both Path of Exile 1 and Path of Exile 2.",
+    "url": "https://hideoutshowcase.com/",
+    "iconName": "Compass",
+    "isEssential": true,
+    "poeWikiUrl": "https://www.poewiki.net/wiki/Hideout",
+    "poeDbUrl": "https://poedb.tw/us/Hideout"
+  },
+  {
     "id": "poelab",
     "title": "PoELab.com (Daily Labyrinth Layouts)",
     "category": "Databases & Wikis",

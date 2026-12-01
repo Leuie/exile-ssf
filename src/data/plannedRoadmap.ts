@@ -371,9 +371,9 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
   {
     id: 'rm-visual-loot-filter',
     category: 'Next Level Client.txt & Farming Analytics',
-    title: 'Visual Loot Filter Editor with Live Preview (PoE 1 & PoE 2)',
+    title: 'FilterBlade Companion: Squad Wishlist & SSF Chase .filter Snippet Generator (PoE 1 & PoE 2)',
     description:
-      'Pick colors, map icons, light beams, and drop sounds for items you want to see on the ground in PoE 1 or PoE 2, preview how the drop looks right on screen, automatically add items your league teammates are hunting, and download a ready-to-use .filter file for free.',
+      'Instead of reinventing FilterBlade, we link straight to FilterBlade.xyz for full filter editing and focus on what FilterBlade cannot do: automatically generating custom highlight Show blocks from your Private League Squad Wishlists and SSF chase targets to drop right into your filter.',
     scope: 'PoE 1 & PoE 2',
     status: 'planned'
   },
@@ -391,26 +391,29 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
     category: 'Platform Growth & Polish',
     title: 'PoE 2 Rune, Well of Souls & Sekhemas Trial Helpers (with PoE 1 Equivalents)',
     description:
-      'Easy cheat sheets and planners for PoE 2 Rune and Soul Core socket bonuses, Well of Souls, and Trial of the Sekhemas boons, afflictions, and relics—paired with matching PoE 1 Sanctum, Labyrinth, and Tattoo helpers so players in both games are covered.',
+      'Easy cheat sheets and planners for PoE 2 Rune and Soul Core socket bonuses, Well of Souls, and Trial of the Sekhemas boons, afflictions, and relics—paired with matching PoE 1 Sanctum, Labyrinth, and Tattoo helpers with official game artwork.',
     scope: 'PoE 1 & PoE 2',
-    status: 'planned'
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.53.0 (/mechanics-helper)'
   },
   {
     id: 'rm-ascendancy-picker-poe2-armory',
     category: 'Deeper Character & Build Tools',
     title: 'Class & Ascendancy Picker + PoE 2 Armory PoB Import',
     description:
-      'Compare every class and ascendancy side by side in both PoE 1 and PoE 2 to pick your next build easily. Also lets PoE 2 players paste a Path of Building code to view their character inside the PoE 2 Armory while we wait for GGG to open the live PoE 2 character API.',
+      'Compare every class and ascendancy side by side in both PoE 1 and PoE 2 with official artwork to pick your next build easily. Also lets PoE 2 players paste a Path of Building 2 code to view their character inside the PoE 2 Armory while we wait for GGG to open the live PoE 2 character API.',
     scope: 'PoE 1 & PoE 2',
-    status: 'planned'
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.53.0 (/ascendancy-picker & PoE 2 Armory)'
   },
   {
     id: 'rm-community-hideouts',
     category: 'Private League & GSF Social Features',
-    title: 'Free Community Hideout Showcase (PoE 1 & PoE 2)',
+    title: 'HideoutShowcase.com Integration (Free PoE 1 & PoE 2 Hideouts)',
     description:
-      'Browse and share cool player-made hideouts for both PoE 1 and PoE 2 completely free—never locked behind a paywall.',
+      'Instead of rebuilding an existing community library, we linked HideoutShowcase.com directly inside the Tools Directory for both PoE 1 and PoE 2 so players can browse and download thousands of free hideout layouts immediately.',
     scope: 'PoE 1 & PoE 2',
-    status: 'planned'
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.53.0 (Tools Directory)'
   }
 ];

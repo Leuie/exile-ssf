@@ -30,7 +30,8 @@ import {
   Droplets,
   Scale,
   NotebookPen,
-  Hammer
+  Hammer,
+  Sparkles
 } from "lucide-react";
 import { readActiveCharacter, type ActiveCharacterContext } from '../utils/activeCharacter';
 import { InboxBellDrawer } from './ui/InboxBellDrawer';
@@ -181,6 +182,8 @@ interface NavGroup {
         { id: 'anoint_calculator', label: 'Oil Anoint Calc', icon: Droplets, badge: 'NEW' },
         { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
         { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
+        { id: 'ascendancy_picker', label: 'Ascendancies', icon: Crown, badge: 'NEW' },
+        { id: 'mechanics_helper', label: 'Tattoos & Sanctum', icon: Sparkles, badge: 'NEW' },
         { id: 'tool_setup', label: 'Tool Setup', icon: Sliders, badge: 'Sync' }
       ]
     },
@@ -236,6 +239,8 @@ interface NavGroup {
         { id: 'anoint_calculator', label: 'Instill Calc', icon: Droplets, badge: 'NEW' },
         { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
         { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
+        { id: 'ascendancy_picker', label: 'Ascendancies', icon: Crown, badge: 'NEW' },
+        { id: 'mechanics_helper', label: 'Runes & Sekhemas', icon: Sparkles, badge: 'NEW' },
         { id: 'tool_setup', label: 'Tool Setup', icon: Sliders, badge: 'Sync' }
       ]
     },
