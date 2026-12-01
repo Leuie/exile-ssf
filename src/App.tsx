@@ -1,7 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { readLiveFarmingSession, LIVE_SESSION_EVENT, type LiveFarmingSession } from './utils/activeSession';
-import { Sidebar } from './components/Sidebar';
+import { Navbar, SiteFooter } from './components/Navbar';
 import { SiteNoticeBanner } from './components/SiteNoticeBanner';
 import { RouteErrorBoundary } from './components/ui/RouteErrorBoundary';
 import { AdminInlineBar } from './components/ui/AdminInlineBar';
@@ -898,10 +898,10 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#f8fafc] dark:bg-[#090d16] text-slate-900 dark:text-slate-100 transition-colors duration-200 flex flex-col lg:flex-row relative">
+    <div className="min-h-[100dvh] bg-[#f8fafc] dark:bg-[#090d16] text-slate-900 dark:text-slate-100 transition-colors duration-200 flex flex-col relative">
       
-      {/* Left Collapsible Navigation Sidebar */}
-      <Sidebar
+      {/* Compact Sticky Top Navigation Bar */}
+      <Navbar
         activeTab={activeTab}
         setActiveTab={handleSelectTab}
         selectedGame={selectedGame}
@@ -914,7 +914,7 @@ export const App: React.FC = () => {
         onPrefetchTab={handlePrefetchTab}
       />
 
-      {/* Main Content Area: Full Width, Fluid, Springy Utility Layout */}
+      {/* Full-Width Main Content Area beneath sticky top header */}
       <div className="flex-1 min-w-0 flex flex-col w-full">
         <SiteNoticeBanner />
         {showPurgeNotice && (
@@ -1024,10 +1024,10 @@ export const App: React.FC = () => {
             </div>
           </div>
         )}
-        <main className={`flex-1 min-w-0 transition-all duration-300 ease-in-out w-full ${
+        <main className={`flex-1 min-w-0 w-full ${
           activeTab === 'single_league' || activeTab === 'private_league' 
-            ? 'p-0 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:pb-0 max-w-none' 
-            : 'p-3 sm:p-5 lg:p-6 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-6 max-w-[1700px] w-full mx-auto'
+            ? 'p-0 max-w-none' 
+            : 'px-4 sm:px-6 py-4 sm:py-6 max-w-[1700px] w-full mx-auto'
         }`}>
         {activeTab !== 'home' && activeTab !== 'manifesto' && (
           <div className={`mb-3 flex items-center justify-between gap-2 ${
@@ -1221,6 +1221,7 @@ export const App: React.FC = () => {
         </Suspense>
         </RouteErrorBoundary>
       </main>
+      <SiteFooter activeTab={activeTab} setActiveTab={handleSelectTab} />
       </div>
 
       <Suspense fallback={null}>
