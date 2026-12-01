@@ -46,7 +46,7 @@ export const AlumniTab: React.FC<AlumniTabProps> = ({
             We have run previous leagues with over 100 participants across 5 past leagues.
           </h3>
           <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-            Every past exile is cataloged below with their preferred contact channel (Root Web App, in game whisper, or Discord). Admins can nudge past participants promptly to onboard them for 3.30 Coven of Umbra!
+            Every past exile is cataloged below with their preferred contact channel (Root, Discord, or in-game whisper). League hosts can nudge past participants to invite them to the current season.
           </p>
         </div>
 
@@ -69,7 +69,9 @@ export const AlumniTab: React.FC<AlumniTabProps> = ({
             type="button"
             onClick={() => {
               const portalUrl = typeof window !== 'undefined' ? `${window.location.origin}/privateleaguehub` : 'https://exilessf.app/privateleaguehub';
-              const template = `Hey Exiles! Ravenwatch Covens of Umbra GSF (PL87651) league is officially live for registration! Visit our SSF Portal to claim your spot, post your starter build, and add your wanted items: ${portalUrl} Accept invite: ${activeLeagueInfo.officialLeagueUrl || 'https://www.pathofexile.com/private-leagues/league/Ravenwatch+Covens+of+Umbra+GSF'}`;
+              const leagueTitle = activeLeagueInfo.leagueName || 'our Private League';
+              const inviteSuffix = activeLeagueInfo.officialLeagueUrl ? ` Accept invite: ${activeLeagueInfo.officialLeagueUrl}` : '';
+              const template = `Hey Exiles! ${leagueTitle} is officially live for registration! Visit our SSF Portal to claim your spot, post your starter build, and add your wanted items: ${portalUrl}${inviteSuffix}`;
               triggerCopy(template, '3.30 Announcement Message');
             }}
             className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -148,7 +150,7 @@ export const AlumniTab: React.FC<AlumniTabProps> = ({
           })
           .map((alumnus: LeagueParticipantAlumnus) => {
             const portalUrl = typeof window !== 'undefined' ? `${window.location.origin}/privateleaguehub` : 'https://exilessf.app/privateleaguehub';
-            const whisperCommand = `@${alumnus.displayName} Hey exile! Ravenwatch Covens of Umbra GSF (PL87651) private league is live. Register here: ${portalUrl}`;
+            const whisperCommand = `@${alumnus.displayName} Hey exile! ${activeLeagueInfo.leagueName || 'Our private league'} is live. Register here: ${portalUrl}`;
 
             return (
               <div

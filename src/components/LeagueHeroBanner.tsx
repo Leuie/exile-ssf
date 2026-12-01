@@ -37,18 +37,24 @@ export const LeagueHeroBanner: React.FC<LeagueHeroBannerProps> = ({
   onOpenJoinModal,
   isUserOnRoster
 }) => {
-  void activeLeagueInfo;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const modalTitleId = useId();
 
-  const defaultArtwork = isPoE2Session 
+  const defaultArtwork = isPoE2Session
     ? 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80'
-    : '/images/covens_of_umbra_hero.png';
+    : activeSessionId === 'poe1-330-umbra'
+    ? '/images/covens_of_umbra_hero.png'
+    : 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80';
 
   const defaultAvatar = '/logo.png';
-  const defaultLeagueTitle = isPoE2Session 
-    ? 'NOIR Return of the Ancients GSF' 
-    : 'Ravenwatch Covens of Umbra GSF (PL87651)';
+  const defaultLeagueTitle =
+    activeLeagueInfo?.leagueName ||
+    (isPoE2Session ? 'Path of Exile 2 Private League' : 'Path of Exile Private League');
+  const defaultTagline =
+    activeLeagueInfo?.subtitle ||
+    (isPoE2Session
+      ? 'Path of Exile 2 Group Self Found Private League'
+      : 'Path of Exile Group Self Found Private League');
 
   const [heroConfig, setHeroConfig] = useState<{
     artworkUrl: string;
@@ -63,12 +69,12 @@ export const LeagueHeroBanner: React.FC<LeagueHeroBannerProps> = ({
     return {
       artworkUrl: defaultArtwork,
       avatarUrl: defaultAvatar,
-      tagline: isPoE2Session ? 'Return to the ancient gods.' : 'She comes for your realm.',
+      tagline: defaultTagline,
       leagueTitle: defaultLeagueTitle
     };
   });
 
-  // Re sync on session switch
+  // Re sync on session switch or when cloud league name loads
   useEffect(() => {
     try {
       const saved = localStorage.getItem(`poe_hero_banner_${activeSessionId}`);
@@ -78,12 +84,12 @@ export const LeagueHeroBanner: React.FC<LeagueHeroBannerProps> = ({
         setHeroConfig({
           artworkUrl: defaultArtwork,
           avatarUrl: defaultAvatar,
-          tagline: isPoE2Session ? 'Return to the ancient gods.' : 'She comes for your realm.',
+          tagline: defaultTagline,
           leagueTitle: defaultLeagueTitle
         });
       }
     } catch {}
-  }, [activeSessionId, isPoE2Session, defaultArtwork, defaultAvatar, defaultLeagueTitle]);
+  }, [activeSessionId, isPoE2Session, defaultArtwork, defaultAvatar, defaultLeagueTitle, defaultTagline]);
 
   // Modal editing form state
   const [formArtwork, setFormArtwork] = useState<string>(heroConfig.artworkUrl);
@@ -144,7 +150,7 @@ export const LeagueHeroBanner: React.FC<LeagueHeroBannerProps> = ({
           <div className="flex items-center gap-2 text-slate-300">
             <Flame className="w-3.5 h-3.5 text-amber-400" />
             <span className="font-bold uppercase tracking-wider text-white">
-              {isPoE2Session ? 'PoE 2 Early Access Portal' : 'Path of Exile 3.30 Expansion Portal'}
+              {isPoE2Session ? 'Path of Exile 2 Private League Portal' : 'Path of Exile 1 Private League Portal'}
             </span>
             <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
               New
@@ -205,7 +211,9 @@ export const LeagueHeroBanner: React.FC<LeagueHeroBannerProps> = ({
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono text-[10px] font-bold uppercase tracking-wider">
-                      {isPoE2Session ? 'PoE 2 Early Access' : '3.30 Coven of Umbra'}
+                      {isPoE2Session
+                        ? activeLeagueInfo?.version || 'PoE 2'
+                        : activeLeagueInfo?.version || 'PoE 1'}
                     </span>
                     <span className="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 font-mono text-[10px] font-semibold uppercase tracking-wider">
                       Group Self Found

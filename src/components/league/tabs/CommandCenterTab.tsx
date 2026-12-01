@@ -227,19 +227,32 @@ export const CommandCenterTab: React.FC<CommandCenterTabProps> = ({
       </div>
 
       {/* Official Season Videos & Quick Stats */}
+      {(() => {
+        const isPoe2 =
+          currentSession?.game === 'poe2' ||
+          String(activeSessionId || '').toLowerCase().startsWith('poe2');
+        const launchVideoId = isPoe2 ? 'NVLdP41VBfk' : 'XaySR0RjRPA';
+        const launchVideoTitle = isPoe2
+          ? 'Path of Exile 2: Conquerors of Wraeclast Launch Trailer'
+          : '3.30 Covens of Umbra Launch Video';
+        const launchVideoUrl = `https://www.youtube.com/watch?v=${launchVideoId}`;
+
+        return (
       <div className="rounded-xl border border-slate-800 bg-slate-900/60 overflow-hidden shadow-lg">
         <div className="p-3 border-b border-slate-800 bg-slate-800/40 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <PlayCircle className="w-4 h-4 text-amber-400" />
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
-              Official ExileCon 2026 Keynote &amp; 3.30 Launch Videos
+              {isPoe2
+                ? 'Official Path of Exile 2: Conquerors of Wraeclast Trailer'
+                : 'Official ExileCon 2026 Keynote & 3.30 Launch Videos'}
             </span>
           </div>
           <span className="text-[10px] font-mono text-emerald-300 uppercase font-bold">Season Live</span>
         </div>
         <div className="p-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* ExileCon 2026 Keynote */}
+          <div className={`grid grid-cols-1 ${isPoe2 ? 'max-w-3xl mx-auto' : 'md:grid-cols-2'} gap-4`}>
+            {!isPoe2 && (
             <div className="rounded-xl border border-slate-800 bg-slate-950/75 overflow-hidden flex flex-col">
               <div className="px-3.5 py-2.5 border-b border-slate-800/80 flex items-center justify-between gap-2">
                 <div className="text-xs font-bold text-slate-100 flex items-center gap-1.5 truncate">
@@ -267,16 +280,17 @@ export const CommandCenterTab: React.FC<CommandCenterTabProps> = ({
                 />
               </div>
             </div>
+            )}
 
-            {/* 3.30 Covens of Umbra Launch Video */}
+            {/* Official Game Launch Trailer (PoE 2 Conquerors of Wraeclast vs PoE 1 Covens of Umbra) */}
             <div className="rounded-xl border border-slate-800 bg-slate-950/75 overflow-hidden flex flex-col">
               <div className="px-3.5 py-2.5 border-b border-slate-800/80 flex items-center justify-between gap-2">
                 <div className="text-xs font-bold text-amber-200 flex items-center gap-1.5 truncate">
                   <Flame className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span className="truncate">3.30 Covens of Umbra Launch Video</span>
+                  <span className="truncate">{launchVideoTitle}</span>
                 </div>
                 <a
-                  href="https://www.youtube.com/watch?v=XaySR0RjRPA"
+                  href={launchVideoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[10px] font-mono text-amber-300 hover:text-amber-200 inline-flex items-center gap-1 shrink-0"
@@ -287,8 +301,8 @@ export const CommandCenterTab: React.FC<CommandCenterTabProps> = ({
               </div>
               <div className="relative w-full aspect-video bg-black">
                 <iframe
-                  src="https://www.youtube-nocookie.com/embed/XaySR0RjRPA"
-                  title="3.30 Covens of Umbra Launch Video"
+                  src={`https://www.youtube-nocookie.com/embed/${launchVideoId}`}
+                  title={launchVideoTitle}
                   className="absolute inset-0 w-full h-full border-0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -349,7 +363,9 @@ export const CommandCenterTab: React.FC<CommandCenterTabProps> = ({
                 <>
                   <div className="flex items-baseline justify-between">
                     <span className="text-xl font-orbitron font-bold text-emerald-400">{activeLeagueInfo.fundedDays} Days</span>
-                    <span className="text-xs text-slate-400 font-mono">PL87651 Active</span>
+                    <span className="text-xs text-slate-400 font-mono">
+                      {isRavenwatchLeague(activeSessionId) ? 'PL87651 Active' : 'League Active'}
+                    </span>
                   </div>
                   <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden mt-1">
                     <div className="h-full bg-emerald-500 w-full" />
@@ -360,6 +376,8 @@ export const CommandCenterTab: React.FC<CommandCenterTabProps> = ({
           </div>
         </div>
       </div>
+        );
+      })()}
 
       {/* League Leadership & Contact Team (Placed directly above Onboarding Guide) */}
       {staffSection}

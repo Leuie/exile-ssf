@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useId, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useId, useRef, lazy, Suspense } from 'react';
 import {
   DownloadCloud,
   Users,
@@ -244,8 +244,13 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
 
   const [activeReadingGuide, setActiveReadingGuide] = useState<CommunityGuide | null>(null);
 
-  // Roster State
+  const isInitialLegacyUmbra =
+    (initialSessionId || (selectedGame === 'poe2' ? 'poe2-ea-ancients' : 'poe1-330-umbra')) ===
+    'poe1-330-umbra';
+
+  // Roster State (Blank slate for all non-legacy custom leagues)
   const [roster, setRoster] = useState<LeagueRosterMember[]>(() => {
+    if (!isInitialLegacyUmbra) return [];
     try {
       const saved = localStorage.getItem('poe_clean330_roster');
       if (saved) {
@@ -267,8 +272,9 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
     }
   });
 
-  // Looking For Items State
+  // Looking For Items State (Blank slate for all non-legacy custom leagues)
   const [lookingForItems, setLookingForItems] = useState<LookingForItem[]>(() => {
+    if (!isInitialLegacyUmbra) return [];
     try {
       const saved = localStorage.getItem('poe_clean330_looking_for');
       let deletedIds: string[] = [];
@@ -300,8 +306,9 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
     }
   });
 
-  // Community Guides State
+  // Community Guides State (Blank slate for all non-legacy custom leagues)
   const [guides, setGuides] = useState<CommunityGuide[]>(() => {
+    if (!isInitialLegacyUmbra) return [];
     try {
       const saved = localStorage.getItem('poe_umbraleague_guides');
       if (saved) {
@@ -319,39 +326,8 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
     }
   });
 
-  // Sync to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem('poe_clean330_roster', JSON.stringify(roster));
-    } catch {}
-  }, [roster]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('poe_clean330_looking_for', JSON.stringify(lookingForItems));
-    } catch {}
-  }, [lookingForItems]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('poe_umbraleague_guides', JSON.stringify(guides));
-    } catch {}
-  }, [guides]);
-
   // Active League Session & Concurrent Leagues
   const [allLeagueSessions, setAllLeagueSessions] = useState<ActiveLeagueSession[]>(getAllActiveLeagueSessions);
-
-  useEffect(() => {
-    const handleStorage = () => {
-      setAllLeagueSessions(getAllActiveLeagueSessions());
-      try {
-        const saved = localStorage.getItem('poe_clean330_roster');
-        if (saved) setRoster(JSON.parse(saved));
-      } catch {}
-    };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
 
   const [activeSessionId, setActiveSessionId] = useState<string>(() =>
     initialSessionId || (selectedGame === 'poe2' ? 'poe2-ea-ancients' : 'poe1-330-umbra')
@@ -359,14 +335,47 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
 
   useEffect(() => {
     if (initialSessionId) {
-      const matched = allLeagueSessions.find((s) => s.id === initialSessionId);
-      if (matched && (matched.game || 'poe1') === selectedGame) {
-        setActiveSessionId(initialSessionId);
-        return;
-      }
+      setActiveSessionId(initialSessionId);
+      return;
     }
     setActiveSessionId(selectedGame === 'poe2' ? 'poe2-ea-ancients' : 'poe1-330-umbra');
-  }, [selectedGame, initialSessionId, allLeagueSessions]);
+  }, [selectedGame, initialSessionId]);
+
+  useEffect(() => {
+    const handleStorage = () => {
+      setAllLeagueSessions(getAllActiveLeagueSessions());
+      if (activeSessionId === 'poe1-330-umbra') {
+        try {
+          const saved = localStorage.getItem('poe_clean330_roster');
+          if (saved) setRoster(JSON.parse(saved));
+        } catch {}
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [activeSessionId]);
+
+  // Sync to localStorage (only persist to legacy 3.30 keys when on the legacy poe1-330-umbra session)
+  useEffect(() => {
+    if (activeSessionId !== 'poe1-330-umbra') return;
+    try {
+      localStorage.setItem('poe_clean330_roster', JSON.stringify(roster));
+    } catch {}
+  }, [roster, activeSessionId]);
+
+  useEffect(() => {
+    if (activeSessionId !== 'poe1-330-umbra') return;
+    try {
+      localStorage.setItem('poe_clean330_looking_for', JSON.stringify(lookingForItems));
+    } catch {}
+  }, [lookingForItems, activeSessionId]);
+
+  useEffect(() => {
+    if (activeSessionId !== 'poe1-330-umbra') return;
+    try {
+      localStorage.setItem('poe_umbraleague_guides', JSON.stringify(guides));
+    } catch {}
+  }, [guides, activeSessionId]);
 
   const handleSelectTab = (tab: HubTab) => {
     setActiveTab(tab);
@@ -564,6 +573,26 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
   useEffect(() => {
     let isCancelled = false;
 
+    const isLegacyUmbra = activeSessionId === 'poe1-330-umbra';
+
+    // Immediately reset state to a clean blank slate whenever switching into a non-legacy league
+    if (!isLegacyUmbra) {
+      setRoster([]);
+      setLookingForItems([]);
+      setGuides([]);
+      setAlumniList([]);
+      setQuickLinks([]);
+      setFaqList([]);
+      setArchivesList([]);
+      setSquadServices([]);
+      setPlayerVouches([]);
+      setStashDrops([]);
+      setBossRotas([]);
+      setLeagueFirsts([]);
+      setActivityFeed([]);
+      setCustomCommunityHub(null);
+    }
+
     const syncFromCloud = async () => {
       const data = await fetchCloudLeagueData(activeSessionId);
       if (isCancelled || !data) {
@@ -575,11 +604,15 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
         if (Array.isArray(data.wishlist)) {
           setLookingForItems(data.wishlist);
         }
-        if (Array.isArray(data.roster) && data.roster.length > 0) {
-          setRoster(data.roster);
+        if (Array.isArray(data.roster)) {
+          if (data.roster.length > 0 || !isLegacyUmbra) {
+            setRoster(data.roster);
+          }
         }
-        if (Array.isArray(data.guides) && data.guides.length > 0) {
-          setGuides(data.guides);
+        if (Array.isArray(data.guides)) {
+          if (data.guides.length > 0 || !isLegacyUmbra) {
+            setGuides(data.guides);
+          }
         }
         if (data.achievements && typeof data.achievements === 'object') {
           setCloudAchievements(data.achievements);
@@ -602,15 +635,25 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
         if (Array.isArray(data.activityFeed)) {
           setActivityFeed(data.activityFeed);
         }
-        if (Array.isArray(data.alumni) && data.alumni.length > 0) {
-          setAlumniList(data.alumni);
+        if (Array.isArray(data.alumni)) {
+          if (data.alumni.length > 0 || !isLegacyUmbra) {
+            setAlumniList(data.alumni);
+          }
         }
         if (data.meta && typeof data.meta === 'object') {
           if (Array.isArray(data.meta.quickLinks)) setQuickLinks(data.meta.quickLinks);
+          else if (!isLegacyUmbra) setQuickLinks([]);
           if (Array.isArray(data.meta.faqList)) setFaqList(data.meta.faqList);
+          else if (!isLegacyUmbra) setFaqList([]);
           if (Array.isArray(data.meta.archivesList)) setArchivesList(data.meta.archivesList);
+          else if (!isLegacyUmbra) setArchivesList([]);
           setCustomCommunityHub(data.meta.communityHub || null);
         } else {
+          if (!isLegacyUmbra) {
+            setQuickLinks([]);
+            setFaqList([]);
+            setArchivesList([]);
+          }
           setCustomCommunityHub(null);
         }
       }
@@ -693,12 +736,40 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
     });
   }, [userAccount]);
 
-  const isPoE2Session = activeSessionId === 'poe2-ea-ancients' || selectedGame === 'poe2';
-  const currentInfo = isPoE2Session ? POE2_ANCIENTS_INFO : COVEN_OF_UMBRA_INFO;
+  const isLegacyUmbraLeague = activeSessionId === 'poe1-330-umbra';
+  const isPoE2Session =
+    currentSession?.game === 'poe2' ||
+    activeSessionId.toLowerCase().startsWith('poe2') ||
+    activeSessionId === 'poe2-ea-ancients' ||
+    (!allLeagueSessions.some((s) => s.id === activeSessionId) && selectedGame === 'poe2');
+
+  const currentInfo = useMemo(() => {
+    if (isLegacyUmbraLeague) return COVEN_OF_UMBRA_INFO;
+    if (activeSessionId === 'poe2-ea-ancients') return POE2_ANCIENTS_INFO;
+    // Fresh, neutral League Info built strictly from the created league session (zero Ravenwatch/NOIR/Covens defaults)
+    const baseTemplate = isPoE2Session ? POE2_ANCIENTS_INFO : COVEN_OF_UMBRA_INFO;
+    return {
+      ...baseTemplate,
+      leagueName: currentSession?.name || 'Private League',
+      subtitle:
+        currentSession?.description ||
+        (isPoE2Session ? 'Path of Exile 2 Private League' : 'Path of Exile 1 Private League'),
+      version: currentSession?.version || (isPoE2Session ? '0.5' : '3.30'),
+      officialLeagueUrl: '',
+      fundedDays: 10,
+      targetDays: 10,
+      currentSlots: 10,
+      maxSlots: 10,
+      crowdfundPointsCurrent: 0,
+      crowdfundPointsGoal: 0,
+      quickLinks: []
+    };
+  }, [isLegacyUmbraLeague, activeSessionId, isPoE2Session, currentSession]);
   const currentAscendancyCatalog = isPoE2Session ? POE2_ASCENDANCY_CATALOG : ASCENDANCY_CATALOG;
 
-  // Editable Resources, FAQs, and Archives State
+  // Editable Resources, FAQs, and Archives State (Blank for custom leagues)
   const [quickLinks, setQuickLinks] = useState<any[]>(() => {
+    if (!isInitialLegacyUmbra) return [];
     try {
       const saved = localStorage.getItem('poe_league_quick_links');
       if (saved) {
@@ -710,6 +781,7 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
   });
 
   const [archivesList, setArchivesList] = useState<PastPrivateLeague[]>(() => {
+    if (!isInitialLegacyUmbra) return [];
     try {
       const saved = localStorage.getItem('poe_league_archives');
       if (saved) return JSON.parse(saved);
@@ -718,6 +790,7 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
   });
 
   const [faqList, setFaqList] = useState<any[]>(() => {
+    if (!isInitialLegacyUmbra) return [];
     try {
       const saved = localStorage.getItem('poe_league_faqs');
       if (saved) return JSON.parse(saved);
@@ -905,8 +978,10 @@ export const PrivateLeagueHubView: React.FC<PrivateLeagueHubViewProps> = ({
 
 
 
-  // Alumni & Veterans State
-  const [alumniList, setAlumniList] = useState<LeagueParticipantAlumnus[]>(NOIR_ALUMNI_PARTICIPANTS);
+  // Alumni & Veterans State (Blank slate for all non-legacy custom leagues)
+  const [alumniList, setAlumniList] = useState<LeagueParticipantAlumnus[]>(
+    isInitialLegacyUmbra ? NOIR_ALUMNI_PARTICIPANTS : []
+  );
 
   // Alumni Search & Filter State
 

@@ -27,17 +27,11 @@ export const PLATFORMS: CommunityGatheringPlace['platform'][] = [
   'Other'
 ];
 
-export function isRavenwatchLeague(leagueId: string, leagueName?: string): boolean {
-  const idLow = String(leagueId || '').toLowerCase();
-  const nameLow = String(leagueName || '').toLowerCase();
-  return (
-    idLow === 'poe1-330-umbra' ||
-    idLow === 'poe2-05-ancients' ||
-    idLow.includes('ravenwatch') ||
-    idLow.includes('noir') ||
-    nameLow.includes('ravenwatch') ||
-    nameLow.includes('noir')
-  );
+export function isRavenwatchLeague(leagueId: string, _leagueName?: string): boolean {
+  // Strictly match ONLY the single original seeded legacy league ID so newly created leagues
+  // (even if named Ravenwatch...) always start as a clean, host-configurable blank slate.
+  const idLow = String(leagueId || '').trim().toLowerCase();
+  return idLow === 'poe1-330-umbra';
 }
 
 export function getDefaultCommunityHub(

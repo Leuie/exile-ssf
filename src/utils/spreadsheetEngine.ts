@@ -465,15 +465,24 @@ export function exportLeagueToXlsx(params: {
 
 export function downloadStarterSheetTemplate(): void {
   const overviewSheet: SheetDefinition = {
-    name: 'League Overview',
-    headers: ['Field', 'Value'],
-    colWidths: [28, 60],
+    name: 'League Overview & Config',
+    headers: ['Field', 'Value', 'Host Notes'],
+    colWidths: [32, 54, 42],
     rows: [
-      ['League Name', 'Ravenwatch Private League GSF'],
-      ['Patch Version', '3.30'],
-      ['Private League Link (GGG)', 'https://www.pathofexile.com/private-leagues/league/...'],
-      ['Community Server Link', 'https://rootapp.gg/...'],
-      ['In Game Global Channel', '/global 5712']
+      ['League Name', '', 'Enter your custom Private League name'],
+      ['Game (PoE 1 or PoE 2)', 'PoE 2', 'Enter PoE 1 or PoE 2'],
+      ['Patch / Expansion', '', 'e.g. 0.5 Conquerors of Wraeclast or 3.30 Covens of Umbra'],
+      ['Official GGG Private League URL', '', 'https://www.pathofexile.com/private-leagues/league/...'],
+      ['Launch Trailer YouTube URL', '', 'Optional custom YouTube link for Command Center'],
+      ['Community / Guild HQ Name', '', 'Your guild, community, or friend group name'],
+      ['Voice & Comms App', '', 'Discord, Root, TeamSpeak, Guilded, etc.'],
+      ['Community Invite URL', '', 'Direct invite link to your Discord / Root / Voice server'],
+      ['In-Game Global Chat Channel', '', 'e.g. /global 1234'],
+      ['League Host Handle', '', 'Host Exile SSF handle (e.g. @YourHandle)'],
+      ['Staff / Moderators', '', 'Comma-separated moderator handles (up to 3)'],
+      ['Funded Slots', 10, 'Current funded player slots'],
+      ['Funded Days', 10, 'Current funded league duration in days'],
+      ['Launch Date (EST)', '', 'e.g. Dec 12, 2026 3:00 PM EST']
     ]
   };
 

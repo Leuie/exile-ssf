@@ -1930,7 +1930,7 @@ export const WishlistsTab: React.FC<WishlistsTabProps> = ({
                   const matchedMember = findMember(req.characterName, req.displayName);
                   const dispTag = req.displayName || matchedMember?.displayName || 'Exile';
                   const preferred = req.preferredContact || matchedMember?.preferredContact || 'app';
-                  const whisperCommand = `@${req.characterName} Hey! I just found ${inspectedItemData.itemName} for your build in the NOIR Guild Stash!`;
+                  const whisperCommand = `@${req.characterName} Hey! I just found ${inspectedItemData.itemName} for your build in the League Guild Stash!`;
 
                   const isAcquired = req.status === 'HAVE';
                   return (
@@ -1989,7 +1989,7 @@ export const WishlistsTab: React.FC<WishlistsTabProps> = ({
                         {/* Root Whisper */}
                         <button
                           type="button"
-                          onClick={() => triggerCopy(`@${dispTag} Hey! I found ${inspectedItemData.itemName} for your build in the NOIR Guild Stash!`, 'Root Whisper')}
+                          onClick={() => triggerCopy(`@${dispTag} Hey! I found ${inspectedItemData.itemName} for your build in the League Guild Stash!`, 'Root Whisper')}
                           className="px-2 py-1 rounded bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-800/80 text-emerald-300 text-[11px] font-mono flex items-center gap-1 cursor-pointer"
                           title="Whisper on Root Community"
                         >
@@ -2002,7 +2002,7 @@ export const WishlistsTab: React.FC<WishlistsTabProps> = ({
                           type="button"
                           onClick={() => {
                             const dTag = req.discordName || matchedMember?.discordName || dispTag;
-                            triggerCopy(`@${dTag} Hey! I found ${inspectedItemData.itemName} for your build in the NOIR Guild Stash!`, 'Discord Whisper');
+                            triggerCopy(`@${dTag} Hey! I found ${inspectedItemData.itemName} for your build in the League Guild Stash!`, 'Discord Whisper');
                           }}
                           className="px-2 py-1 rounded bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-800/80 text-indigo-300 text-[11px] font-mono flex items-center gap-1 cursor-pointer"
                           title="Whisper on Discord"
