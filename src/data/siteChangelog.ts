@@ -21,17 +21,16 @@ export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
     id: 'rel-2026-11-30-phase2-craft-sim-anoint-optimizer',
     version: 'v3.52.0',
-    title: 'Dual-Game Crafting Simulator & Community Crafts + Best Anoint Finder & 3-to-1 SSF Oil Solver',
-    dateEst: 'Nov 30, 2026 • 11:20 PM EST',
+    title: 'Best Anoint & Instill Finder, 3-to-1 SSF Oil Solver, Budget Anointments & Craft of Exile Beta Integration',
+    dateEst: 'Nov 30, 2026 • 11:30 PM EST',
     isMajor: true,
     tier: 'major',
     badge: 'Latest Release',
-    summary: 'Shipped Phase 2 of our PoE 1 & PoE 2 feature parity roadmap: a free browser Crafting Simulator with Community Crafts for both games, plus a Best Anoint/Instill Finder in Character Armory and the Anoint Calculator with 3-to-1 Oil/Emotion upgrade math.',
+    summary: 'Added a Best Anoint/Instill Finder to Character Armory and the Anoint Calculator with 3-to-1 Oil/Emotion upgrade math, Budget Anointments, Ring/Map/Waystone tabs, official GGG notable artwork, floating bottom-right Admin Edit button, and direct Craft of Exile Beta links for both PoE 1 and PoE 2.',
     changes: [
-      { tag: 'Added', text: 'Free Dual-Game Crafting Simulator (/crafting-simulator): practice PoE 1 crafting (Alt/Aug/Regal, Deafening Essences, Harvest Reforges, Crafting Bench & Metamods) and true PoE 2 crafting (Exalt slams, remove-1/add-1 Chaos Orbs, PoE 2 Essences, and Ritual Omens like Sinistral/Dextral Exaltation and Whittling) without risking real stash currency.' },
-      { tag: 'Added', text: 'Community Crafts Showcase (/crafting-simulator): browse starter SSF crafting guides and player-published recipes for both PoE 1 and PoE 2, upvote favorites, publish your own simulated crafts, and load any recipe straight into the simulator for step-by-step replay.' },
       { tag: 'Added', text: 'Best Anoint & Instill Finder (Character Armory & /anoint-calculator): simulates unallocated notables against your live PoE 1 character for EHP, Resists, Suppression, Accuracy/Hit Chance, Crit, Offense, or +1 Curse/Utility, audits missing or duplicate Amulet anoints, and gives PoE 2 players a Goal-Driven Instill Finder ready for live PoE 2 API hookup.' },
-      { tag: 'Added', text: '3-to-1 SSF Upgrade Solver, Budget Progression Gems, Ring Anoints (Blight Towers), Blighted Maps & Waystones tabs on /anoint-calculator, plus official GGG notable artwork and a floating bottom-right Admin Inline Edit button.' }
+      { tag: 'Added', text: '3-to-1 SSF Upgrade Solver, Budget Anointments, Ring Anoints (Blight Towers), Blighted Maps & Waystones tabs on /anoint-calculator, plus official GGG notable artwork and a floating bottom-right Admin Inline Edit button.' },
+      { tag: 'Improved', text: 'Direct Craft of Exile Beta integration (beta.craftofexile.com/?game=poe1 and ?game=poe2) in both the Sidebar and Tools Directory so you get full datamined crafting odds without duplicating an SSS-tier tool.' }
     ]
   },
   {

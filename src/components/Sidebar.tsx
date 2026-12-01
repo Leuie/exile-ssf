@@ -181,7 +181,6 @@ interface NavGroup {
         { id: 'anoint_calculator', label: 'Oil Anoint Calc', icon: Droplets, badge: 'NEW' },
         { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
         { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
-        { id: 'crafting_simulator', label: 'Craft Sim', icon: Hammer, badge: 'NEW' },
         { id: 'tool_setup', label: 'Tool Setup', icon: Sliders, badge: 'Sync' }
       ]
     },
@@ -210,6 +209,7 @@ interface NavGroup {
         { id: 'poewiki', label: 'PoE Wiki', icon: BookOpen, badge: 'Wiki' },
         { id: 'poedb', label: 'PoEDB', icon: Database, badge: 'DB' },
         { id: 'poe_ninja', label: 'PoE Ninja', icon: TrendingUp, badge: 'Meta' },
+        { id: 'craft_of_exile', label: 'Craft of Exile', icon: Hammer, badge: 'Beta' },
         { id: 'sabrewulf', label: 'Sabrewulf Bench', icon: Compass, badge: 'Bench' }
       ]
     }
@@ -236,7 +236,6 @@ interface NavGroup {
         { id: 'anoint_calculator', label: 'Instill Calc', icon: Droplets, badge: 'NEW' },
         { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
         { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
-        { id: 'crafting_simulator', label: 'Craft Sim', icon: Hammer, badge: 'NEW' },
         { id: 'tool_setup', label: 'Tool Setup', icon: Sliders, badge: 'Sync' }
       ]
     },
@@ -264,7 +263,8 @@ interface NavGroup {
       items: [
         { id: 'poe2_wiki', label: 'PoE 2 Wiki', icon: BookOpen, badge: 'Wiki' },
         { id: 'poe2_db', label: 'PoE 2 DB', icon: Database, badge: 'DB' },
-        { id: 'poe_ninja', label: 'PoE 2 Ninja', icon: TrendingUp, badge: 'Meta' }
+        { id: 'poe_ninja', label: 'PoE 2 Ninja', icon: TrendingUp, badge: 'Meta' },
+        { id: 'craft_of_exile', label: 'Craft of Exile', icon: Hammer, badge: 'Beta' }
       ]
     }
   ];
@@ -320,6 +320,17 @@ interface NavGroup {
   };
 
   const handleNavClick = (id: string) => {
+    if (id === 'craft_of_exile') {
+      window.open(
+        selectedGame === 'poe2'
+          ? 'https://beta.craftofexile.com/?game=poe2'
+          : 'https://beta.craftofexile.com/?game=poe1',
+        '_blank',
+        'noopener,noreferrer'
+      );
+      setIsMobileOpen(false);
+      return;
+    }
     if (id === 'tool_setup') {
       openToolSetup?.();
       setIsMobileOpen(false);

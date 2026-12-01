@@ -67,7 +67,6 @@ const ToolSetupModal = lazyWithRetry(() => import('./components/ToolSetupModal')
 const AnointInstillView = lazyWithRetry(() => import('./components/tools/AnointInstillView').then((m) => ({ default: m.AnointInstillView })));
 const ItemCompareView = lazyWithRetry(() => import('./components/tools/ItemCompareView').then((m) => ({ default: m.ItemCompareView })));
 const NotesWhiteboardView = lazyWithRetry(() => import('./components/tools/NotesWhiteboardView').then((m) => ({ default: m.NotesWhiteboardView })));
-const CraftingSimulatorView = lazyWithRetry(() => import('./components/tools/CraftingSimulatorView').then((m) => ({ default: m.CraftingSimulatorView })));
 
 const PageLoader = (
   <div className="min-h-[40vh] flex items-center justify-center text-xs font-mono text-slate-400">
@@ -214,7 +213,7 @@ export const App: React.FC = () => {
       return 'notes_whiteboard';
     }
     if (path === '/crafting-simulator' || path === '/craft-sim' || hash === 'crafting-simulator') {
-      return 'crafting_simulator';
+      return 'tools_directory';
     }
     if (path === '/poe2' || path === '/poe2-hub' || hash === 'poe2') {
       return 'tools_directory';
@@ -529,7 +528,6 @@ export const App: React.FC = () => {
     anoint_calculator: selectedGame === 'poe2' ? 'Emotion Instill Calculator' : 'Oil Anoint Calculator',
     item_compare: 'Compare Item & Upgrade',
     notes_whiteboard: 'Notes & Whiteboard',
-    crafting_simulator: 'Crafting Simulator',
     poe2_hub: 'PoE 2 Hub & Roadmap',
     feedback: 'Changelog & Feedback',
     asset_tracker: 'Asset Tracker',
@@ -570,7 +568,6 @@ export const App: React.FC = () => {
         anoint_calculator: '/anoint-calculator',
         item_compare: '/item-compare',
         notes_whiteboard: '/notes',
-        crafting_simulator: '/crafting-simulator',
         poe2_hub: '/poe2',
         feedback: '/changelog',
         builds: '/builds',
@@ -1137,13 +1134,6 @@ export const App: React.FC = () => {
         )}
         {activeTab === 'notes_whiteboard' && (
           <NotesWhiteboardView
-            selectedGame={selectedGame}
-            onSelectGame={handleSelectGame}
-            userAccount={userAccount}
-          />
-        )}
-        {activeTab === 'crafting_simulator' && (
-          <CraftingSimulatorView
             selectedGame={selectedGame}
             onSelectGame={handleSelectGame}
             userAccount={userAccount}

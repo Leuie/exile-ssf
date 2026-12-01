@@ -36,14 +36,25 @@ export const DIRECTORY_LINKS: DirectoryLink[] = [
   },
   {
     "id": "craft-of-exile",
-    "title": "Craft of Exile (Simulator & Calculator)",
+    "title": "Craft of Exile Beta — PoE 1 (Simulator & Calculator)",
     "category": "Crafting & Emulators",
-    "description": "The essential crafting simulator and calculator. Calculate exact currency odds for Essences, Fossils, Harvest, and Metamods before spending materials in SSF.",
-    "url": "https://www.craftofexile.com",
+    "description": "The gold-standard PoE 1 crafting simulator and datamined probability calculator. Simulate exact currency odds for Essences, Fossils, Harvest, Veiled Orbs, Recombinators, and Metamods before spending materials in SSF.",
+    "url": "https://beta.craftofexile.com/?game=poe1",
     "iconName": "Hammer",
     "isEssential": true,
     "poeWikiUrl": "https://www.poewiki.net/wiki/Crafting",
     "poeDbUrl": "https://poedb.tw/us/Modifiers"
+  },
+  {
+    "id": "craft-of-exile-poe2",
+    "title": "Craft of Exile Beta — PoE 2 (Simulator & Calculator)",
+    "category": "Crafting & Emulators",
+    "description": "The gold-standard Path of Exile 2 crafting simulator and datamined modifier calculator. Test PoE 2 Exalt slams, Chaos Orbs, Essences, and Ritual Omens with exact mod weights.",
+    "url": "https://beta.craftofexile.com/?game=poe2",
+    "iconName": "Hammer",
+    "isEssential": true,
+    "poeWikiUrl": "https://www.poe2wiki.net/wiki/Crafting",
+    "poeDbUrl": "https://poe2db.tw/us/Modifiers"
   },
   {
     "id": "divcord-compendium",

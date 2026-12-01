@@ -361,12 +361,12 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
   {
     id: 'rm-crafting-sim-community',
     category: 'Deeper Character & Build Tools',
-    title: 'Free Crafting Simulator & Community Craft Recipes (PoE 1 & PoE 2)',
+    title: 'Craft of Exile Beta Integration (PoE 1 & PoE 2)',
     description:
-      'Practice crafting items for free in your browser before spending your real stash currency! Test Alterations, Chaos Orbs, Essences, Harvest, Benchcrafts (PoE 1) and Omens or Exalted Orbs (PoE 2), see how much currency it takes on average, and browse or replay step-by-step crafting recipes shared by other players.',
+      'Instead of reinventing a shallower crafting simulator, we connect you straight to the SSS-tier Craft of Exile Beta (beta.craftofexile.com/?game=poe1 and ?game=poe2) from both the Sidebar and Tools Directory so you always get full datamined mod weights, Fossils, Harvest, Omens, and Recombinators.',
     scope: 'PoE 1 & PoE 2',
     status: 'shipped',
-    shippedNote: 'Shipped in v3.52.0'
+    shippedNote: 'Shipped in v3.52.0 (Craft of Exile Beta)'
   },
   {
     id: 'rm-visual-loot-filter',
