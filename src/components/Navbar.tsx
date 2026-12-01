@@ -475,12 +475,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             title="Exile SSF — Home Overview"
           >
             <img
-              src="/exile-ssf-logo.png"
+              src="/logo.png"
               alt="Exile SSF"
-              className="w-7 h-7 rounded-lg object-cover border border-amber-500/40 shadow-sm group-hover:border-amber-400 transition-colors"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = 'none';
-              }}
+              className="w-7 h-7 rounded-full object-cover border border-amber-500/50 bg-slate-950 shadow-sm group-hover:border-amber-400 transition-colors"
             />
             <span className="font-cinzel font-black text-sm tracking-wide text-amber-200 group-hover:text-amber-100 whitespace-nowrap">
               EXILE SSF
@@ -744,7 +741,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
-            {/* SEASON MECHANICS MEGA-DROPDOWN (4-Column Expansion / Era Matrix) */}
+            {/* SEASON MECHANICS MEGA-DROPDOWN TRIGGER (Panel rendered full-width below header) */}
             <div className="relative">
               <button
                 type="button"
@@ -764,72 +761,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className={`w-3.5 h-3.5 transition-transform ${openMenu === 'seasons' ? 'rotate-180' : ''}`}
                 />
               </button>
-              {openMenu === 'seasons' && (
-                <div className="fixed left-1/2 -translate-x-1/2 top-[60px] w-[min(1120px,95vw)] rounded-2xl border border-slate-700/90 bg-[#0b101d]/98 backdrop-blur-xl shadow-2xl p-5 z-50 space-y-4 max-h-[82vh] overflow-y-auto">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="font-cinzel font-bold text-white">
-                        {selectedGame === 'poe2' ? 'Path of Exile 2 — Season & Endgame Mechanics' : 'Path of Exile 1 — Expansion & League Mechanics'}
-                      </span>
-                      <span className="text-[10px] font-mono text-slate-400">
-                        Click any expansion to view rewards, boss &amp; SSF tips
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectSeason()}
-                      className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-[11px] font-bold cursor-pointer"
-                    >
-                      View Full Compendium →
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    {seasonGroups.map((group) => (
-                      <div key={group.eraGroup} className="space-y-2.5">
-                        <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold pb-1.5 border-b border-slate-800/90">
-                          {group.eraGroup}
-                        </div>
-                        <div className="space-y-1">
-                          {group.items.map((item) => (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={() => handleSelectSeason(item.id)}
-                              className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-slate-800/80 transition-colors cursor-pointer group space-y-0.5"
-                            >
-                              <div className="flex items-center justify-between gap-1.5">
-                                <span className="text-xs font-bold text-slate-100 group-hover:text-amber-300 transition-colors truncate">
-                                  <span className="font-mono text-amber-400/90 mr-1">{item.patch}</span>
-                                  {item.name}
-                                </span>
-                                <span
-                                  className={`text-[9px] font-mono px-1.5 py-0.2 rounded shrink-0 ${
-                                    item.status === 'Current'
-                                      ? 'bg-emerald-500/20 text-emerald-300'
-                                      : item.status === 'Core'
-                                      ? 'bg-indigo-500/20 text-indigo-300'
-                                      : item.status === 'Reworked'
-                                      ? 'bg-amber-500/20 text-amber-300'
-                                      : item.status === 'Upcoming'
-                                      ? 'bg-cyan-500/20 text-cyan-300'
-                                      : 'bg-slate-800 text-slate-400'
-                                  }`}
-                                >
-                                  {item.status}
-                                </span>
-                              </div>
-                              <div className="text-[11px] text-slate-400 group-hover:text-slate-300 leading-snug line-clamp-2">
-                                {item.shortDesc}
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* DIRECTORY DROPDOWN (Clean — no time, About, or Privacy) */}
@@ -1078,6 +1009,82 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
       </div>
+
+      {/* FULL-WIDTH SOLID OPAQUE SEASON MECHANICS MEGA-MENU (Desktop) */}
+      {openMenu === 'seasons' && (
+        <div
+          style={{ backgroundColor: '#0c111e' }}
+          className="hidden md:block absolute inset-x-0 top-full border-b border-slate-700/90 shadow-[0_24px_60px_rgba(0,0,0,0.95)] z-50 max-h-[82vh] overflow-y-auto"
+        >
+          <div className="max-w-[1280px] mx-auto px-6 py-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+              <div className="flex items-center gap-2.5 text-xs">
+                <span className="font-cinzel font-bold text-white text-sm">
+                  {selectedGame === 'poe2'
+                    ? 'Path of Exile 2 — Season & Endgame Mechanics'
+                    : 'Path of Exile 1 — Expansion & League Mechanics'}
+                </span>
+                <span className="text-[11px] font-mono text-slate-400">
+                  Click any expansion for rewards, dates, bosses &amp; SSF tips
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSelectSeason()}
+                className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-xs font-bold cursor-pointer"
+              >
+                View Full Compendium →
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+              {seasonGroups.map((group) => (
+                <div key={group.eraGroup} className="space-y-2.5">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold pb-1.5 border-b border-slate-800">
+                    {group.eraGroup}
+                  </div>
+                  <div className="space-y-1">
+                    {group.items.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelectSeason(item.id)}
+                        className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-slate-800/90 transition-colors cursor-pointer group space-y-0.5"
+                      >
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-xs font-bold text-slate-100 group-hover:text-amber-300 transition-colors truncate">
+                            <span className="font-mono text-amber-400 mr-1.5">{item.patch}</span>
+                            {item.name}
+                          </span>
+                          <span
+                            className={`text-[9px] font-mono px-1.5 py-0.2 rounded shrink-0 ${
+                              item.status === 'Current'
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : item.status === 'Core'
+                                ? 'bg-indigo-500/20 text-indigo-300'
+                                : item.status === 'Reworked'
+                                ? 'bg-amber-500/20 text-amber-300'
+                                : item.status === 'Upcoming'
+                                ? 'bg-cyan-500/20 text-cyan-300'
+                                : 'bg-slate-800 text-slate-400'
+                            }`}
+                          >
+                            {item.status}
+                          </span>
+                        </div>
+                        <div className="text-[10px] font-mono text-sky-300/80">{item.dateRange}</div>
+                        <div className="text-[11px] text-slate-400 group-hover:text-slate-200 leading-snug line-clamp-2">
+                          {item.shortDesc}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MOBILE SLIDE-DOWN DRAWER (< md) */}
       {mobileOpen && (

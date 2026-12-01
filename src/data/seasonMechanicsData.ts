@@ -9,6 +9,7 @@ export interface SeasonMechanicEntry {
   eraGroup: string;
   patch: string;
   name: string;
+  dateRange: string;
   status: SeasonStatus;
   shortDesc: string;
   overview: string;
@@ -27,6 +28,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.25 – 3.30 (Modern Era)',
     patch: '3.30',
     name: 'Covens of Umbra',
+    dateRange: 'Nov 13, 2026 – Present',
     status: 'Current',
     shortDesc: 'Wickerman Viscera borrowed-power slots & Umbra coven encounters',
     overview:
@@ -43,6 +45,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.25 – 3.30 (Modern Era)',
     patch: '3.28',
     name: 'Mirage',
+    dateRange: 'Mar 6, 2026 – Nov 2026',
     status: 'Core',
     shortDesc: 'Mirage encounters, Atlas Scarab balance & endgame rewards',
     overview:
@@ -58,6 +61,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.25 – 3.30 (Modern Era)',
     patch: '3.27',
     name: 'Keepers of the Flame',
+    dateRange: 'Oct 31, 2025 – Mar 2026',
     status: 'Core',
     shortDesc: 'Flame Keeper encounters, ember crafting & pinnacle loot',
     overview:
@@ -73,6 +77,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.25 – 3.30 (Modern Era)',
     patch: '3.26',
     name: 'Secrets of the Atlas',
+    dateRange: 'Jun 13, 2025 – Oct 2025',
     status: 'Core',
     shortDesc: 'Memory strands, Runegrafts & new Atlas Pinnacle progression',
     overview:
@@ -89,6 +94,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.25 – 3.30 (Modern Era)',
     patch: '3.25',
     name: 'Settlers of Kalguur',
+    dateRange: 'Jul 26, 2024 – Jun 2025',
     status: 'Core',
     shortDesc: 'Kingsmarch town, Currency Exchange, Recombinator & Runesmithing',
     overview:
@@ -107,6 +113,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.17 – 3.24 (Atlas Era)',
     patch: '3.24',
     name: 'Necropolis',
+    dateRange: 'Mar 29, 2024 – Jul 23, 2024',
     status: 'Legacy',
     shortDesc: 'Lantern of Arimor pack mods, Allflames & Graveyard crafting',
     overview:
@@ -121,6 +128,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.17 – 3.24 (Atlas Era)',
     patch: '3.23',
     name: 'Affliction',
+    dateRange: 'Dec 8, 2023 – Mar 26, 2024',
     status: 'Legacy',
     shortDesc: 'Viridian Wildwood wisps, Wildwood Ascendancies & Charms',
     overview:
@@ -136,6 +144,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.17 – 3.24 (Atlas Era)',
     patch: '3.22',
     name: 'Trial of the Ancestors',
+    dateRange: 'Aug 18, 2023 – Dec 5, 2023',
     status: 'Reworked',
     shortDesc: 'Karui auto-battler tournament & Passive Tree Tattoos',
     overview:
@@ -151,6 +160,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.17 – 3.24 (Atlas Era)',
     patch: '3.21',
     name: 'Crucible',
+    dateRange: 'Apr 7, 2023 – Aug 15, 2023',
     status: 'Legacy',
     shortDesc: 'Channel Crucible Altars to forge passive trees onto weapons',
     overview:
@@ -165,6 +175,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.17 – 3.24 (Atlas Era)',
     patch: '3.20',
     name: 'Forbidden Sanctum',
+    dateRange: 'Dec 9, 2022 – Apr 4, 2023',
     status: 'Core',
     shortDesc: 'Roguelike Resolve dungeon, Relics & Divine Orb printing',
     overview:
@@ -183,6 +194,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.10 – 3.16 (Endgame Pillars)',
     patch: '3.15',
     name: 'Expedition',
+    dateRange: 'Jul 23, 2021 – Oct 18, 2021',
     status: 'Core',
     shortDesc: 'Explosives, Rog crafting, Tujen currency haggling & Logbooks',
     overview:
@@ -199,6 +211,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.10 – 3.16 (Endgame Pillars)',
     patch: '3.14',
     name: 'Ultimatum',
+    dateRange: 'Apr 16, 2021 – Jul 19, 2021',
     status: 'Core',
     shortDesc: '10-round risk-reward arena waves, Catalysts & Trialmaster',
     overview:
@@ -215,6 +228,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.10 – 3.16 (Endgame Pillars)',
     patch: '3.13',
     name: 'Ritual',
+    dateRange: 'Jan 15, 2021 – Apr 12, 2021',
     status: 'Core',
     shortDesc: 'Blood-filled altars, Tribute shop deferrals & Ritual bases',
     overview:
@@ -230,6 +244,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.10 – 3.16 (Endgame Pillars)',
     patch: '3.11',
     name: 'Harvest',
+    dateRange: 'Jun 19, 2020 – Sep 14, 2020',
     status: 'Core',
     shortDesc: 'Sacred Grove Lifeforce crafting, Reforges & Resistance Swaps',
     overview:
@@ -246,6 +261,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '3.10 – 3.16 (Endgame Pillars)',
     patch: '3.10',
     name: 'Delirium',
+    dateRange: 'Mar 13, 2020 – Jun 15, 2020',
     status: 'Core',
     shortDesc: 'Delirium Mirrors, Cluster Jewels, Delirium Orbs & Simulacrum',
     overview:
@@ -263,6 +279,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '2.4 – 3.9 (Classic Core)',
     patch: '3.8',
     name: 'Blight',
+    dateRange: 'Sep 6, 2019 – Dec 9, 2019',
     status: 'Core',
     shortDesc: 'Sister Cassia tower defense, Blight Oils & Amulet Anoints',
     overview:
@@ -278,6 +295,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '2.4 – 3.9 (Classic Core)',
     patch: '3.7',
     name: 'Legion',
+    dateRange: 'Jun 7, 2019 – Sep 2, 2019',
     status: 'Core',
     shortDesc: 'Timeless Monoliths, 5-Way Domain & Timeless Jewels',
     overview:
@@ -293,6 +311,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '2.4 – 3.9 (Classic Core)',
     patch: '3.5',
     name: 'Betrayal (Syndicate)',
+    dateRange: 'Dec 7, 2018 – Mar 4, 2019',
     status: 'Core',
     shortDesc: 'Immortal Syndicate board, Safehouses & Veiled bench crafts',
     overview:
@@ -309,6 +328,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '2.4 – 3.9 (Classic Core)',
     patch: '3.4',
     name: 'Delve',
+    dateRange: 'Aug 31, 2018 – Dec 4, 2018',
     status: 'Core',
     shortDesc: 'Infinite Azurite Mine, Fossils, Resonators & Aul',
     overview:
@@ -324,6 +344,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '2.4 – 3.9 (Classic Core)',
     patch: '3.3',
     name: 'Incursion',
+    dateRange: 'Jun 1, 2018 – Aug 27, 2018',
     status: 'Core',
     shortDesc: 'Alva’s Temple of Atzoatl, Double Corrupt & Gem Corrupt',
     overview:
@@ -339,6 +360,7 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '2.4 – 3.9 (Classic Core)',
     patch: '2.4–3.2',
     name: 'Essence, Breach & Bestiary',
+    dateRange: 'Sep 2016 – May 2018',
     status: 'Core',
     shortDesc: 'Deterministic Essence mods, Breachstones & Einhar Beastcrafting',
     overview:
@@ -352,13 +374,32 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
 ];
 
 export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
-  // ---- COLUMN 1: 0.1 – 0.5 (EARLY ACCESS ERAS) ----
+  // ---- COLUMN 1: UPCOMING MILESTONES ----
+  {
+    id: 'poe2-10-launch',
+    game: 'poe2',
+    eraGroup: 'Upcoming Milestones',
+    patch: '1.0',
+    name: 'Path of Exile 2 — 1.0 Full Launch',
+    dateRange: 'Upcoming (TBA)',
+    status: 'Upcoming',
+    shortDesc: 'Full 6-Act Campaign, all 12 Classes & 36 Ascendancies',
+    overview:
+      'Planned full release completing the 6-Act campaign (replacing Cruel difficulty), adding the remaining character classes (Duelist, Marauder, Shadow, Templar), Swords/Axes/Flails/Daggers, and the first full PoE 2 challenge league.',
+    keyRewards: ['Full 6-Act Story Campaign', 'All 12 Classes & 36 Ascendancies', 'First Official 1.0 Challenge League'],
+    ssfTips: 'Keep your Build Planner templates saved across Early Access—you can clone and adapt them as soon as 1.0 launches.',
+    relatedTab: { tabId: 'build_planner', label: 'Plan Builds for 1.0' },
+    wikiSlug: 'Path_of_Exile_2'
+  },
+
+  // ---- COLUMN 2: 0.1 – 0.5 (EARLY ACCESS ERAS) ----
   {
     id: 'poe2-05-ancients',
     game: 'poe2',
     eraGroup: '0.1 – 0.5 (Early Access Eras)',
     patch: '0.5',
-    name: 'Rise of the Ancients (Current EA)',
+    name: 'Return of the Ancients',
+    dateRange: 'May 29, 2026 – Present',
     status: 'Current',
     shortDesc: 'Acts 4–5 expansion, 8 Atlas Sub-Trees, Emotions & Tablets',
     overview:
@@ -373,12 +414,13 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     game: 'poe2',
     eraGroup: '0.1 – 0.5 (Early Access Eras)',
     patch: '0.4',
-    name: 'Fate of the Vaal',
+    name: 'The Last of the Druids',
+    dateRange: 'Dec 12, 2025 – May 2026',
     status: 'Core',
-    shortDesc: 'Vaal Temple corruption chambers, Soul Cores & Temple Atlas tree',
+    shortDesc: 'Druid class, Vaal Temple corruption chambers & Soul Cores',
     overview:
-      'Expanded Vaal endgame content with dedicated Temple Atlas tree progression, double-corruption chambers, and high-tier Soul Core socketables.',
-    keyRewards: ['Vaal Soul Cores', 'Double-Corrupted Uniques', 'Temple Vault Caches'],
+      'Winter Early Access expansion introducing the Druid class alongside expanded Vaal Temple endgame progression, double-corruption chambers, and high-tier Soul Core socketables.',
+    keyRewards: ['Druid Ascendancies', 'Vaal Soul Cores', 'Double-Corrupted Uniques & Temple Caches'],
     ssfTips: 'Socket Soul Cores into martial weapons and armour to patch elemental resistances, rarity, or Spirit in SSF.',
     relatedTab: { tabId: 'runes_sekhemas', label: 'Runes & Soul Cores' },
     wikiSlug: 'Soul_Core'
@@ -389,10 +431,11 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '0.1 – 0.5 (Early Access Eras)',
     patch: '0.3',
     name: 'The Third Edict',
+    dateRange: 'Aug 29, 2025 – Dec 2025',
     status: 'Core',
-    shortDesc: 'Support gem & crafting overhaul, endgame balance & new uniques',
+    shortDesc: 'Support gem & crafting overhaul, Abyss & Waystone balance',
     overview:
-      'Major balance and crafting pass introducing expanded Support Gem interactions, Reforging Bench recipes, and smoother Waystone tier progression.',
+      'Major balance and crafting pass introducing expanded Support Gem interactions, Reforging Bench recipes, Abyssal endgame encounters, and smoother Waystone tier progression.',
     keyRewards: ['Reforging 3-to-1 Upgrades', 'Expanded Support Gems', 'New Endgame Uniques'],
     ssfTips: 'Remember the Salvage Bench & Reforging Bench in town—salvage quality/socketed drops for Artificer’s Orbs and Whetstones.',
     relatedTab: { tabId: 'vendor_recipes', label: 'Salvage & Reforging' },
@@ -404,6 +447,7 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '0.1 – 0.5 (Early Access Eras)',
     patch: '0.2',
     name: 'Dawn of the Hunt',
+    dateRange: 'Apr 4, 2025 – Aug 2025',
     status: 'Core',
     shortDesc: 'Huntress class, Spears/Bucklers, Azmerian Wisps & Rogue Exiles',
     overview:
@@ -419,6 +463,7 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '0.1 – 0.5 (Early Access Eras)',
     patch: '0.1',
     name: 'Early Access Launch',
+    dateRange: 'Dec 6, 2024 – Apr 2025',
     status: 'Core',
     shortDesc: 'Core PoE 2 campaign, Spirit system, Waystones & Citadels',
     overview:
@@ -437,6 +482,7 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: 'Atlas Endgame Mechanics',
     patch: 'Core',
     name: 'Breach',
+    dateRange: 'Since Dec 6, 2024 (0.1+)',
     status: 'Core',
     shortDesc: 'Breach Rings (50% Quality), Catalysts & Xesht Pinnacle Boss',
     overview:
@@ -453,6 +499,7 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: 'Atlas Endgame Mechanics',
     patch: 'Core',
     name: 'Delirium (Distilled Emotions)',
+    dateRange: 'Since Dec 6, 2024 (0.1+)',
     status: 'Core',
     shortDesc: 'Distilled Emotions, Amulet Instilling & Waystone Delirium',
     overview:
@@ -469,6 +516,7 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: 'Atlas Endgame Mechanics',
     patch: 'Core',
     name: 'Ritual (Omens)',
+    dateRange: 'Since Dec 6, 2024 (0.1+)',
     status: 'Core',
     shortDesc: 'Tribute Altars, Meta-Crafting Omens & King in the Mists',
     overview:
@@ -485,6 +533,7 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: 'Atlas Endgame Mechanics',
     patch: 'Core',
     name: 'Expedition',
+    dateRange: 'Since Dec 6, 2024 (0.1+)',
     status: 'Core',
     shortDesc: 'Logbooks, Vendor Crafting & Olroth Pinnacle Encounter',
     overview:
@@ -503,6 +552,7 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: 'Pinnacle & Trial Mechanics',
     patch: 'Core',
     name: 'Abyss',
+    dateRange: 'Since Aug 29, 2025 (0.3+)',
     status: 'Core',
     shortDesc: 'Abyssal Depths, Stygian Spires & Socketable Jewels',
     overview:
@@ -518,6 +568,7 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: 'Pinnacle & Trial Mechanics',
     patch: 'Core',
     name: 'Trial of the Sekhemas',
+    dateRange: 'Since Dec 6, 2024 (0.1+)',
     status: 'Core',
     shortDesc: 'Honour roguelike Ascendancy trial, Relics & Zarokh',
     overview:
@@ -534,6 +585,7 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: 'Pinnacle & Trial Mechanics',
     patch: 'Core',
     name: 'Trial of Chaos (Ultimatum)',
+    dateRange: 'Since Dec 6, 2024 (0.1+)',
     status: 'Core',
     shortDesc: '10-round risk-reward Ascendancy trial, Soul Cores & Trialmaster',
     overview:
@@ -550,6 +602,7 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: 'Pinnacle & Trial Mechanics',
     patch: 'Core',
     name: 'Precursor Towers & Citadels',
+    dateRange: 'Since Dec 6, 2024 (0.1+)',
     status: 'Core',
     shortDesc: 'Tablet overlap juicing, Crisis Fragments & Arbiter of Ash',
     overview:
@@ -559,23 +612,6 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     endgameBoss: 'The Arbiter of Ash',
     relatedTab: { tabId: 'atlas', label: 'PoE 2 Endgame Atlas Guide' },
     wikiSlug: 'Atlas_of_Worlds'
-  },
-
-  // ---- COLUMN 4: UPCOMING / ROADMAP ----
-  {
-    id: 'poe2-10-launch',
-    game: 'poe2',
-    eraGroup: 'Upcoming Milestones',
-    patch: '1.0',
-    name: 'Path of Exile 2 — 1.0 Full Launch',
-    status: 'Upcoming',
-    shortDesc: 'Full 6-Act Campaign, all 12 Classes & 36 Ascendancies',
-    overview:
-      'Planned full release completing the 6-Act campaign (replacing Cruel difficulty), adding the remaining character classes (Duelist, Marauder, Shadow, Templar), Swords/Axes/Flails/Daggers, and the first full PoE 2 challenge league.',
-    keyRewards: ['Full 6-Act Story Campaign', 'All 12 Classes & 36 Ascendancies', 'First Official 1.0 Challenge League'],
-    ssfTips: 'Keep your Build Planner templates saved across Early Access—you can clone and adapt them as soon as 1.0 launches.',
-    relatedTab: { tabId: 'build_planner', label: 'Plan Builds for 1.0' },
-    wikiSlug: 'Path_of_Exile_2'
   }
 ];
 

@@ -9,7 +9,8 @@ import {
   ArrowRight,
   Layers,
   ShieldCheck,
-  History
+  History,
+  Calendar
 } from 'lucide-react';
 import {
   getGroupedSeasonMechanics,
@@ -93,6 +94,7 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
           return (
             item.name.toLowerCase().includes(q) ||
             item.patch.toLowerCase().includes(q) ||
+            item.dateRange.toLowerCase().includes(q) ||
             item.shortDesc.toLowerCase().includes(q) ||
             item.overview.toLowerCase().includes(q) ||
             item.keyRewards.some((r) => r.toLowerCase().includes(q))
@@ -175,6 +177,10 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
                 </span>
                 <span className={`px-2 py-0.5 rounded-md border font-bold ${STATUS_BADGE[selectedEntry.status]}`}>
                   {selectedEntry.status}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300">
+                  <Calendar className="w-3 h-3 text-sky-400" />
+                  <span>{selectedEntry.dateRange}</span>
                 </span>
                 <span className="text-slate-400">{selectedEntry.eraGroup}</span>
               </div>
@@ -321,6 +327,10 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
                       >
                         {item.status}
                       </span>
+                    </div>
+                    <div className="flex items-center gap-1 text-[10px] font-mono text-sky-300/80">
+                      <Calendar className="w-2.5 h-2.5 shrink-0" />
+                      <span>{item.dateRange}</span>
                     </div>
                     <div className="text-[11px] text-slate-400 leading-snug line-clamp-2">
                       {item.shortDesc}
