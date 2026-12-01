@@ -8,7 +8,7 @@ export interface PlannedRoadmapItem {
     | 'Platform Growth & Polish';
   title: string;
   description: string;
-  scope: 'PoE 1 & PoE 2' | 'PoE 1' | 'Platform';
+  scope: 'PoE 1 & PoE 2' | 'PoE 1' | 'PoE 2' | 'Platform';
   status?: 'planned' | 'shipped';
   shippedNote?: string;
 }
@@ -26,9 +26,63 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
   {
     id: 'rm-poe2-live-anoint-math-hookup',
     category: 'Armory Cross Site Integrations',
-    title: 'PoE 2 Live Character & Stash Auto-Sync for Best Instill Finder',
+    title: 'PoE 2 Live Character & Stash Auto-Sync (Armory, Asset Tracker & Emotions Calc)',
     description:
-      'Our shared dual-game Anoint & Instill Optimizer already ranks all 875+ PoE 2 notables by goal today. As soon as Grinding Gear Games opens the official PoE 2 Character and Stash APIs, we will plug live PoE 2 character stats and Distilled Emotion stash counts straight into the engine so PoE 2 players get exact live EHP, Spirit, Crit, and Speed deltas just like PoE 1.',
+      'As soon as Grinding Gear Games opens the official PoE 2 OAuth Character and Stash APIs, we will connect live PoE 2 character gear, passives, and Distilled Emotion stash counts directly into Character Armory, Asset Tracker, and the Distilled Emotions Calculator.',
+    scope: 'PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-poe2-interactive-passive-canvas',
+    category: 'Deeper Character & Build Tools',
+    title: 'PoE 2 Interactive Passive Skill Tree Canvas & Dual Weapon-Set Pathing',
+    description:
+      'Upgrade the PoE 2 Passive Tree Planner from text/PoB2 import to a full zoomable, pan-friendly canvas with Weapon Set I/II point allocation once GGG releases the official PoE 2 skilltree-export JSON and sprites.',
+    scope: 'PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-poe2-interactive-atlas-canvas',
+    category: 'Deeper Character & Build Tools',
+    title: 'PoE 2 Interactive 9-Tree Atlas Node Canvas',
+    description:
+      'Add clickable node graphs for all 9 PoE 2 endgame trees (Atlas, Breach, Delirium, Ritual, Expedition, Abyss, Temple, Genesis Tree, and Atlas Masters) with point caps and shareable tree codes.',
+    scope: 'PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-poe2-waystone-citadel-tracker',
+    category: 'Next Level Client.txt & Farming Analytics',
+    title: 'PoE 2 Waystone, Precursor Tablet & Citadel Tracker',
+    description:
+      'Track PoE 2 Atlas Tower overlap, Precursor Tablet mod rolls, Boss/Citadel spawns, and Waystone sustain right inside the PoE 2 Atlas & Map Tracker views.',
+    scope: 'PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-poe2-trial-of-chaos-helper',
+    category: 'Deeper Character & Build Tools',
+    title: 'PoE 2 Trial of Chaos (Ultimatum) Modifier Danger Helper',
+    description:
+      'Add a dedicated Trial of Chaos tab alongside Trial of the Sekhemas to flag build-bricking Ultimatum modifiers, Soul Core drop tables, and Trialmaster fragment progress.',
+    scope: 'PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-poe2-levelling-uniques-expansion',
+    category: 'Platform Growth & Polish',
+    title: 'PoE 2 Levelling Uniques Expansion (50+ Verified Items)',
+    description:
+      'Grow the PoE 2 Levelling Uniques catalog from 16 core items to 50+ verified-icon uniques covering every PoE 2 weapon class (Quarterstaves, Crossbows, Spears, Talismans, and Focuses) as new Early Access patches drop.',
+    scope: 'PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-ssf-filter-snippet-companion',
+    category: 'Platform Growth & Polish',
+    title: 'FilterBlade Companion: Exportable SSF Wishlist & Levelling Unique Filter Snippets',
+    description:
+      'Generate copy-ready .filter highlight blocks for your missing Levelling Uniques, Private League Wishlists, and target crafting bases to paste straight into FilterBlade.xyz.',
     scope: 'PoE 1 & PoE 2',
     status: 'planned'
   },

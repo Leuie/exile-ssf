@@ -19,13 +19,30 @@ export interface SiteChangelogRelease {
 
 export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
+    id: 'rel-2026-12-01-planners-levelling-uniques-runes-runegrafts-speed',
+    version: 'v3.55.0',
+    title: 'Planners Suite, Levelling Uniques (125 Items), All 140 PoE 2 Runes & 31 PoE 1 Runegrafts, Quick Resume Bar & Faster Load Speed',
+    dateEst: 'Dec 1, 2026 • 5:35 AM EST',
+    isMajor: true,
+    tier: 'major',
+    badge: 'Latest Release',
+    summary: 'Added a full Planners suite (Build, Passive Tree, and Atlas Tree Planners), a 125-item Levelling Uniques tracker with official artwork, all 140 PoE 2 Runes with 9 category filters, all 31 PoE 1 Runegrafts, unique routes for every tool, a signed-in Quick Resume bar on Home, and a major speed upgrade that cuts initial page JavaScript size.',
+    changes: [
+      { tag: 'Added', text: 'New Planners Hub under Tools: Build Planner (/build-planner), Passive Tree Planner (/passive-planner) with connected pathfinding plus PoB and PoE tree URL import/export, and Atlas Tree Planner (/atlas-planner) with all 9 PoE 2 content trees (Atlas, Breach, Delirium, Ritual, Expedition, Abyss, Temple, Genesis Tree, and Atlas Masters).' },
+      { tag: 'Added', text: 'Levelling Uniques Tracker (/levelling-uniques) under Trackers: track 109 PoE 1 and 16 PoE 2 best-in-slot alt-levelling uniques with verified official icons, slot filters, and archetype tags.' },
+      { tag: 'Added', text: 'Complete PoE 2 Runes (140) & PoE 1 Runegrafts (31): gave PoE 1 (/tattoos-runegrafts) and PoE 2 (/runes-sekhemas) their own routes, separate Tattoos and Runegrafts tabs, and 9 PoE 2 Rune category filters (Lesser, Regular, Greater, Perfect, Warding, Ancient, Noble & Beast, Special, and Aldur & Legacy).' },
+      { tag: 'Improved', text: 'Ascendancies Split & Artwork Fix: separated PoE 1 (/ascendancy1) and PoE 2 (/ascendancy2) routes, fixed PoE 1 full medallion framing, made PoE 2 portraits larger circular cards, and removed subjective starter tiers in favor of top skills.' },
+      { tag: 'Improved', text: 'New Centered Homepage & Signed-In Quick Resume Bar: redesigned the landing hero with a clear Who/What/Why guide, added a 4-card Quick Resume strip (Active Character, Voidstones, Lab Trials, and Stashed Levelling Uniques), and added direct cross-links between Guides, Armory, and Planners.' },
+      { tag: 'Improved', text: 'Faster Page Loads & Cleaner Menus: lazy-loaded Deep Search (and indexed Levelling Uniques, Runegrafts, and Planners), shortened Defenses/Offenses Masterclass to Defense and Offense with collapsible sections, renamed Anoint Calculator & Distilled Emotions Calculator, moved route definitions into one shared config, and added automated route and data tests.' }
+    ]
+  },
+  {
     id: 'rel-2026-12-01-sticky-top-navbar-inline-search',
     version: 'v3.54.0',
     title: 'Sticky Top Navigation Bar, Full-Width Layout, Icon-Only Inline Deep Search & Top-Right GGG Clocks',
     dateEst: 'Dec 1, 2026 • 2:30 AM EST',
     isMajor: true,
     tier: 'major',
-    badge: 'Latest Release',
     summary: 'Replaced the vertical left sidebar with a compact sticky top navigation bar so every page gets full horizontal width, added a clean icon-only inline deep search box, sorted Game Guides alphabetically, moved GGG & Local clocks to the top-right below the navbar, and streamlined the footer.',
     changes: [
       { tag: 'Improved', text: 'Compact Sticky Top Navigation Bar (h-14): moved navigation to the top with Exile SSF branding, PoE 1 / PoE 2 switcher, top-level Leagues / Armory / Builds links, clean Tools / Game Guides (A–Z) / Directory dropdowns, and a right-hand utility slot (Active Character, League badge, Notification Bell, and Account).' },

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Target,
   Users,
@@ -28,18 +28,70 @@ import {
 } from 'lucide-react';
 import type { UserAccount } from '../types';
 import { downloadStarterSheetTemplate } from '../utils/spreadsheetEngine';
+import { readActiveCharacter } from '../utils/activeCharacter';
 
 interface HomeViewProps {
   onNavigate?: (tab: string) => void;
   userAccount?: UserAccount | null;
   onOpenProfile?: (handle: string) => void;
+  selectedGame?: 'poe1' | 'poe2';
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
   onNavigate,
   userAccount,
-  onOpenProfile
+  onOpenProfile,
+  selectedGame = 'poe1'
 }) => {
+  const quickResume = useMemo(() => {
+    if (!userAccount?.displayName || typeof window === 'undefined') return null;
+    const activeChar = readActiveCharacter();
+
+    let voidstonesCount = 0;
+    try {
+      const atlasRaw = localStorage.getItem('exile_ssf_atlas_progress_v1');
+      if (atlasRaw) {
+        const parsed = JSON.parse(atlasRaw);
+        if (parsed?.voidstones && typeof parsed.voidstones === 'object') {
+          voidstonesCount = Object.values(parsed.voidstones).filter(Boolean).length;
+        }
+      }
+    } catch {}
+
+    let trialsCount = 0;
+    try {
+      const trialsRaw = localStorage.getItem('poe_ssf_lab_trials');
+      if (trialsRaw) {
+        const parsed = JSON.parse(trialsRaw);
+        if (parsed && typeof parsed === 'object') {
+          trialsCount = Object.values(parsed).filter(Boolean).length;
+        }
+      }
+    } catch {}
+
+    let uniquesCount = 0;
+    const uniquesPrefix = selectedGame === 'poe2' ? 'p2_' : 'p1_';
+    const uniquesTotal = selectedGame === 'poe2' ? 16 : 109;
+    try {
+      const uniquesRaw = localStorage.getItem('exile_ssf_levelling_uniques_found_v1');
+      if (uniquesRaw) {
+        const parsed = JSON.parse(uniquesRaw);
+        if (parsed && typeof parsed === 'object') {
+          uniquesCount = Object.entries(parsed).filter(
+            ([k, v]) => Boolean(v) && k.startsWith(uniquesPrefix)
+          ).length;
+        }
+      }
+    } catch {}
+
+    return {
+      activeChar,
+      voidstonesCount,
+      trialsCount,
+      uniquesCount,
+      uniquesTotal
+    };
+  }, [userAccount?.displayName, selectedGame]);
   const scrollToAppContent = () => {
     const el = document.getElementById('app-content');
     if (el) {
@@ -148,6 +200,102 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* SIGNED-IN QUICK RESUME BAR */}
+      {quickResume && userAccount?.displayName && onNavigate && (
+        <section
+          aria-label="Quick Resume"
+          className="rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-[#0e1526] via-[#10182b] to-[#0e1526] p-4 sm:p-5 shadow-xl space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className="text-xs font-mono uppercase tracking-wider font-bold text-indigo-300">
+                Welcome back, @{userAccount.displayName} • Quick Resume
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-[11px] font-mono">
+              <button
+                type="button"
+                onClick={() => onNavigate('atlas_planner')}
+                className="text-sky-300 hover:text-sky-200 underline underline-offset-2 cursor-pointer"
+              >
+                Atlas Planner
+              </button>
+              <span className="text-slate-600">•</span>
+              <button
+                type="button"
+                onClick={() => onNavigate('passive_planner')}
+                className="text-amber-300 hover:text-amber-200 underline underline-offset-2 cursor-pointer"
+              >
+                Passive Planner
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('armory')}
+              className="p-3.5 rounded-xl bg-slate-950/75 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/40 text-left transition-colors cursor-pointer"
+            >
+              <div className="text-[10px] font-mono uppercase text-slate-400">Active Character</div>
+              <div className="text-sm font-bold text-amber-300 truncate mt-0.5">
+                {quickResume.activeChar?.name || userAccount.characterName || 'Sync in Armory'}
+              </div>
+              <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                {quickResume.activeChar
+                  ? `Lv ${quickResume.activeChar.level} ${quickResume.activeChar.className}`
+                  : 'Open Character Armory →'}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('atlas')}
+              className="p-3.5 rounded-xl bg-slate-950/75 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/40 text-left transition-colors cursor-pointer"
+            >
+              <div className="text-[10px] font-mono uppercase text-slate-400">Atlas Voidstones</div>
+              <div className="text-sm font-bold text-sky-300 mt-0.5">
+                {quickResume.voidstonesCount} / 4 Unlocked
+              </div>
+              <div className="text-[11px] text-slate-400 mt-0.5">
+                {selectedGame === 'poe2' ? 'Open Atlas & Waystones →' : 'Open Atlas & Mapping →'}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('labyrinth')}
+              className="p-3.5 rounded-xl bg-slate-950/75 hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/40 text-left transition-colors cursor-pointer"
+            >
+              <div className="text-[10px] font-mono uppercase text-slate-400">
+                {selectedGame === 'poe2' ? 'Ascendancy Trials' : 'Campaign Lab Trials'}
+              </div>
+              <div className="text-sm font-bold text-emerald-300 mt-0.5">
+                {quickResume.trialsCount} / 12 Checked
+              </div>
+              <div className="text-[11px] text-slate-400 mt-0.5">
+                {selectedGame === 'poe2' ? 'Open Trials Guide →' : "Open Lord's Labyrinth →"}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('levelling_uniques')}
+              className="p-3.5 rounded-xl bg-slate-950/75 hover:bg-slate-900 border border-slate-800 hover:border-purple-500/40 text-left transition-colors cursor-pointer"
+            >
+              <div className="text-[10px] font-mono uppercase text-slate-400">
+                Levelling Uniques ({selectedGame === 'poe2' ? 'PoE 2' : 'PoE 1'})
+              </div>
+              <div className="text-sm font-bold text-purple-300 mt-0.5">
+                {quickResume.uniquesCount} / {quickResume.uniquesTotal} Stashed
+              </div>
+              <div className="text-[11px] text-slate-400 mt-0.5">Track alt-levelling BiS →</div>
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* 2. WHO, WHAT & WHY — EXPANDED 3-COLUMN WELCOME GRID */}
       <section aria-label="Who, What, and Why Exile SSF Exists" className="space-y-4">
@@ -443,22 +591,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
               <button
                 type="button"
-                onClick={() => onNavigate('ascendancy_picker')}
+                onClick={() => onNavigate(selectedGame === 'poe2' ? 'ascendancy2' : 'ascendancy1')}
                 className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
               >
                 <Crown className="w-4 h-4 text-amber-300 mb-1.5" />
                 <div className="font-poppins font-bold text-xs text-slate-100">Ascendancy Explorer</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">All PoE 1 &amp; PoE 2 classes + SSF tiers</div>
+                <div className="text-[11px] text-slate-500 font-mono mt-0.5">All PoE 1 &amp; PoE 2 classes + top skills</div>
               </button>
 
               <button
                 type="button"
-                onClick={() => onNavigate('mechanics_helper')}
+                onClick={() => onNavigate(selectedGame === 'poe2' ? 'runes_sekhemas' : 'tattoos_runegrafts')}
                 className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-sky-400 mb-1.5" />
-                <div className="font-poppins font-bold text-xs text-slate-100">Runes, Tattoos &amp; Trials</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">Sekhemas, Sanctum, Soul Cores</div>
+                <div className="font-poppins font-bold text-xs text-slate-100">Tattoos, Runegrafts &amp; Runes</div>
+                <div className="text-[11px] text-slate-500 font-mono mt-0.5">140 PoE 2 Runes, 31 Runegrafts &amp; Trials</div>
               </button>
 
               <button

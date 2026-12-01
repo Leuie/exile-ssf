@@ -1,0 +1,159 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  ROUTE_DEFINITIONS,
+  resolveTabFromLocation,
+  getInitialGameFromPath,
+  resolveCanonicalTab,
+  getGameOverrideForTab,
+  getPairedTabForGame,
+  getPathForTab,
+  getLabelForTab
+} from '../src/config/routes.ts';
+import { POE1_LEVELLING_UNIQUES, POE2_LEVELLING_UNIQUES } from '../src/data/levellingUniquesData.ts';
+import { POE2_ALL_RUNES } from '../src/data/poe2RunesComplete.ts';
+import { POE1_RUNEGRAFTS } from '../src/data/poe1RunegraftsComplete.ts';
+import { POE1_ASCENDANCIES, POE2_ASCENDANCIES } from '../src/data/ascendancyData.ts';
+
+function assertUniqueIdsAndValidUrls(
+  label: string,
+  items: Array<{ id: string; name?: string; url: string }>,
+  minCount: number
+) {
+  assert.ok(
+    items.length >= minCount,
+    `${label}: expected at least ${minCount} items, got ${items.length}`
+  );
+  const seen = new Set<string>();
+  for (const item of items) {
+    assert.ok(item.id && item.id.trim().length > 0, `${label}: empty id found`);
+    assert.ok(!seen.has(item.id), `${label}: duplicate id "${item.id}"`);
+    seen.add(item.id);
+    assert.ok(
+      typeof item.url === 'string' && /^https?:\/\//i.test(item.url),
+      `${label}: invalid or missing icon/artwork URL for "${item.name || item.id}" (${item.url})`
+    );
+  }
+}
+
+describe('routes.ts — Centralized Route Resolution & Integrity', () => {
+  it('has unique tabIds, unique canonical paths, and no alias collisions', () => {
+    const tabIds = new Set<string>();
+    const paths = new Set<string>();
+
+    for (const def of ROUTE_DEFINITIONS) {
+      assert.ok(def.tabId.trim().length > 0, 'Route tabId must be non-empty');
+      assert.ok(!tabIds.has(def.tabId), `Duplicate route tabId: ${def.tabId}`);
+      tabIds.add(def.tabId);
+
+      assert.ok(def.path.startsWith('/'), `Route path must start with /: ${def.path}`);
+      const normPath = def.path.toLowerCase();
+      assert.ok(!paths.has(normPath), `Duplicate route path: ${def.path}`);
+      paths.add(normPath);
+
+      assert.ok(def.label.trim().length > 0, `Route label must be non-empty for ${def.tabId}`);
+
+      if (def.aliases) {
+        for (const alias of def.aliases) {
+          assert.ok(alias.startsWith('/'), `Alias must start with /: ${alias}`);
+          const normAlias = alias.toLowerCase();
+          assert.ok(!paths.has(normAlias), `Alias collides with existing path/alias: ${alias}`);
+          paths.add(normAlias);
+        }
+      }
+    }
+  });
+
+  it('resolves every canonical path and alias back to its tabId', () => {
+    for (const def of ROUTE_DEFINITIONS) {
+      assert.equal(resolveTabFromLocation(def.path), def.tabId);
+      assert.equal(getPathForTab(def.tabId), def.path);
+      if (def.aliases) {
+        for (const alias of def.aliases) {
+          assert.equal(resolveTabFromLocation(alias), def.tabId);
+        }
+      }
+    }
+  });
+
+  it('resolves Defense, Offense, Ascendancies, Runes/Tattoos, and dynamic routes cleanly', () => {
+    assert.equal(getLabelForTab('defenses', 'poe1'), 'Defense');
+    assert.equal(getLabelForTab('offenses', 'poe1'), 'Offense');
+    assert.equal(getLabelForTab('anoint_calculator', 'poe1'), 'Anoint Calculator');
+    assert.equal(getLabelForTab('anoint_calculator', 'poe2'), 'Distilled Emotions Calculator');
+
+    assert.equal(resolveTabFromLocation('/ascendancy1'), 'ascendancy1');
+    assert.equal(resolveTabFromLocation('/ascendancy2'), 'ascendancy2');
+    assert.equal(getInitialGameFromPath('/ascendancy2'), 'poe2');
+    assert.equal(getInitialGameFromPath('/runes-sekhemas'), 'poe2');
+    assert.equal(getGameOverrideForTab('tattoos_runegrafts'), 'poe1');
+    assert.equal(getGameOverrideForTab('runes_sekhemas'), 'poe2');
+
+    assert.equal(getPairedTabForGame('ascendancy1', 'poe2'), 'ascendancy2');
+    assert.equal(getPairedTabForGame('ascendancy2', 'poe1'), 'ascendancy1');
+    assert.equal(getPairedTabForGame('tattoos_runegrafts', 'poe2'), 'runes_sekhemas');
+    assert.equal(getPairedTabForGame('runes_sekhemas', 'poe1'), 'tattoos_runegrafts');
+
+    assert.equal(resolveCanonicalTab('ascendancy_picker', 'poe2'), 'ascendancy2');
+    assert.equal(resolveCanonicalTab('mechanics_helper', 'poe1'), 'tattoos_runegrafts');
+
+    assert.equal(resolveTabFromLocation('/league/poe1-330-umbra'), 'single_league');
+    assert.equal(resolveTabFromLocation('/armory/Leuie/Leumie'), 'armory');
+    assert.equal(resolveTabFromLocation('/exile/leuie'), 'exile_profile');
+  });
+});
+
+describe('Data Integrity — Levelling Uniques, Runes, Runegrafts & Ascendancies', () => {
+  it('validates all PoE 1 & PoE 2 Levelling Uniques have unique IDs and verified icon URLs', () => {
+    assertUniqueIdsAndValidUrls(
+      'POE1_LEVELLING_UNIQUES',
+      POE1_LEVELLING_UNIQUES.map((u) => ({ id: u.id, name: u.name, url: u.icon })),
+      109
+    );
+    assertUniqueIdsAndValidUrls(
+      'POE2_LEVELLING_UNIQUES',
+      POE2_LEVELLING_UNIQUES.map((u) => ({ id: u.id, name: u.name, url: u.icon })),
+      16
+    );
+  });
+
+  it('validates all 140 PoE 2 Runes have unique IDs, icons, and effect text', () => {
+    assertUniqueIdsAndValidUrls(
+      'POE2_ALL_RUNES',
+      POE2_ALL_RUNES.map((r) => ({ id: r.id, name: r.name, url: r.icon })),
+      140
+    );
+    for (const r of POE2_ALL_RUNES) {
+      assert.ok(
+        (r.weaponEffect && r.weaponEffect.trim().length > 0) ||
+          (r.armourEffect && r.armourEffect.trim().length > 0),
+        `Missing weapon/armour effect on ${r.name}`
+      );
+      assert.ok(Array.isArray(r.tags), `Expected tags array on ${r.name}`);
+    }
+  });
+
+  it('validates all 31 PoE 1 Runegrafts have unique IDs, icons, and effects', () => {
+    assertUniqueIdsAndValidUrls(
+      'POE1_RUNEGRAFTS',
+      POE1_RUNEGRAFTS.map((rg) => ({ id: rg.id, name: rg.name, url: rg.icon })),
+      31
+    );
+    for (const rg of POE1_RUNEGRAFTS) {
+      assert.ok(rg.effect && rg.effect.trim().length > 0, `Missing effect on ${rg.name}`);
+    }
+  });
+
+  it('validates all PoE 1 (19) & PoE 2 (17) Ascendancies have unique IDs and artwork URLs', () => {
+    assertUniqueIdsAndValidUrls(
+      'POE1_ASCENDANCIES',
+      POE1_ASCENDANCIES.map((a) => ({ id: a.id, name: a.name, url: a.artworkUrl })),
+      19
+    );
+    assertUniqueIdsAndValidUrls(
+      'POE2_ASCENDANCIES',
+      POE2_ASCENDANCIES.map((a) => ({ id: a.id, name: a.name, url: a.artworkUrl })),
+      17
+    );
+  });
+});

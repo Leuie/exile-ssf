@@ -34,12 +34,7 @@ import {
 import type { UserAccount } from '../types';
 import { readActiveCharacter, type ActiveCharacterContext } from '../utils/activeCharacter';
 import { InboxBellDrawer } from './ui/InboxBellDrawer';
-import { SSF_BUILDS } from '../data/builds';
-import { POE1_ASCENDANCIES, POE2_ASCENDANCIES } from '../data/ascendancyData';
-import { POE1_TATTOOS, POE2_RUNES_AND_SOUL_CORES } from '../data/mechanicHelpersData';
-import { POE1_BUDGET_PROGRESSION_ANOINTS, POE2_BUDGET_PROGRESSION_ANOINTS } from '../data/anointExtras';
-import { DIRECTORY_LINKS } from '../data/directoryData';
-import { VENDOR_RECIPES, KNOWLEDGE_ARTICLES } from '../data/knowledgeBase';
+import type { DeepSearchHit } from '../utils/deepSearchIndex';
 
 export interface NavbarProps {
   activeTab: string;
@@ -60,16 +55,6 @@ interface NavItem {
   icon: any;
   badge?: string | null;
   externalUrl?: string;
-}
-
-interface DeepSearchHit {
-  id: string;
-  title: string;
-  subtitle: string;
-  category: string;
-  tabId?: string;
-  externalUrl?: string;
-  game?: 'poe1' | 'poe2';
 }
 
 const LEAGUE_INFO = {
@@ -285,9 +270,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     () =>
       [
         { id: 'crafting_bench', label: 'Crafting Bench & Stash', icon: Hammer },
-        { id: 'defenses', label: 'Defenses Masterclass', icon: ShieldCheck },
+        { id: 'defenses', label: 'Defense', icon: ShieldCheck },
         { id: 'cheat_sheets', label: 'Mechanic Cheat Sheets', icon: Scroll },
-        { id: 'offenses', label: 'Offenses Masterclass', icon: Swords },
+        { id: 'offenses', label: 'Offense', icon: Swords },
         {
           id: 'regex_studio',
           label: 'Regex Studio',
@@ -342,20 +327,42 @@ export const Navbar: React.FC<NavbarProps> = ({
           { id: 'sabrewulf', label: 'Sabrewulf Bench', icon: Compass }
         ];
 
-  // Deep Site Search Index across all pages, builds, ascendancies, runes/tattoos, budget anoints, recipes & tools
+  // Lazily loaded Deep Site Search data hits (builds, ascendancies, runes, tattoos, runegrafts, levelling uniques, anoints, recipes)
+  const [lazyDataHits, setLazyDataHits] = useState<DeepSearchHit[]>([]);
+
+  useEffect(() => {
+    if (!searchOpen || lazyDataHits.length > 0) return;
+    let cancelled = false;
+    import('../utils/deepSearchIndex')
+      .then((mod) => {
+        if (!cancelled) {
+          setLazyDataHits(mod.getDeepSearchDataHits());
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [searchOpen, lazyDataHits.length]);
+
   const deepSearchIndex = useMemo<DeepSearchHit[]>(() => {
-    const hits: DeepSearchHit[] = [
+    const pageHits: DeepSearchHit[] = [
       { id: 'pg_home', title: 'Home Overview', subtitle: 'Main dashboard & SSF overview', category: 'Page', tabId: 'home' },
       { id: 'pg_leagues', title: 'Private League Hub', subtitle: 'GSF rosters, wishlists, bounties & feed', category: 'Page', tabId: 'private_league_hub' },
       { id: 'pg_armory', title: 'Character Armory', subtitle: 'Live gear paperdoll, EHP, passive tree & anoint finder', category: 'Page', tabId: 'armory' },
       { id: 'pg_builds', title: 'Builds Hub', subtitle: 'SSF build guides & Path of Building analyzer', category: 'Page', tabId: 'builds' },
-      ...toolsItems.map((t) => ({
-        id: `pg_tool_${t.id}`,
-        title: t.label,
-        subtitle: 'Built-in Exile SSF tool',
-        category: 'Tool',
-        tabId: t.id
-      })),
+      { id: 'pg_planner_atlas', title: 'Atlas Tree Planner', subtitle: 'Plan and save PoE 1 & PoE 2 Atlas trees', category: 'Planner', tabId: 'atlas_planner' },
+      { id: 'pg_planner_build', title: 'Build Planner', subtitle: 'Versioned SSF build planning & notes', category: 'Planner', tabId: 'build_planner' },
+      { id: 'pg_planner_passive', title: 'Passive Tree Planner', subtitle: 'Interactive passive skill tree with PoB export', category: 'Planner', tabId: 'passive_planner' },
+      ...toolsItems
+        .filter((t) => t.id !== 'atlas_planner' && t.id !== 'build_planner' && t.id !== 'passive_planner')
+        .map((t) => ({
+          id: `pg_tool_${t.id}`,
+          title: t.label,
+          subtitle: 'Built-in Exile SSF tool',
+          category: 'Tool',
+          tabId: t.id
+        })),
       ...gameGuideItems.map((g) => ({
         id: `pg_guide_${g.id}`,
         title: g.label,
@@ -369,86 +376,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         subtitle: 'Directory, news & roadmap',
         category: 'Page',
         tabId: d.id
-      })),
-      ...SSF_BUILDS.map((b) => ({
-        id: `bld_${b.id}`,
-        title: b.name,
-        subtitle: `${b.ascendancy} · ${b.playstyle}`,
-        category: 'Build Guide',
-        tabId: 'builds'
-      })),
-      ...POE1_ASCENDANCIES.map((a) => ({
-        id: `asc1_${a.id}`,
-        title: `${a.name} (${a.baseClass})`,
-        subtitle: a.headline,
-        category: 'PoE 1 Ascendancy',
-        tabId: 'ascendancy_picker',
-        game: 'poe1' as const
-      })),
-      ...POE2_ASCENDANCIES.map((a) => ({
-        id: `asc2_${a.id}`,
-        title: `${a.name} (${a.baseClass})`,
-        subtitle: a.headline,
-        category: 'PoE 2 Ascendancy',
-        tabId: 'ascendancy_picker',
-        game: 'poe2' as const
-      })),
-      ...POE2_RUNES_AND_SOUL_CORES.map((r) => ({
-        id: `rune_${r.id}`,
-        title: r.name,
-        subtitle: `Weapon: ${r.weaponEffect} | Armour: ${r.armourEffect}`,
-        category: r.kind,
-        tabId: 'mechanics_helper',
-        game: 'poe2' as const
-      })),
-      ...POE1_TATTOOS.map((t) => ({
-        id: `tat_${t.id}`,
-        title: t.name,
-        subtitle: `${t.attribute} Node · ${t.effect}`,
-        category: 'PoE 1 Tattoo',
-        tabId: 'mechanics_helper',
-        game: 'poe1' as const
-      })),
-      ...POE1_BUDGET_PROGRESSION_ANOINTS.map((a) => ({
-        id: `ba1_${a.name}`,
-        title: a.name,
-        subtitle: a.whyGood,
-        category: 'PoE 1 Anoint',
-        tabId: 'anoint_calculator',
-        game: 'poe1' as const
-      })),
-      ...POE2_BUDGET_PROGRESSION_ANOINTS.map((a) => ({
-        id: `ba2_${a.name}`,
-        title: a.name,
-        subtitle: a.whyGood,
-        category: 'PoE 2 Instill',
-        tabId: 'anoint_calculator',
-        game: 'poe2' as const
-      })),
-      ...VENDOR_RECIPES.map((v) => ({
-        id: `vr_${v.id}`,
-        title: v.title,
-        subtitle: v.reward,
-        category: 'Vendor Recipe',
-        tabId: 'vendor_recipes'
-      })),
-      ...KNOWLEDGE_ARTICLES.map((k) => ({
-        id: `ka_${k.id}`,
-        title: k.title,
-        subtitle: k.subtitle,
-        category: 'Cheat Sheet',
-        tabId: 'cheat_sheets'
-      })),
-      ...DIRECTORY_LINKS.map((l) => ({
-        id: `dir_${l.id}`,
-        title: l.title,
-        subtitle: l.description,
-        category: 'External Tool',
-        externalUrl: l.url
       }))
     ];
-    return hits;
-  }, [toolsItems, gameGuideItems]);
+    return [...pageHits, ...lazyDataHits];
+  }, [toolsItems, gameGuideItems, lazyDataHits]);
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

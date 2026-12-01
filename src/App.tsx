@@ -6,6 +6,15 @@ import { SiteNoticeBanner } from './components/SiteNoticeBanner';
 import { RouteErrorBoundary } from './components/ui/RouteErrorBoundary';
 import { AdminInlineBar } from './components/ui/AdminInlineBar';
 import { cloudAuthLogout } from './services/cloudSync';
+import {
+  resolveTabFromLocation,
+  getInitialGameFromPath,
+  resolveCanonicalTab,
+  getGameOverrideForTab,
+  getPairedTabForGame,
+  getPathForTab,
+  getLabelForTab
+} from './config/routes';
 
 // Resilient lazy loader that auto refreshes once if a newly deployed Cloudflare build invalidates an older chunk hash
 function lazyWithRetry<T extends React.ComponentType<any>>(
@@ -132,178 +141,16 @@ export const App: React.FC = () => {
 
   const getInitialActiveTab = (): string => {
     if (typeof window === 'undefined') return 'home';
-    const path = window.location.pathname.toLowerCase().replace(/\/$/, '');
-    const hash = window.location.hash.toLowerCase().replace(/^#\/?/, '').replace(/\/$/, '');
-
-    // Direct route to a specific league
-    if (
-      path.startsWith('/league/') ||
-      hash.startsWith('league/') ||
-      (path.startsWith('/privateleaguehub/') && path !== '/privateleaguehub') ||
-      (hash.startsWith('privateleaguehub/') && hash !== 'privateleaguehub')
-    ) {
-      return 'single_league';
-    }
-
-    try {
-      const searchParams = new URLSearchParams(window.location.search);
-      if (searchParams.get('league') || searchParams.get('id')) {
-        return 'single_league';
-      }
-    } catch {}
-
-    if (path.startsWith('/exile/') || path.startsWith('/player/') || hash.startsWith('exile/') || hash.startsWith('player/')) {
-      return 'exile_profile';
-    }
-    if (
-      path === '/armory' ||
-      path.startsWith('/armory/') ||
-      path === '/character' ||
-      path.startsWith('/character/') ||
-      hash === 'armory' ||
-      hash.startsWith('armory/')
-    ) {
-      return 'armory';
-    }
-
-    // Direct route to the Private League Hub directory
-    if (
-      path === '/privateleaguehub' ||
-      hash === 'privateleaguehub' ||
-      path === '/private-league-hub' ||
-      hash === 'private-league-hub' ||
-      path === '/leagues' ||
-      hash === 'leagues'
-    ) {
-      return 'private_league_hub';
-    }
-
-    if (path === '/patch-notes' || path === '/patchnotes' || hash === 'patch-notes' || hash === 'patchnotes') {
-      return 'patch_notes';
-    }
-    if (path === '/builds' || path === '/build-hub' || hash === 'builds') {
-      return 'builds';
-    }
-    if (path === '/cheat-sheets' || path === '/cheatsheets' || hash === 'cheat-sheets') {
-      return 'cheat_sheets';
-    }
-    if (path === '/crafting-bench' || path === '/bench' || hash === 'crafting-bench') {
-      return 'crafting_bench';
-    }
-    if (path === '/regex' || path === '/regex-studio' || hash === 'regex') {
-      return 'regex_studio';
-    }
-    if (path === '/assets/analytics' || path === '/wealth-analytics' || path === '/wealth/analytics' || hash === 'wealth_analytics') {
-      return 'wealth_analytics';
-    }
-    if (path === '/assets' || path === '/asset-tracker' || path === '/farming' || path === '/drops' || path === '/wealth' || hash === 'assets' || hash === 'farming') {
-      return 'asset_tracker';
-    }
-    if (path === '/maps' || path === '/map-tracker' || hash === 'maps') {
-      return 'map_tracker';
-    }
-    if (path === '/tools' || path === '/tools-directory' || hash === 'tools') {
-      return 'tools_directory';
-    }
-    if (path === '/anoint-calculator' || path === '/anoint' || path === '/instill' || hash === 'anoint-calculator') {
-      return 'anoint_calculator';
-    }
-    if (path === '/item-compare' || path === '/compare' || hash === 'item-compare') {
-      return 'item_compare';
-    }
-    if (path === '/notes' || path === '/whiteboard' || hash === 'notes') {
-      return 'notes_whiteboard';
-    }
-    if (path === '/ascendancy1' || path === '/ascendancy-picker' || path === '/ascendancies' || hash === 'ascendancy1' || hash === 'ascendancy-picker') {
-      return 'ascendancy1';
-    }
-    if (path === '/ascendancy2' || hash === 'ascendancy2') {
-      return 'ascendancy2';
-    }
-    if (path === '/levelling-uniques' || path === '/leveling-uniques' || hash === 'levelling-uniques') {
-      return 'levelling_uniques';
-    }
-    if (path === '/tattoos-runegrafts' || path === '/tattoos' || path === '/runegrafts' || hash === 'tattoos-runegrafts') {
-      return 'tattoos_runegrafts';
-    }
-    if (path === '/runes-sekhemas' || path === '/runes' || hash === 'runes-sekhemas') {
-      return 'runes_sekhemas';
-    }
-    if (path === '/mechanics-helper' || hash === 'mechanics-helper') {
-      return 'tattoos_runegrafts';
-    }
-    if (path === '/crafting-simulator' || path === '/craft-sim' || hash === 'crafting-simulator') {
-      return 'tools_directory';
-    }
-    if (path === '/poe2' || path === '/poe2-hub' || hash === 'poe2') {
-      return 'tools_directory';
-    }
-    if (path === '/changelog' || path === '/feedback' || path === '/roadmap' || hash === 'changelog' || hash === 'feedback') {
-      return 'feedback';
-    }
-    if (path === '/atlas' || hash === 'atlas') {
-      return 'atlas';
-    }
-    if (path === '/campaign' || path === '/acts' || hash === 'campaign') {
-      return 'campaign';
-    }
-    if (path === '/labyrinth' || path === '/lab' || path === '/trials' || hash === 'labyrinth') {
-      return 'labyrinth';
-    }
-    if (path === '/defenses' || hash === 'defenses') {
-      return 'defenses';
-    }
-    if (path === '/offenses' || hash === 'offenses') {
-      return 'offenses';
-    }
-    if (path === '/vendor-recipes' || path === '/recipes' || hash === 'vendor-recipes') {
-      return 'vendor_recipes';
-    }
-    if (
-      path === '/wiki' ||
-      path === '/poewiki' ||
-      hash === 'wiki' ||
-      path === '/poe2-wiki' ||
-      hash === 'poe2-wiki' ||
-      path === '/poedb' ||
-      hash === 'poedb' ||
-      path === '/poe2-db' ||
-      hash === 'poe2-db' ||
-      path === '/poe-ninja' ||
-      path === '/ninja' ||
-      hash === 'poe-ninja'
-    ) {
-      return 'tools_directory';
-    }
-    if (path === '/about' || hash === 'about') {
-      return 'about';
-    }
-    if (path === '/sabrewulf' || hash === 'sabrewulf') {
-      return 'sabrewulf';
-    }
-    if (path === '/build-planner' || hash === 'build-planner') {
-      return 'build_planner';
-    }
-    if (path === '/passive-planner' || hash === 'passive-planner') {
-      return 'passive_planner';
-    }
-    if (path === '/atlas-planner' || hash === 'atlas-planner') {
-      return 'atlas_planner';
-    }
-    if (path === '/oldhome' || hash === 'oldhome') {
-      return 'oldhome';
-    }
-    if (path === '/privacy' || path === '/privacy-policy' || hash === 'privacy') {
-      return 'privacy';
-    }
-
-    return 'home';
+    return resolveTabFromLocation(
+      window.location.pathname,
+      window.location.hash,
+      window.location.search
+    );
   };
 
   const [selectedGame, setSelectedGame] = useState<'poe1' | 'poe2'>(() => {
     if (typeof window !== 'undefined') {
-      const p = window.location.pathname.toLowerCase();
-      if (p === '/poe2' || p === '/poe2-hub' || p === '/poe2-wiki' || p === '/poe2-db' || p === '/ascendancy2' || p === '/runes-sekhemas' || p === '/runes') return 'poe2';
+      return getInitialGameFromPath(window.location.pathname);
     }
     return 'poe1';
   });
@@ -523,6 +370,10 @@ export const App: React.FC = () => {
       const subTab = getInitialLeagueSubTab();
       setSelectedLeagueSubTab(subTab);
       const tab = getInitialActiveTab();
+      const gameOverride = getGameOverrideForTab(tab);
+      if (gameOverride) {
+        setSelectedGame(gameOverride);
+      }
       if (tab === 'armory') {
         const target = getInitialArmoryTarget();
         setArmoryHandle(target.handle);
@@ -531,7 +382,7 @@ export const App: React.FC = () => {
       } else if (tab === 'exile_profile') {
         setCurrentProfileHandle(getInitialProfileHandle());
         setActiveTab('exile_profile');
-      } else if (tab === 'private_league_hub' || tab === 'single_league' || tab === 'home') {
+      } else {
         setActiveTab(tab);
       }
     };
@@ -551,96 +402,9 @@ export const App: React.FC = () => {
     } catch {}
   };
 
-  const TAB_LABELS: Record<string, string> = {
-    home: 'Home Overview',
-    oldhome: 'Legacy Home',
-    manifesto: 'Home Overview',
-    private_league_hub: 'Private League Hub',
-    single_league: 'Private League',
-    patch_notes: 'Patch Notes',
-    tools_directory: 'Tools Directory',
-    anoint_calculator: selectedGame === 'poe2' ? 'Distilled Emotions Calculator' : 'Anoint Calculator',
-    levelling_uniques: 'Levelling Uniques',
-    item_compare: 'Compare Item & Upgrade',
-    notes_whiteboard: 'Notes & Whiteboard',
-    ascendancy1: 'PoE 1 Ascendancies',
-    ascendancy2: 'PoE 2 Ascendancies',
-    ascendancy_picker: 'Ascendancies',
-    tattoos_runegrafts: 'Tattoos & Runegrafts',
-    runes_sekhemas: 'Runes & Sekhemas',
-    mechanics_helper: selectedGame === 'poe2' ? 'Runes & Sekhemas' : 'Tattoos & Runegrafts',
-    poe2_hub: 'PoE 2 Hub & Roadmap',
-    feedback: 'Changelog & Feedback',
-    asset_tracker: 'Asset Tracker',
-    wealth_analytics: 'Wealth Analytics',
-    builds: 'Builds Hub',
-    build_doctor: 'Builds Hub',
-    build_ingest: 'Builds Hub',
-    armory: 'Character Armory',
-    map_tracker: 'Map Tracker',
-    atlas: selectedGame === 'poe2' ? 'Atlas & Waystones' : 'Atlas & Mapping',
-    campaign: selectedGame === 'poe2' ? 'Campaign (Acts 1–3)' : 'Acts 1 to 10',
-    labyrinth: selectedGame === 'poe2' ? 'Trials of Ascendancy' : "Lord's Labyrinth",
-    crafting_bench: 'Crafting Bench & Stash',
-    defenses: 'Defenses Masterclass',
-    cheat_sheets: 'Mechanic Cheat Sheets',
-    offenses: 'Offenses Masterclass',
-    regex_studio: 'Regex Studio',
-    vendor_recipes: 'Vendor Formulas',
-    sabrewulf: 'Sabrewulf Bench',
-    atlas_planner: 'Atlas Tree Planner',
-    build_planner: 'Build Planner',
-    passive_planner: 'Passive Tree Planner',
-    about: 'About Exile SSF',
-    privacy: 'Privacy Policy',
-    exile_profile: 'Exile Profile'
-  };
-
   const pushUrlForTab = (tab: string) => {
     if (typeof window === 'undefined') return;
     try {
-      const staticMap: Record<string, string> = {
-        private_league_hub: '/leagues',
-        private_leagues: '/leagues',
-        patch_notes: '/patch-notes',
-        tools_directory: '/tools',
-        anoint_calculator: '/anoint-calculator',
-        levelling_uniques: '/levelling-uniques',
-        item_compare: '/item-compare',
-        notes_whiteboard: '/notes',
-        ascendancy1: '/ascendancy1',
-        ascendancy2: '/ascendancy2',
-        ascendancy_picker: selectedGame === 'poe2' ? '/ascendancy2' : '/ascendancy1',
-        tattoos_runegrafts: '/tattoos-runegrafts',
-        runes_sekhemas: '/runes-sekhemas',
-        mechanics_helper: selectedGame === 'poe2' ? '/runes-sekhemas' : '/tattoos-runegrafts',
-        poe2_hub: '/poe2',
-        feedback: '/changelog',
-        builds: '/builds',
-        build_doctor: '/builds',
-        build_ingest: '/builds',
-        cheat_sheets: '/cheat-sheets',
-        crafting_bench: '/crafting-bench',
-        regex_studio: '/regex',
-        asset_tracker: '/assets',
-        wealth_analytics: '/assets/analytics',
-        map_tracker: '/maps',
-        atlas: '/atlas',
-        campaign: '/campaign',
-        labyrinth: '/labyrinth',
-        defenses: '/defenses',
-        offenses: '/offenses',
-        vendor_recipes: '/vendor-recipes',
-        sabrewulf: '/sabrewulf',
-        atlas_planner: '/atlas-planner',
-        build_planner: '/build-planner',
-        passive_planner: '/passive-planner',
-        about: '/about',
-        privacy: '/privacy',
-        oldhome: '/oldhome',
-        home: '/',
-        manifesto: '/'
-      };
       if (tab === 'single_league' || tab === 'private_league') {
         window.history.pushState({}, '', `/league/${selectedLeagueSessionId}`);
       } else if (tab === 'armory') {
@@ -649,27 +413,20 @@ export const App: React.FC = () => {
           ? `/armory/${encodeURIComponent(targetHandle)}${armoryCharName ? '/' + encodeURIComponent(armoryCharName) : ''}`
           : '/armory';
         window.history.pushState({}, '', url);
-      } else if (staticMap[tab]) {
-        window.history.pushState({}, '', staticMap[tab]);
+      } else {
+        const staticPath = getPathForTab(tab, selectedGame);
+        if (staticPath) {
+          window.history.pushState({}, '', staticPath);
+        }
       }
     } catch {}
   };
 
   const handleSelectTab = (tab: string) => {
-    const resolvedTab =
-      tab === 'ascendancy_picker'
-        ? selectedGame === 'poe2'
-          ? 'ascendancy2'
-          : 'ascendancy1'
-        : tab === 'mechanics_helper'
-        ? selectedGame === 'poe2'
-          ? 'runes_sekhemas'
-          : 'tattoos_runegrafts'
-        : tab;
-    if ((resolvedTab === 'ascendancy2' || resolvedTab === 'runes_sekhemas') && selectedGame !== 'poe2') {
-      setSelectedGame('poe2');
-    } else if ((resolvedTab === 'ascendancy1' || resolvedTab === 'tattoos_runegrafts') && selectedGame !== 'poe1') {
-      setSelectedGame('poe1');
+    const resolvedTab = resolveCanonicalTab(tab, selectedGame);
+    const gameOverride = getGameOverrideForTab(resolvedTab);
+    if (gameOverride && selectedGame !== gameOverride) {
+      setSelectedGame(gameOverride);
     }
     if (resolvedTab !== activeTab) {
       setNavHistory((prev) => [...prev.slice(-24), { tab: activeTab, game: selectedGame }]);
@@ -703,18 +460,10 @@ export const App: React.FC = () => {
     } else if (game === 'poe1' && selectedLeagueSessionId === 'poe2-ea-ancients') {
       setSelectedLeagueSessionId('poe1-330-umbra');
     }
-    if (activeTab === 'ascendancy1' && game === 'poe2') {
-      setActiveTab('ascendancy2');
-      pushUrlForTab('ascendancy2');
-    } else if (activeTab === 'ascendancy2' && game === 'poe1') {
-      setActiveTab('ascendancy1');
-      pushUrlForTab('ascendancy1');
-    } else if (activeTab === 'tattoos_runegrafts' && game === 'poe2') {
-      setActiveTab('runes_sekhemas');
-      pushUrlForTab('runes_sekhemas');
-    } else if (activeTab === 'runes_sekhemas' && game === 'poe1') {
-      setActiveTab('tattoos_runegrafts');
-      pushUrlForTab('tattoos_runegrafts');
+    const pairedTab = getPairedTabForGame(activeTab, game);
+    if (pairedTab) {
+      setActiveTab(pairedTab);
+      pushUrlForTab(pairedTab);
     }
   };
 
@@ -1104,11 +853,11 @@ export const App: React.FC = () => {
             >
               <ArrowLeft className="w-3.5 h-3.5 text-indigo-400" />
               <span>
-                Back to {navHistory.length > 0 ? (TAB_LABELS[navHistory[navHistory.length - 1].tab] || 'Previous Page') : 'Home Overview'}
+                Back to {navHistory.length > 0 ? getLabelForTab(navHistory[navHistory.length - 1].tab, navHistory[navHistory.length - 1].game) : 'Home Overview'}
               </span>
             </button>
             <span className="text-[10px] font-mono text-slate-500 hidden sm:inline">
-              {selectedGame === 'poe2' ? 'Path of Exile 2' : 'Path of Exile 1'} • {TAB_LABELS[activeTab] || activeTab}
+              {selectedGame === 'poe2' ? 'Path of Exile 2' : 'Path of Exile 1'} • {getLabelForTab(activeTab, selectedGame)}
             </span>
           </div>
         )}
@@ -1125,6 +874,7 @@ export const App: React.FC = () => {
             onNavigate={handleSelectTab}
             userAccount={userAccount}
             onOpenProfile={handleOpenProfile}
+            selectedGame={selectedGame}
           />
         )}
         {activeTab === 'oldhome' && <OldHomeView onNavigate={handleSelectTab} />}
@@ -1181,7 +931,9 @@ export const App: React.FC = () => {
         {activeTab === 'cheat_sheets' && <CheatSheetsTab selectedGame={selectedGame} userAccount={userAccount} />}
         {activeTab === 'crafting_bench' && <BenchGuideTab selectedGame={selectedGame} userAccount={userAccount} />}
         {activeTab === 'vendor_recipes' && <VendorRecipesView selectedGame={selectedGame} />}
-        {activeTab === 'atlas' && <AtlasView selectedGame={selectedGame} userAccount={userAccount} />}
+        {activeTab === 'atlas' && (
+          <AtlasView selectedGame={selectedGame} userAccount={userAccount} onNavigate={handleSelectTab} />
+        )}
         {activeTab === 'defenses' && (
           <DefenseMechanicsView
             selectedGame={selectedGame}
@@ -1206,7 +958,13 @@ export const App: React.FC = () => {
           <BuildsHubView selectedGame={selectedGame} userAccount={userAccount} initialSubTab="ingest" />
         )}
         {activeTab === 'labyrinth' && <LabyrinthGuideView selectedGame={selectedGame} userAccount={userAccount} />}
-        {activeTab === 'campaign' && <CampaignWalkthroughView selectedGame={selectedGame} userAccount={userAccount} />}
+        {activeTab === 'campaign' && (
+          <CampaignWalkthroughView
+            selectedGame={selectedGame}
+            userAccount={userAccount}
+            onNavigate={handleSelectTab}
+          />
+        )}
         {activeTab === 'privacy' && <PrivacyPolicyView />}
         {activeTab === 'tools_directory' && (
           <ToolsDirectoryView

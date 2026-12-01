@@ -9,7 +9,8 @@ import {
   Key, 
   Check,
   Cloud,
-  RotateCcw
+  RotateCcw,
+  Sparkles
 } from 'lucide-react';
 import { CAMPAIGN_ACTS } from '../data/campaignWalkthrough';
 import { fireConfetti } from '../utils/confetti';
@@ -21,11 +22,13 @@ import { CAMPAIGN_SYNC_EVENT, readCampaignZonesVisited } from '../utils/clientTx
 interface CampaignWalkthroughViewProps {
   selectedGame?: 'poe1' | 'poe2';
   userAccount?: UserAccount | null;
+  onNavigate?: (tab: string) => void;
 }
 
 export const CampaignWalkthroughView: React.FC<CampaignWalkthroughViewProps> = ({
   selectedGame = 'poe1',
-  userAccount
+  userAccount,
+  onNavigate
 }) => {
   const [selectedAct, setSelectedAct] = useState<number>(1);
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
@@ -161,20 +164,32 @@ export const CampaignWalkthroughView: React.FC<CampaignWalkthroughViewProps> = (
           <div className="w-48 h-2 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
             <div className="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-300" style={{ width: `${overallPercent}%` }} />
           </div>
-          {totalCompletedZones > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm('Reset all Acts 1 to 10 checkboxes for a new character or alt?')) {
-                  persistZones({});
-                }
-              }}
-              className="px-3 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[11px] font-mono text-slate-300 hover:text-rose-300 inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset for New Character / Alt</span>
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('levelling_uniques')}
+                className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <span>Levelling Uniques Tracker</span>
+              </button>
+            )}
+            {totalCompletedZones > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('Reset all Acts 1 to 10 checkboxes for a new character or alt?')) {
+                    persistZones({});
+                  }
+                }}
+                className="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[11px] font-mono text-slate-300 hover:text-rose-300 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset for New Character / Alt</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

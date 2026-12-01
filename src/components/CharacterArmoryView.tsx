@@ -363,6 +363,26 @@ export const CharacterArmoryView: React.FC<CharacterArmoryViewProps> = ({
                 )}
               </>
             )}
+            {onNavigateTab && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('passive_planner')}
+                  className="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Passive Tree Planner</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('build_planner')}
+                  className="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Swords className="w-3.5 h-3.5 text-purple-400" />
+                  <span>Build Planner</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
 

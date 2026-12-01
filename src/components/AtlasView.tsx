@@ -15,6 +15,7 @@ import { Poe2EndgameAtlasView } from './poe2/Poe2EndgameAtlasView';
 interface AtlasViewProps {
   selectedGame?: 'poe1' | 'poe2';
   userAccount?: UserAccount | null;
+  onNavigate?: (tab: string) => void;
 }
 
 interface AtlasProgressState {
@@ -29,7 +30,7 @@ const DEFAULT_ATLAS_PROGRESS: AtlasProgressState = {
   favouredCount: 0
 };
 
-export const AtlasView: React.FC<AtlasViewProps> = ({ selectedGame = 'poe1', userAccount }) => {
+export const AtlasView: React.FC<AtlasViewProps> = ({ selectedGame = 'poe1', userAccount, onNavigate }) => {
   const [activeStage, setActiveStage] = useState<number>(1);
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
   const [syncingVoidstones, setSyncingVoidstones] = useState<boolean>(false);
@@ -206,23 +207,45 @@ export const AtlasView: React.FC<AtlasViewProps> = ({ selectedGame = 'poe1', use
     <div className="w-full space-y-8 pb-20 font-sans text-slate-200">
       
       {/* Header Masthead */}
-      <header className="p-5 sm:p-6 rounded-2xl border border-slate-800 bg-gradient-to-r from-[#0e1320] via-indigo-950/30 to-[#0e1320] shadow-lg space-y-2">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-widest text-sky-400">
-          <Compass className="w-4 h-4" />
-          <span>Endgame Mapping & Strategy</span>
-          {cloudSynced && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-mono text-emerald-300 normal-case">
-              <Cloud className="w-3 h-3" />
-              <span>Cloud Synced</span>
-            </span>
-          )}
+      <header className="p-5 sm:p-6 rounded-2xl border border-slate-800 bg-gradient-to-r from-[#0e1320] via-indigo-950/30 to-[#0e1320] shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-widest text-sky-400">
+            <Compass className="w-4 h-4" />
+            <span>Endgame Mapping & Strategy</span>
+            {cloudSynced && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-mono text-emerald-300 normal-case">
+                <Cloud className="w-3 h-3" />
+                <span>Cloud Synced</span>
+              </span>
+            )}
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-cinzel font-bold text-slate-100">
+            Atlas of Worlds & Mapping
+          </h1>
+          <p className="text-sm sm:text-base text-slate-400 max-w-3xl leading-relaxed">
+            The comprehensive Solo Self Found guide to 100% map sustain, progressive Atlas passive trees, and Voidstone unlocks.
+          </p>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-cinzel font-bold text-slate-100">
-          Atlas of Worlds & Mapping
-        </h1>
-        <p className="text-sm sm:text-base text-slate-400 max-w-3xl leading-relaxed">
-          The comprehensive Solo Self Found guide to 100% map sustain, progressive Atlas passive trees, and Voidstone unlocks.
-        </p>
+        {onNavigate && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate('atlas_planner')}
+              className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-2 transition-colors shadow cursor-pointer"
+            >
+              <Compass className="w-4 h-4" />
+              <span>Open Atlas Tree Planner</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('map_tracker')}
+              className="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span>Map Tracker</span>
+            </button>
+          </div>
+        )}
       </header>
 
       {/* Interactive Voidstone & Atlas Completion Tracker (Cloud Synced) */}
