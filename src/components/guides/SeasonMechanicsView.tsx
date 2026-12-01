@@ -207,6 +207,7 @@ const EditableArtworkFrame: React.FC<{
   return (
     <div
       ref={containerRef}
+      data-season-art-frame="true"
       style={{ minHeight: `${frameHeight}px`, height: `${frameHeight}px` }}
       onPointerDown={handlePanPointerDown}
       onPointerMove={handlePointerMove}
@@ -236,7 +237,7 @@ const EditableArtworkFrame: React.FC<{
       {/* Admin Direct-Manipulation HUD & Corner Resize Handle */}
       {editable && (
         <>
-          <div className="pointer-events-none absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-amber-400/60 text-[10px] font-mono text-amber-200 flex items-center gap-1.5 shadow-lg">
+          <div data-admin-ui="true" className="pointer-events-none absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-amber-400/60 text-[10px] font-mono text-amber-200 flex items-center gap-1.5 shadow-lg">
             <Move className="w-3 h-3 text-amber-400" />
             <span>
               Drag image to move • Wheel to zoom ({override.scale}%) • X:{override.posX}% Y:{override.posY}% • {frameHeight}px
@@ -245,6 +246,7 @@ const EditableArtworkFrame: React.FC<{
 
           <button
             type="button"
+            data-admin-ui="true"
             onPointerDown={handleResizePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
