@@ -308,5 +308,96 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
       'Dedicated Root community app integration for live league alerts, squad roster lookups, and wishlist notifications inside Root servers.',
     scope: 'Platform',
     status: 'planned'
+  },
+  {
+    id: 'rm-phase0-nav-routes-back',
+    category: 'Platform Growth & Polish',
+    title: 'Better Sidebar, Back Button on Every Page & Unique Page Links',
+    description:
+      'Moved the Tools Directory right under Patch Notes for both PoE 1 and PoE 2, linked the PoE 1 and PoE 2 buttons so switching games keeps you on the same page, added a Back button to every page so you never get stuck, and gave every sidebar page its own web link you can bookmark or share with friends.',
+    scope: 'PoE 1 & PoE 2',
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.49.0 (Nov 30, 2026)'
+  },
+  {
+    id: 'rm-anoint-instill-calc',
+    category: 'Deeper Character & Build Tools',
+    title: 'Oil Anoint & Emotion Instill Calculator (PoE 1 & PoE 2)',
+    description:
+      'A super simple tool where you type the name of any passive skill you want on your amulet and it tells you the exact 3 Blight Oils (PoE 1) or 3 Distilled Emotions (PoE 2) you need. You can also pick 3 oils or emotions to see what skill they make, and it checks your synced stash to show which ones you already own.',
+    scope: 'PoE 1 & PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-item-compare-upgrade',
+    category: 'Armory Cross Site Integrations',
+    title: 'Compare Item & Quick Upgrade Checker (PoE 1 & PoE 2)',
+    description:
+      'Copy any item you find in Path of Exile 1 or 2 and paste it into this page. It puts your new item side-by-side with the item you are already wearing and tells you in plain numbers if you gain or lose Life, Energy Shield, Resistances, Accuracy, Crit, or Damage so you know right away if it is an upgrade.',
+    scope: 'PoE 1 & PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-notes-whiteboard',
+    category: 'Platform Growth & Polish',
+    title: 'Personal Notes, Scratchpad & Mini Whiteboard (PoE 1 & PoE 2)',
+    description:
+      'Your own saved notebook and quick drawing board right inside the website. Write down crafting steps, boss reminders, or gear goals for each character or league, and your notes stay saved to your account across both PoE 1 and PoE 2.',
+    scope: 'PoE 1 & PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-crafting-sim-community',
+    category: 'Deeper Character & Build Tools',
+    title: 'Free Crafting Simulator & Community Craft Recipes (PoE 1 & PoE 2)',
+    description:
+      'Practice crafting items for free in your browser before spending your real stash currency! Test Alterations, Chaos Orbs, Essences, Harvest, Benchcrafts (PoE 1) and Omens or Exalted Orbs (PoE 2), see how much currency it takes on average, and browse or replay step-by-step crafting recipes shared by other players.',
+    scope: 'PoE 1 & PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-visual-loot-filter',
+    category: 'Next Level Client.txt & Farming Analytics',
+    title: 'Visual Loot Filter Editor with Live Preview (PoE 1 & PoE 2)',
+    description:
+      'Pick colors, map icons, light beams, and drop sounds for items you want to see on the ground in PoE 1 or PoE 2, preview how the drop looks right on screen, automatically add items your league teammates are hunting, and download a ready-to-use .filter file for free.',
+    scope: 'PoE 1 & PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-economy-heatmap-ritual',
+    category: 'Next Level Client.txt & Farming Analytics',
+    title: 'Item Value Heatmap, Ritual Helper & Early League Targets (PoE 1 & PoE 2)',
+    description:
+      'See the hottest currency, uniques, scarabs, omens, and soul cores in one easy color map, check whether an item inside a Ritual altar is worth buying, and browse a Top 50 Early League priority list for both PoE 1 and PoE 2.',
+    scope: 'PoE 1 & PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-poe2-trial-rune-helpers',
+    category: 'Platform Growth & Polish',
+    title: 'PoE 2 Rune, Well of Souls & Sekhemas Trial Helpers (with PoE 1 Equivalents)',
+    description:
+      'Easy cheat sheets and planners for PoE 2 Rune and Soul Core socket bonuses, Well of Souls, and Trial of the Sekhemas boons, afflictions, and relics—paired with matching PoE 1 Sanctum, Labyrinth, and Tattoo helpers so players in both games are covered.',
+    scope: 'PoE 1 & PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-ascendancy-picker-poe2-armory',
+    category: 'Deeper Character & Build Tools',
+    title: 'Class & Ascendancy Picker + PoE 2 Armory PoB Import',
+    description:
+      'Compare every class and ascendancy side by side in both PoE 1 and PoE 2 to pick your next build easily. Also lets PoE 2 players paste a Path of Building code to view their character inside the PoE 2 Armory while we wait for GGG to open the live PoE 2 character API.',
+    scope: 'PoE 1 & PoE 2',
+    status: 'planned'
+  },
+  {
+    id: 'rm-community-hideouts',
+    category: 'Private League & GSF Social Features',
+    title: 'Free Community Hideout Showcase (PoE 1 & PoE 2)',
+    description:
+      'Browse and share cool player-made hideouts for both PoE 1 and PoE 2 completely free—never locked behind a paywall.',
+    scope: 'PoE 1 & PoE 2',
+    status: 'planned'
   }
 ];

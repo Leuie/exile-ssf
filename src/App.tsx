@@ -1,4 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { readLiveFarmingSession, LIVE_SESSION_EVENT, type LiveFarmingSession } from './utils/activeSession';
 import { Sidebar } from './components/Sidebar';
 import { SiteNoticeBanner } from './components/SiteNoticeBanner';
@@ -195,6 +196,51 @@ export const App: React.FC = () => {
     if (path === '/maps' || path === '/map-tracker' || hash === 'maps') {
       return 'map_tracker';
     }
+    if (path === '/tools' || path === '/tools-directory' || hash === 'tools') {
+      return 'tools_directory';
+    }
+    if (path === '/poe2' || path === '/poe2-hub' || hash === 'poe2') {
+      return 'poe2_hub';
+    }
+    if (path === '/changelog' || path === '/feedback' || path === '/roadmap' || hash === 'changelog' || hash === 'feedback') {
+      return 'feedback';
+    }
+    if (path === '/atlas' || hash === 'atlas') {
+      return 'atlas';
+    }
+    if (path === '/campaign' || path === '/acts' || hash === 'campaign') {
+      return 'campaign';
+    }
+    if (path === '/labyrinth' || path === '/lab' || path === '/trials' || hash === 'labyrinth') {
+      return 'labyrinth';
+    }
+    if (path === '/defenses' || hash === 'defenses') {
+      return 'defenses';
+    }
+    if (path === '/offenses' || hash === 'offenses') {
+      return 'offenses';
+    }
+    if (path === '/vendor-recipes' || path === '/recipes' || hash === 'vendor-recipes') {
+      return 'vendor_recipes';
+    }
+    if (path === '/wiki' || path === '/poewiki' || hash === 'wiki') {
+      return 'poewiki';
+    }
+    if (path === '/poe2-wiki' || hash === 'poe2-wiki') {
+      return 'poe2_wiki';
+    }
+    if (path === '/poedb' || hash === 'poedb') {
+      return 'poedb';
+    }
+    if (path === '/poe2-db' || hash === 'poe2-db') {
+      return 'poe2_db';
+    }
+    if (path === '/poe-ninja' || path === '/ninja' || hash === 'poe-ninja') {
+      return 'poe_ninja';
+    }
+    if (path === '/about' || hash === 'about') {
+      return 'about';
+    }
     if (path === '/sabrewulf' || hash === 'sabrewulf') {
       return 'sabrewulf';
     }
@@ -205,10 +251,17 @@ export const App: React.FC = () => {
     return 'home';
   };
 
-  const [selectedGame, setSelectedGame] = useState<'poe1' | 'poe2'>('poe1');
+  const [selectedGame, setSelectedGame] = useState<'poe1' | 'poe2'>(() => {
+    if (typeof window !== 'undefined') {
+      const p = window.location.pathname.toLowerCase();
+      if (p === '/poe2' || p === '/poe2-hub' || p === '/poe2-wiki' || p === '/poe2-db') return 'poe2';
+    }
+    return 'poe1';
+  });
   const [selectedLeagueSessionId, setSelectedLeagueSessionId] = useState<string>(getInitialLeagueId);
   const [selectedLeagueSubTab, setSelectedLeagueSubTab] = useState<string>(getInitialLeagueSubTab);
   const [activeTab, setActiveTab] = useState<string>(getInitialActiveTab);
+  const [navHistory, setNavHistory] = useState<Array<{ tab: string; game: 'poe1' | 'poe2' }>>([]);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isToolSetupOpen, setIsToolSetupOpen] = useState<boolean>(false);
@@ -449,48 +502,116 @@ export const App: React.FC = () => {
     } catch {}
   };
 
+  const TAB_LABELS: Record<string, string> = {
+    home: 'Home Overview',
+    manifesto: 'Home Overview',
+    private_league_hub: 'Private League Hub',
+    single_league: 'Private League',
+    patch_notes: 'Patch Notes',
+    tools_directory: 'Tools Directory',
+    poe2_hub: 'PoE 2 Hub & Roadmap',
+    feedback: 'Changelog & Feedback',
+    asset_tracker: 'Asset Tracker',
+    wealth_analytics: 'Wealth Analytics',
+    builds: 'Builds Hub',
+    build_doctor: 'Builds Hub',
+    build_ingest: 'Builds Hub',
+    armory: 'Character Armory',
+    map_tracker: 'Map Tracker',
+    atlas: selectedGame === 'poe2' ? 'Atlas & Waystones' : 'Atlas & Mapping',
+    campaign: selectedGame === 'poe2' ? 'Campaign (Acts 1–3)' : 'Acts 1 to 10',
+    labyrinth: selectedGame === 'poe2' ? 'Trials of Ascendancy' : "Lord's Labyrinth",
+    crafting_bench: 'Crafting Bench & Stash',
+    defenses: 'Defenses Masterclass',
+    cheat_sheets: 'Mechanic Cheat Sheets',
+    offenses: 'Offenses Masterclass',
+    regex_studio: 'Regex Studio',
+    vendor_recipes: 'Vendor Formulas',
+    poewiki: 'PoE Wiki',
+    poe2_wiki: 'PoE 2 Wiki',
+    poedb: 'PoEDB',
+    poe2_db: 'PoE 2 DB',
+    poe_ninja: selectedGame === 'poe2' ? 'PoE 2 Ninja' : 'PoE Ninja',
+    sabrewulf: 'Sabrewulf Bench',
+    about: 'About Exile SSF',
+    privacy: 'Privacy Policy',
+    exile_profile: 'Exile Profile'
+  };
+
+  const pushUrlForTab = (tab: string) => {
+    if (typeof window === 'undefined') return;
+    try {
+      const staticMap: Record<string, string> = {
+        private_league_hub: '/leagues',
+        private_leagues: '/leagues',
+        patch_notes: '/patch-notes',
+        tools_directory: '/tools',
+        poe2_hub: '/poe2',
+        feedback: '/changelog',
+        builds: '/builds',
+        build_doctor: '/builds',
+        build_ingest: '/builds',
+        cheat_sheets: '/cheat-sheets',
+        crafting_bench: '/crafting-bench',
+        regex_studio: '/regex',
+        asset_tracker: '/assets',
+        wealth_analytics: '/assets/analytics',
+        map_tracker: '/maps',
+        atlas: '/atlas',
+        campaign: '/campaign',
+        labyrinth: '/labyrinth',
+        defenses: '/defenses',
+        offenses: '/offenses',
+        vendor_recipes: '/vendor-recipes',
+        poewiki: '/wiki',
+        poe2_wiki: '/poe2-wiki',
+        poedb: '/poedb',
+        poe2_db: '/poe2-db',
+        poe_ninja: '/poe-ninja',
+        sabrewulf: '/sabrewulf',
+        about: '/about',
+        privacy: '/privacy',
+        home: '/',
+        manifesto: '/'
+      };
+      if (tab === 'single_league' || tab === 'private_league') {
+        window.history.pushState({}, '', `/league/${selectedLeagueSessionId}`);
+      } else if (tab === 'armory') {
+        const targetHandle = armoryHandle || userAccount?.displayName || '';
+        const url = targetHandle
+          ? `/armory/${encodeURIComponent(targetHandle)}${armoryCharName ? '/' + encodeURIComponent(armoryCharName) : ''}`
+          : '/armory';
+        window.history.pushState({}, '', url);
+      } else if (staticMap[tab]) {
+        window.history.pushState({}, '', staticMap[tab]);
+      }
+    } catch {}
+  };
+
   const handleSelectTab = (tab: string) => {
+    if (tab !== activeTab) {
+      setNavHistory((prev) => [...prev.slice(-24), { tab: activeTab, game: selectedGame }]);
+    }
     setActiveTab(tab);
     if (currentRoute) {
       setCurrentRoute('');
     }
-    if (typeof window !== 'undefined') {
-      try {
-        if (tab === 'private_league_hub' || tab === 'private_leagues') {
-          window.history.pushState({}, '', '/privateleaguehub');
-        } else if (tab === 'single_league' || tab === 'private_league') {
-          window.history.pushState({}, '', `/league/${selectedLeagueSessionId}`);
-        } else if (tab === 'patch_notes') {
-          window.history.pushState({}, '', '/patch-notes');
-        } else if (tab === 'builds' || tab === 'build_doctor' || tab === 'build_ingest') {
-          window.history.pushState({}, '', '/builds');
-        } else if (tab === 'cheat_sheets') {
-          window.history.pushState({}, '', '/cheat-sheets');
-        } else if (tab === 'crafting_bench') {
-          window.history.pushState({}, '', '/crafting-bench');
-        } else if (tab === 'regex_studio') {
-          window.history.pushState({}, '', '/regex');
-        } else if (tab === 'asset_tracker') {
-          window.history.pushState({}, '', '/assets');
-        } else if (tab === 'wealth_analytics') {
-          window.history.pushState({}, '', '/assets/analytics');
-        } else if (tab === 'map_tracker') {
-          window.history.pushState({}, '', '/maps');
-        } else if (tab === 'armory') {
-          const targetHandle = armoryHandle || userAccount?.displayName || '';
-          const url = targetHandle
-            ? `/armory/${encodeURIComponent(targetHandle)}${armoryCharName ? '/' + encodeURIComponent(armoryCharName) : ''}`
-            : '/armory';
-          window.history.pushState({}, '', url);
-        } else if (tab === 'sabrewulf') {
-          window.history.pushState({}, '', '/sabrewulf');
-        } else if (tab === 'privacy') {
-          window.history.pushState({}, '', '/privacy');
-        } else if (tab === 'home') {
-          window.history.pushState({}, '', '/');
-        }
-      } catch {}
+    pushUrlForTab(tab);
+  };
+
+  const handleGoBack = () => {
+    if (navHistory.length > 0) {
+      const prevEntry = navHistory[navHistory.length - 1];
+      setNavHistory((prev) => prev.slice(0, -1));
+      setSelectedGame(prevEntry.game);
+      setActiveTab(prevEntry.tab);
+      if (currentRoute) setCurrentRoute('');
+      pushUrlForTab(prevEntry.tab);
+      return;
     }
+    setActiveTab('home');
+    if (currentRoute) setCurrentRoute('');
+    pushUrlForTab('home');
   };
 
   const handleSelectGame = (game: 'poe1' | 'poe2') => {
@@ -886,6 +1007,25 @@ export const App: React.FC = () => {
             ? 'p-0 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:pb-0 max-w-none' 
             : 'p-3 sm:p-5 lg:p-6 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-6 max-w-[1700px] w-full mx-auto'
         }`}>
+        {activeTab !== 'home' && activeTab !== 'manifesto' && (
+          <div className={`mb-3 flex items-center justify-between gap-2 ${
+            activeTab === 'single_league' || activeTab === 'private_league' ? 'px-3 pt-3 sm:px-5 sm:pt-4' : ''
+          }`}>
+            <button
+              type="button"
+              onClick={handleGoBack}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/40 text-xs font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-indigo-400" />
+              <span>
+                Back to {navHistory.length > 0 ? (TAB_LABELS[navHistory[navHistory.length - 1].tab] || 'Previous Page') : 'Home Overview'}
+              </span>
+            </button>
+            <span className="text-[10px] font-mono text-slate-500 hidden sm:inline">
+              {selectedGame === 'poe2' ? 'Path of Exile 2' : 'Path of Exile 1'} • {TAB_LABELS[activeTab] || activeTab}
+            </span>
+          </div>
+        )}
         <RouteErrorBoundary routeKey={`${selectedGame}:${activeTab}:${armoryHandle}:${armoryCharName}`}>
         <Suspense fallback={PageLoader}>
         {(activeTab === 'home' || activeTab === 'manifesto') && <HomeView onNavigate={handleSelectTab} />}
@@ -942,7 +1082,13 @@ export const App: React.FC = () => {
         {activeTab === 'labyrinth' && <LabyrinthGuideView selectedGame={selectedGame} userAccount={userAccount} />}
         {activeTab === 'campaign' && <CampaignWalkthroughView selectedGame={selectedGame} userAccount={userAccount} />}
         {activeTab === 'privacy' && <PrivacyPolicyView />}
-        {activeTab === 'tools_directory' && <ToolsDirectoryView selectedGame={selectedGame} userAccount={userAccount} />}
+        {activeTab === 'tools_directory' && (
+          <ToolsDirectoryView
+            selectedGame={selectedGame}
+            onSelectGame={handleSelectGame}
+            userAccount={userAccount}
+          />
+        )}
         {activeTab === 'poewiki' && <PoEWikiWrapperView initialUrl="https://www.poewiki.net/" title="PoEWiki Portal" isPoE2={false} userAccount={userAccount} />}
         {activeTab === 'poedb' && <PoEDBWrapperView initialUrl="https://poedb.tw/us/" title="PoEDB Portal" isPoE2={false} userAccount={userAccount} />}
         {activeTab === 'poe_ninja' && <PoENinjaWrapperView selectedGame={selectedGame} userAccount={userAccount} />}

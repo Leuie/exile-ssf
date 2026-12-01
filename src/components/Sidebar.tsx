@@ -164,6 +164,7 @@ interface NavGroup {
         { id: 'home', label: 'Home Overview', icon: HomeIcon, badge: null },
         { id: 'private_league_hub', label: 'Private League Hub', icon: Users, badge: 'NEW' },
         { id: 'patch_notes', label: 'Patch Notes', icon: Scroll, badge: 'Live' },
+        { id: 'tools_directory', label: 'Tools Directory', icon: Link, badge: 'Library' },
         { id: 'feedback', label: 'Changelog & Feedback', icon: MessageSquarePlus, badge: 'New' }
       ]
     },
@@ -202,8 +203,7 @@ interface NavGroup {
         { id: 'poewiki', label: 'PoE Wiki', icon: BookOpen, badge: 'Wiki' },
         { id: 'poedb', label: 'PoEDB', icon: Database, badge: 'DB' },
         { id: 'poe_ninja', label: 'PoE Ninja', icon: TrendingUp, badge: 'Meta' },
-        { id: 'sabrewulf', label: 'Sabrewulf Bench', icon: Compass, badge: 'Bench' },
-        { id: 'tools_directory', label: 'Tools Directory', icon: Link, badge: 'Library' }
+        { id: 'sabrewulf', label: 'Sabrewulf Bench', icon: Compass, badge: 'Bench' }
       ]
     }
   ];
@@ -215,6 +215,7 @@ interface NavGroup {
         { id: 'home', label: 'Home Overview', icon: HomeIcon, badge: null },
         { id: 'private_league_hub', label: 'Private League Hub', icon: Users, badge: 'NEW' },
         { id: 'patch_notes', label: 'Patch Notes', icon: Scroll, badge: 'Live' },
+        { id: 'tools_directory', label: 'Tools Directory', icon: Link, badge: 'Library' },
         { id: 'poe2_hub', label: 'PoE 2 Hub & Roadmap', icon: Sparkles, badge: 'EA' },
         { id: 'feedback', label: 'Changelog & Feedback', icon: MessageSquarePlus, badge: 'New' }
       ]
@@ -253,8 +254,7 @@ interface NavGroup {
       items: [
         { id: 'poe2_wiki', label: 'PoE 2 Wiki', icon: BookOpen, badge: 'Wiki' },
         { id: 'poe2_db', label: 'PoE 2 DB', icon: Database, badge: 'DB' },
-        { id: 'poe_ninja', label: 'PoE 2 Ninja', icon: TrendingUp, badge: 'Meta' },
-        { id: 'tools_directory', label: 'Tools Directory', icon: Link, badge: 'Library' }
+        { id: 'poe_ninja', label: 'PoE 2 Ninja', icon: TrendingUp, badge: 'Meta' }
       ]
     }
   ];
@@ -297,12 +297,15 @@ interface NavGroup {
 
   const handleGameSwitch = (game: 'poe1' | 'poe2') => {
     setSelectedGame(game);
-    if (activeTab !== 'home' && activeTab !== 'manifesto') {
-      if (game === 'poe2') {
-        setActiveTab('poe2_hub');
-      } else {
-        setActiveTab('home');
-      }
+    // Keep user on the current dual-game page; only remap single-game-only tabs
+    if (game === 'poe1') {
+      if (activeTab === 'poe2_hub') setActiveTab('home');
+      else if (activeTab === 'poe2_wiki') setActiveTab('poewiki');
+      else if (activeTab === 'poe2_db') setActiveTab('poedb');
+    } else {
+      if (activeTab === 'poewiki') setActiveTab('poe2_wiki');
+      else if (activeTab === 'poedb') setActiveTab('poe2_db');
+      else if (activeTab === 'sabrewulf') setActiveTab('crafting_bench');
     }
   };
 

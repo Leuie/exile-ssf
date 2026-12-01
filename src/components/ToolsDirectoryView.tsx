@@ -20,6 +20,7 @@ import { fetchUserToolState, saveUserToolState } from '../services/cloudSync';
 
 interface ToolsDirectoryViewProps {
   selectedGame?: 'poe1' | 'poe2';
+  onSelectGame?: (game: 'poe1' | 'poe2') => void;
   userAccount?: UserAccount | null;
 }
 
@@ -27,11 +28,24 @@ const LOCAL_PINS_KEY = 'exile_ssf_pinned_tools_v1';
 
 export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
   selectedGame = 'poe1',
+  onSelectGame,
   userAccount
 }) => {
   const [selectedDirectoryCat, setSelectedDirectoryCat] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [gameFilter, setGameFilter] = useState<'all' | 'poe1' | 'poe2'>('all');
+  const [gameFilter, setGameFilter] = useState<'all' | 'poe1' | 'poe2'>(selectedGame);
+
+  // Sync directory toggle with global PoE 1 / PoE 2 sidebar switcher
+  useEffect(() => {
+    setGameFilter((prev) => (prev === 'all' ? 'all' : selectedGame));
+  }, [selectedGame]);
+
+  const handleSelectFilter = (g: 'all' | 'poe1' | 'poe2') => {
+    setGameFilter(g);
+    if ((g === 'poe1' || g === 'poe2') && g !== selectedGame) {
+      onSelectGame?.(g);
+    }
+  };
   const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(LOCAL_PINS_KEY);
@@ -147,7 +161,7 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
             <button
               key={g}
               type="button"
-              onClick={() => setGameFilter(g)}
+              onClick={() => handleSelectFilter(g)}
               className={`px-3 py-1.5 rounded-lg cursor-pointer ${
                 gameFilter === g
                   ? 'bg-indigo-600 text-white'

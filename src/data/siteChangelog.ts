@@ -19,13 +19,30 @@ export interface SiteChangelogRelease {
 
 export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
+    id: 'rel-2026-11-30-phase0-nav-back-routes',
+    version: 'v3.49.0',
+    title: 'Back Button on Every Page, Unique Page Links, Moved Tools Directory & Linked PoE 1/2 Toggles',
+    dateEst: 'Nov 30, 2026 • 9:55 PM EST',
+    isMajor: true,
+    tier: 'major',
+    badge: 'Latest Release',
+    summary: 'Made getting around Exile SSF much easier: every page now has a Back button to return where you came from, every sidebar page has its own clean web link you can bookmark or share, Tools Directory moved right under Patch Notes, and switching between PoE 1 and PoE 2 keeps you right on the page you are viewing.',
+    changes: [
+      { tag: 'Added', text: 'Back button on every sub-page: click Back at the top of any page to jump straight back to the previous page you were viewing.' },
+      { tag: 'Added', text: 'Unique web link for every sidebar page (such as /tools, /atlas, /campaign, /labyrinth, /defenses, /offenses, /vendor-recipes, /changelog, /poe2, /about) so you can bookmark or share any page directly.' },
+      { tag: 'Improved', text: 'Moved Tools Directory from External Databases to right below Patch Notes for both PoE 1 and PoE 2, and linked its PoE 1 / PoE 2 filter button with the main sidebar switcher.' },
+      { tag: 'Improved', text: 'Switching between PoE 1 and PoE 2 now stays on your current page instead of sending you back to Home.' },
+      { tag: 'Added', text: 'Updated the Roadmap with 9 upcoming PoE 1 & PoE 2 tools written in simple everyday English (Oil/Emotion Calculator, Item Compare, Notes & Whiteboard, Crafting Simulator, Visual Loot Filter Editor, Value Heatmap, Trial/Rune Helpers, Ascendancy Picker, and Free Hideouts).' }
+    ]
+  },
+  {
     id: 'rel-2026-11-28-inbox-notifications-messaging',
     version: 'v3.48.0',
     title: 'In-App Notification Bell, Light Squad Messaging, League Invites & Alumni Nudges',
     dateEst: 'Nov 28, 2026 • 11:30 AM EST',
     isMajor: true,
     tier: 'major',
-    badge: 'Latest Release',
+    badge: 'Inbox & Alerts',
     summary: 'Added a live Notification Bell and slide-over Inbox right in the sidebar and mobile header so signed-in players can receive alerts, reply to quick squad messages, send Private League invites, and receive real Alumni Nudge alerts without leaving the site.',
     changes: [
       { tag: 'Added', text: 'In-App Notification Bell in the desktop sidebar and mobile top bar with a live unread counter badge.' },
