@@ -35,6 +35,7 @@ import { Poe2PassiveTreeCanvas } from '../profile/Poe2PassiveTreeCanvas';
 import { AtlasSkillTreePlanner } from '../maps/AtlasSkillTreePlanner';
 import { Poe2AtlasCanvas } from '../maps/Poe2AtlasCanvas';
 import { Poe2SpiritGemPlanner } from './Poe2SpiritGemPlanner';
+import { Poe1GemBrowser } from './Poe1GemBrowser';
 import type { CharacterGearSnapshot } from '../profile/CharacterPaperdollView';
 
 export type PlannerMode = 'build' | 'passive' | 'atlas';
@@ -981,9 +982,24 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                 </button>
               </div>
             )}
-            {selectedGame === 'poe2' && (
+            {selectedGame === 'poe2' ? (
               <div className="mt-5">
                 <Poe2SpiritGemPlanner />
+              </div>
+            ) : (
+              <div className="mt-5">
+                <Poe1GemBrowser
+                  onAppendGem={
+                    activeBuild
+                      ? (gemName) =>
+                          handleUpdateBuild({
+                            linkSetup: activeBuild.linkSetup
+                              ? `${activeBuild.linkSetup} + ${gemName}`
+                              : gemName
+                          })
+                      : undefined
+                  }
+                />
               </div>
             )}
           </section>

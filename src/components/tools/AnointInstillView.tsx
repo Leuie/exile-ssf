@@ -187,17 +187,26 @@ const POE1_OILS = [
 ];
 
 const POE2_EMOTIONS = [
-  { name: 'Distilled Ire', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledIre.webp', color: 'border-rose-500/50 bg-rose-500/15 text-rose-200' },
-  { name: 'Distilled Guilt', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledGuilt.webp', color: 'border-amber-600/50 bg-amber-700/20 text-amber-200' },
-  { name: 'Distilled Greed', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledGreed.webp', color: 'border-yellow-500/60 bg-yellow-500/15 text-yellow-200' },
-  { name: 'Distilled Paranoia', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledParanoia.webp', color: 'border-lime-500/50 bg-lime-500/15 text-lime-200' },
-  { name: 'Distilled Envy', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledEnvy.webp', color: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200' },
-  { name: 'Distilled Disgust', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledDisgust.webp', color: 'border-teal-500/50 bg-teal-500/15 text-teal-200' },
-  { name: 'Distilled Despair', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledDespair.webp', color: 'border-sky-500/50 bg-sky-500/15 text-sky-200' },
-  { name: 'Distilled Fear', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledFear.webp', color: 'border-indigo-500/50 bg-indigo-500/15 text-indigo-200' },
-  { name: 'Distilled Suffering', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledSuffering.webp', color: 'border-purple-500/60 bg-purple-500/15 text-purple-200' },
-  { name: 'Distilled Isolation', icon: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/DistilledIsolation.webp', color: 'border-fuchsia-400/70 bg-fuchsia-500/20 text-fuchsia-100' }
+  { name: 'Distilled Ire', icon: '/assets/poe2-emotions/ire.webp', color: 'border-rose-500/50 bg-rose-500/15 text-rose-200' },
+  { name: 'Distilled Guilt', icon: '/assets/poe2-emotions/guilt.webp', color: 'border-amber-600/50 bg-amber-700/20 text-amber-200' },
+  { name: 'Distilled Greed', icon: '/assets/poe2-emotions/greed.webp', color: 'border-yellow-500/60 bg-yellow-500/15 text-yellow-200' },
+  { name: 'Distilled Paranoia', icon: '/assets/poe2-emotions/paranoia.webp', color: 'border-lime-500/50 bg-lime-500/15 text-lime-200' },
+  { name: 'Distilled Envy', icon: '/assets/poe2-emotions/envy.webp', color: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200' },
+  { name: 'Distilled Disgust', icon: '/assets/poe2-emotions/disgust.webp', color: 'border-teal-500/50 bg-teal-500/15 text-teal-200' },
+  { name: 'Distilled Despair', icon: '/assets/poe2-emotions/despair.webp', color: 'border-sky-500/50 bg-sky-500/15 text-sky-200' },
+  { name: 'Distilled Fear', icon: '/assets/poe2-emotions/fear.webp', color: 'border-indigo-500/50 bg-indigo-500/15 text-indigo-200' },
+  { name: 'Distilled Suffering', icon: '/assets/poe2-emotions/suffering.webp', color: 'border-purple-500/60 bg-purple-500/15 text-purple-200' },
+  { name: 'Distilled Isolation', icon: '/assets/poe2-emotions/isolation.webp', color: 'border-fuchsia-400/70 bg-fuchsia-500/20 text-fuchsia-100' }
 ];
+
+function normalizePoe2EmotionName(raw: string): string {
+  const lower = String(raw || '').trim().toLowerCase();
+  const match = POE2_EMOTIONS.find((e) => {
+    const key = e.name.replace(/^Distilled\s+/i, '').toLowerCase();
+    return lower.includes(key);
+  });
+  return match ? match.name : String(raw || '').trim();
+}
 
 const POE2_LOCAL_STOCK_KEY = 'exile_ssf_poe2_emotion_stock_v1';
 
@@ -280,11 +289,7 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
             id: idx + 1,
             name: r.name,
             stats: r.stats || [],
-            recipe: (r.emotions || []).map((ing) =>
-              !/^distilled\s+/i.test(String(ing).trim())
-                ? `Distilled ${String(ing).trim()}`
-                : String(ing).trim()
-            )
+            recipe: (r.emotions || []).map((ing) => normalizePoe2EmotionName(ing))
           }));
           setRecipes(normalized);
           setSourceLabel(`Official PoE 2 Client Data (${localData.version})`);

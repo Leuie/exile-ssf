@@ -184,12 +184,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   // Core Tools sorted strictly alphabetically A-Z
   const coreToolsItems: NavItem[] = useMemo(() => {
     const items: NavItem[] = [
-      {
-        id: selectedGame === 'poe2' ? 'ascendancy2' : 'ascendancy1',
-        label: 'Ascendancies',
-        icon: Crown,
-        badge: 'NEW'
-      },
       { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
       {
         id: 'anoint_calculator',
@@ -269,6 +263,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   const gameGuideMiscItems: NavItem[] = useMemo(
     () =>
       [
+        {
+          id: selectedGame === 'poe2' ? 'ascendancy2' : 'ascendancy1',
+          label: 'Ascendancies',
+          icon: Crown
+        },
         { id: 'crafting_bench', label: 'Crafting Bench & Stash', icon: Hammer },
         { id: 'defenses', label: 'Defense', icon: ShieldCheck },
         { id: 'cheat_sheets', label: 'Mechanic Cheat Sheets', icon: Scroll },
