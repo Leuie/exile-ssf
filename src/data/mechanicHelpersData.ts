@@ -32,112 +32,14 @@ export interface TrialModifierEntry {
   tip: string;
 }
 
-const RUNE_CDN = 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/Runes';
+import { POE2_ALL_RUNES } from './poe2RunesComplete';
+
 const CORE_CDN = 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores';
 const TATTOO_CDN = 'https://cdn.poedb.tw/image/Art/2DItems/Currency/Ancestors';
 
 export const POE2_RUNES_AND_SOUL_CORES: Poe2SocketableEntry[] = [
-  // ================= ALL 10 POE 2 RUNES (Lesser / Normal / Greater) =================
-  {
-    id: 'desert_rune',
-    name: 'Desert Rune (Lesser / Normal / Greater)',
-    kind: 'Rune',
-    icon: `${RUNE_CDN}/FireRune.webp`,
-    weaponEffect: 'Adds Fire Damage to Attacks (scales with Rune tier)',
-    armourEffect: '+10% / +12% / +14% to Fire Resistance',
-    tags: ['fire', 'resistance', 'damage', 'attack'],
-    ssfPriority: 'High'
-  },
-  {
-    id: 'glacial_rune',
-    name: 'Glacial Rune (Lesser / Normal / Greater)',
-    kind: 'Rune',
-    icon: `${RUNE_CDN}/ColdRune.webp`,
-    weaponEffect: 'Adds Cold Damage to Attacks (scales with Rune tier)',
-    armourEffect: '+10% / +12% / +14% to Cold Resistance',
-    tags: ['cold', 'resistance', 'damage', 'attack'],
-    ssfPriority: 'High'
-  },
-  {
-    id: 'storm_rune',
-    name: 'Storm Rune (Lesser / Normal / Greater)',
-    kind: 'Rune',
-    icon: `${RUNE_CDN}/LightningRune.webp`,
-    weaponEffect: 'Adds Lightning Damage to Attacks (scales with Rune tier)',
-    armourEffect: '+10% / +12% / +14% to Lightning Resistance',
-    tags: ['lightning', 'resistance', 'damage', 'attack'],
-    ssfPriority: 'High'
-  },
-  {
-    id: 'iron_rune',
-    name: 'Iron Rune (Lesser / Normal / Greater)',
-    kind: 'Rune',
-    icon: `${RUNE_CDN}/EnhanceRune.webp`,
-    weaponEffect: '15% / 20% / 25% increased Physical Damage (local)',
-    armourEffect: '15% / 20% / 25% increased Armour, Evasion & Energy Shield (local)',
-    tags: ['physical', 'armour', 'evasion', 'es', 'defence'],
-    ssfPriority: 'High'
-  },
-  {
-    id: 'body_rune',
-    name: 'Body Rune (Lesser / Normal / Greater)',
-    kind: 'Rune',
-    icon: `${RUNE_CDN}/LifeRune.webp`,
-    weaponEffect: 'Leeches 2.5% of Physical Damage as Life',
-    armourEffect: '+20 / +25 / +35 to maximum Life',
-    tags: ['life', 'leech'],
-    ssfPriority: 'High'
-  },
-  {
-    id: 'mind_rune',
-    name: 'Mind Rune (Lesser / Normal / Greater)',
-    kind: 'Rune',
-    icon: `${RUNE_CDN}/ManaRune.webp`,
-    weaponEffect: 'Leeches 2% of Physical Damage as Mana',
-    armourEffect: '+20 / +25 / +35 to maximum Mana',
-    tags: ['mana', 'leech'],
-    ssfPriority: 'Medium'
-  },
-  {
-    id: 'rebirth_rune',
-    name: 'Rebirth Rune (Lesser / Normal / Greater)',
-    kind: 'Rune',
-    icon: `${RUNE_CDN}/LifeRecoveryRune.webp`,
-    weaponEffect: 'Gain 20 Life per Enemy Killed',
-    armourEffect: 'Regenerate 0.3% of Life per second',
-    tags: ['life', 'recovery', 'regen'],
-    ssfPriority: 'Medium'
-  },
-  {
-    id: 'inspiration_rune',
-    name: 'Inspiration Rune (Lesser / Normal / Greater)',
-    kind: 'Rune',
-    icon: `${RUNE_CDN}/ManaRecoveryRune.webp`,
-    weaponEffect: 'Gain 15 Mana per Enemy Killed',
-    armourEffect: '15% increased Mana Regeneration Rate',
-    tags: ['mana', 'recovery', 'regen'],
-    ssfPriority: 'Medium'
-  },
-  {
-    id: 'stone_rune',
-    name: 'Stone Rune (Lesser / Normal / Greater)',
-    kind: 'Rune',
-    icon: `${RUNE_CDN}/StunRune.webp`,
-    weaponEffect: 'Causes 25% increased Stun Buildup',
-    armourEffect: '+40 to Stun Threshold',
-    tags: ['stun', 'defence'],
-    ssfPriority: 'Situational'
-  },
-  {
-    id: 'vision_rune',
-    name: 'Vision Rune (Lesser / Normal / Greater)',
-    kind: 'Rune',
-    icon: `${RUNE_CDN}/AccuracyRune.webp`,
-    weaponEffect: '+80 to Accuracy Rating',
-    armourEffect: '10% increased Life and Mana Recovery from Flasks',
-    tags: ['accuracy', 'flask'],
-    ssfPriority: 'Medium'
-  },
+  // ================= ALL 140 POE 2 RUNES (Sourced from poe2wiki.net/wiki/Rune) =================
+  ...POE2_ALL_RUNES,
 
   // ================= ALL 15 POE 2 SOUL CORES (Trial of Chaos) =================
   {
