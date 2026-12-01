@@ -213,8 +213,11 @@ export const App: React.FC = () => {
     if (path === '/notes' || path === '/whiteboard' || hash === 'notes') {
       return 'notes_whiteboard';
     }
-    if (path === '/ascendancy-picker' || path === '/ascendancies' || hash === 'ascendancy-picker') {
-      return 'ascendancy_picker';
+    if (path === '/ascendancy1' || path === '/ascendancy-picker' || path === '/ascendancies' || hash === 'ascendancy1' || hash === 'ascendancy-picker') {
+      return 'ascendancy1';
+    }
+    if (path === '/ascendancy2' || hash === 'ascendancy2') {
+      return 'ascendancy2';
     }
     if (path === '/mechanics-helper' || path === '/runes' || path === '/tattoos' || hash === 'mechanics-helper') {
       return 'mechanics_helper';
@@ -290,7 +293,7 @@ export const App: React.FC = () => {
   const [selectedGame, setSelectedGame] = useState<'poe1' | 'poe2'>(() => {
     if (typeof window !== 'undefined') {
       const p = window.location.pathname.toLowerCase();
-      if (p === '/poe2' || p === '/poe2-hub' || p === '/poe2-wiki' || p === '/poe2-db') return 'poe2';
+      if (p === '/poe2' || p === '/poe2-hub' || p === '/poe2-wiki' || p === '/poe2-db' || p === '/ascendancy2') return 'poe2';
     }
     return 'poe1';
   });
@@ -549,7 +552,9 @@ export const App: React.FC = () => {
     anoint_calculator: selectedGame === 'poe2' ? 'Emotion Instill Calculator' : 'Oil Anoint Calculator',
     item_compare: 'Compare Item & Upgrade',
     notes_whiteboard: 'Notes & Whiteboard',
-    ascendancy_picker: 'Ascendancy Explorer',
+    ascendancy1: 'PoE 1 Ascendancies',
+    ascendancy2: 'PoE 2 Ascendancies',
+    ascendancy_picker: 'Ascendancies',
     mechanics_helper: selectedGame === 'poe2' ? 'Runes, Soul Cores & Sekhemas' : 'Tattoos & Sanctum Helper',
     poe2_hub: 'PoE 2 Hub & Roadmap',
     feedback: 'Changelog & Feedback',
@@ -589,7 +594,9 @@ export const App: React.FC = () => {
         anoint_calculator: '/anoint-calculator',
         item_compare: '/item-compare',
         notes_whiteboard: '/notes',
-        ascendancy_picker: '/ascendancy-picker',
+        ascendancy1: '/ascendancy1',
+        ascendancy2: '/ascendancy2',
+        ascendancy_picker: selectedGame === 'poe2' ? '/ascendancy2' : '/ascendancy1',
         mechanics_helper: '/mechanics-helper',
         poe2_hub: '/poe2',
         feedback: '/changelog',
@@ -633,14 +640,25 @@ export const App: React.FC = () => {
   };
 
   const handleSelectTab = (tab: string) => {
-    if (tab !== activeTab) {
+    const resolvedTab =
+      tab === 'ascendancy_picker'
+        ? selectedGame === 'poe2'
+          ? 'ascendancy2'
+          : 'ascendancy1'
+        : tab;
+    if (resolvedTab === 'ascendancy2' && selectedGame !== 'poe2') {
+      setSelectedGame('poe2');
+    } else if (resolvedTab === 'ascendancy1' && selectedGame !== 'poe1') {
+      setSelectedGame('poe1');
+    }
+    if (resolvedTab !== activeTab) {
       setNavHistory((prev) => [...prev.slice(-24), { tab: activeTab, game: selectedGame }]);
     }
-    setActiveTab(tab);
+    setActiveTab(resolvedTab);
     if (currentRoute) {
       setCurrentRoute('');
     }
-    pushUrlForTab(tab);
+    pushUrlForTab(resolvedTab);
   };
 
   const handleGoBack = () => {
@@ -664,6 +682,13 @@ export const App: React.FC = () => {
       setSelectedLeagueSessionId('poe2-ea-ancients');
     } else if (game === 'poe1' && selectedLeagueSessionId === 'poe2-ea-ancients') {
       setSelectedLeagueSessionId('poe1-330-umbra');
+    }
+    if (activeTab === 'ascendancy1' && game === 'poe2') {
+      setActiveTab('ascendancy2');
+      pushUrlForTab('ascendancy2');
+    } else if (activeTab === 'ascendancy2' && game === 'poe1') {
+      setActiveTab('ascendancy1');
+      pushUrlForTab('ascendancy1');
     }
   };
 
@@ -1186,9 +1211,9 @@ export const App: React.FC = () => {
             userAccount={userAccount}
           />
         )}
-        {activeTab === 'ascendancy_picker' && (
+        {(activeTab === 'ascendancy1' || activeTab === 'ascendancy2' || activeTab === 'ascendancy_picker') && (
           <AscendancyPickerView
-            selectedGame={selectedGame}
+            selectedGame={activeTab === 'ascendancy2' ? 'poe2' : activeTab === 'ascendancy1' ? 'poe1' : selectedGame}
             onSelectGame={handleSelectGame}
             onNavigate={handleSelectTab}
             userAccount={userAccount}

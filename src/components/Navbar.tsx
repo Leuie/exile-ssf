@@ -199,7 +199,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   // Core Tools sorted strictly alphabetically A-Z
   const coreToolsItems: NavItem[] = useMemo(() => {
     const items: NavItem[] = [
-      { id: 'ascendancy_picker', label: 'Ascendancies', icon: Crown, badge: 'NEW' },
+      {
+        id: selectedGame === 'poe2' ? 'ascendancy2' : 'ascendancy1',
+        label: 'Ascendancies',
+        icon: Crown,
+        badge: 'NEW'
+      },
       { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
       {
         id: 'anoint_calculator',

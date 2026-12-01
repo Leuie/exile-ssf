@@ -28,7 +28,6 @@ export const AscendancyPickerView: React.FC<AscendancyPickerViewProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [attrFilter, setAttrFilter] = useState<string>('All');
-  const [tierFilter, setTierFilter] = useState<'All' | 'S' | 'A' | 'B'>('All');
 
   const list = selectedGame === 'poe2' ? POE2_ASCENDANCIES : POE1_ASCENDANCIES;
 
@@ -36,7 +35,6 @@ export const AscendancyPickerView: React.FC<AscendancyPickerViewProps> = ({
     const q = query.trim().toLowerCase();
     return list.filter((asc) => {
       if (attrFilter !== 'All' && asc.attribute !== attrFilter) return false;
-      if (tierFilter !== 'All' && asc.ssfTier !== tierFilter) return false;
       if (!q) return true;
       return (
         asc.name.toLowerCase().includes(q) ||
@@ -47,7 +45,7 @@ export const AscendancyPickerView: React.FC<AscendancyPickerViewProps> = ({
         asc.keyStrengths.some((k) => k.toLowerCase().includes(q))
       );
     });
-  }, [list, query, attrFilter, tierFilter]);
+  }, [list, query, attrFilter]);
 
   const attrs = ['All', 'STR', 'DEX', 'INT', 'STR/DEX', 'DEX/INT', 'STR/INT', ...(selectedGame === 'poe1' ? ['STR/DEX/INT'] : [])];
 
@@ -65,7 +63,7 @@ export const AscendancyPickerView: React.FC<AscendancyPickerViewProps> = ({
               Class &amp; Ascendancy Explorer
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Compare every {selectedGame === 'poe2' ? 'Path of Exile 2' : 'Path of Exile 1'} Ascendancy class with official artwork, SSF starter ratings, signature skills, and key defensive/offensive nodes.
+              Explore every {selectedGame === 'poe2' ? 'Path of Exile 2' : 'Path of Exile 1'} Ascendancy class with official artwork, top skills, and key defensive/offensive nodes.
             </p>
           </div>
 
@@ -102,33 +100,15 @@ export const AscendancyPickerView: React.FC<AscendancyPickerViewProps> = ({
 
       {/* Filters */}
       <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/70 space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search ascendancy, base class, skill (e.g. Spark, Boneshatter, Minion, Block)..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400"
-            />
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px] font-mono">
-            {(['All', 'S', 'A', 'B'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTierFilter(t)}
-                className={`px-2.5 py-1.5 rounded-xl border font-bold cursor-pointer ${
-                  tierFilter === t
-                    ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                {t === 'All' ? 'All Tiers' : `SSF ${t}-Tier`}
-              </button>
-            ))}
-          </div>
+        <div className="relative">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search ascendancy, base class, skill (e.g. Spark, Boneshatter, Minion, Block)..."
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+          />
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -157,35 +137,21 @@ export const AscendancyPickerView: React.FC<AscendancyPickerViewProps> = ({
             className="rounded-2xl border border-slate-800 bg-[#0d1220] overflow-hidden flex flex-col justify-between shadow-lg hover:border-amber-500/40 transition-colors"
           >
             <div>
-              {/* Official Ascendancy Artwork Banner */}
-              <div className="relative h-32 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/60 overflow-hidden border-b border-slate-800/80 flex items-center justify-center">
+              {/* Official Ascendancy Artwork Showcase */}
+              <div className="relative h-52 sm:h-56 bg-gradient-to-b from-slate-950 via-[#0e1424] to-[#0d1220] overflow-hidden border-b border-slate-800/80 flex items-center justify-center p-3">
                 <img
                   src={asc.artworkUrl}
                   alt={`${asc.name} (${asc.baseClass})`}
                   loading="lazy"
                   className={
                     selectedGame === 'poe1'
-                      ? 'w-full h-full object-cover object-top opacity-90'
-                      : 'h-24 w-24 object-contain drop-shadow-[0_0_18px_rgba(56,189,248,0.35)]'
+                      ? 'h-44 w-44 sm:h-48 sm:w-48 object-contain drop-shadow-[0_0_24px_rgba(245,158,11,0.28)]'
+                      : 'h-36 w-36 sm:h-40 sm:w-40 rounded-full object-cover object-top ring-2 ring-cyan-400/45 shadow-[0_0_24px_rgba(34,211,238,0.28)]'
                   }
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0d1220] via-transparent to-transparent" />
                 <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-950/85 border border-slate-700 text-slate-200">
+                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-slate-700 text-slate-200">
                     {asc.baseClass} · {asc.attribute}
-                  </span>
-                </div>
-                <div className="absolute top-2.5 right-2.5">
-                  <span
-                    className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
-                      asc.ssfTier === 'S'
-                        ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
-                        : asc.ssfTier === 'A'
-                        ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
-                        : 'bg-slate-800/90 border-slate-600 text-slate-300'
-                    }`}
-                  >
-                    SSF {asc.ssfTier}-Tier
                   </span>
                 </div>
               </div>
@@ -231,7 +197,7 @@ export const AscendancyPickerView: React.FC<AscendancyPickerViewProps> = ({
                 <div className="space-y-1">
                   <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1">
                     <Swords className="w-3 h-3 text-amber-400" />
-                    <span>Top SSF Skills</span>
+                    <span>Top Skills</span>
                   </div>
                   <div className="flex flex-wrap gap-1">
                     {asc.signatureSkills.map((sk) => (
