@@ -18,11 +18,20 @@ import {
   Layers,
   Sparkles,
   FileText,
-  AlertCircle
+  AlertCircle,
+  Share2,
+  Link2,
+  RotateCcw
 } from 'lucide-react';
 import type { UserAccount } from '../../types';
 import { fetchUserToolState, saveUserToolState, resolvePobUrl } from '../../services/cloudSync';
 import { decodePoBCode, parsePoBXml } from '../../utils/pobDecoder';
+import {
+  POE1_CLASSES,
+  encodePassiveTreeToPobCode,
+  encodePoeTreeUrl,
+  importPassiveTreeFromAny
+} from '../../utils/passiveTreeCodec';
 import { OfficialPassiveTreeCanvas } from '../profile/OfficialPassiveTreeCanvas';
 import { AtlasSkillTreePlanner } from '../maps/AtlasSkillTreePlanner';
 import type { CharacterGearSnapshot } from '../profile/CharacterPaperdollView';
@@ -123,15 +132,17 @@ function createStarterPassivePlan(game: 'poe1' | 'poe2'): PassiveTreePlanVersion
   return {
     id: makeId('tree'),
     game,
-    name: game === 'poe1' ? 'SSF Starter Passive Tree' : 'PoE 2 Passive Spec',
-    versionLabel: 'v1 • Level 85',
+    name: game === 'poe1' ? 'New Passive Tree' : 'PoE 2 Passive Spec',
+    versionLabel: '',
     className: game === 'poe1' ? 'Marauder' : 'Monk',
     allocatedHashes: [],
-    notes: 'Click any node on the canvas to allocate or unallocate it. Save a new version to compare trees side-by-side.',
+    notes: 'Pick your character class to begin from its starting node. Click any node to auto-path from your tree.',
     weaponSetNotes: game === 'poe2' ? 'Set 1 (12 pts): Clear / AoE • Set 2 (12 pts): Boss Curse & Exposure' : '',
     updatedAtIso: new Date().toISOString()
   };
 }
+
+const POE2_CLASSES = ['Monk', 'Sorceress', 'Witch', 'Ranger', 'Mercenary', 'Warrior', 'Huntress', 'Druid'] as const;
 
 function createStarterPoe2AtlasPlan(): Poe2AtlasPlanVersion {
   return {
@@ -182,6 +193,8 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
   const [selectedPassiveId, setSelectedPassiveId] = useState<string>('');
   const [comparePassiveId, setComparePassiveId] = useState<string>('');
   const [isPassiveMaximized, setIsPassiveMaximized] = useState<boolean>(false);
+  const [passiveImportInput, setPassiveImportInput] = useState<string>('');
+  const [passiveShareMessage, setPassiveShareMessage] = useState<string | null>(null);
 
   // ---------------- POE 2 ATLAS PLANNER STATE ----------------
   const [poe2AtlasPlans, setPoe2AtlasPlans] = useState<Poe2AtlasPlanVersion[]>(() => {
@@ -366,9 +379,83 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
   const handleCreatePassive = () => {
     const fresh = createStarterPassivePlan(selectedGame);
     fresh.name = `New ${selectedGame === 'poe2' ? 'PoE 2' : 'PoE 1'} Tree`;
-    fresh.versionLabel = 'v1 • Blank';
+    fresh.versionLabel = '';
     persistPassives([fresh, ...passivePlans]);
     setSelectedPassiveId(fresh.id);
+    setPassiveShareMessage(null);
+  };
+
+  const handleChangePassiveClass = (nextClass: string) => {
+    if (!activePassive || activePassive.className === nextClass) return;
+    if (activePassive.allocatedHashes.length > 0) {
+      const ok = window.confirm(
+        `Switching starting character to ${nextClass} will clear your ${activePassive.allocatedHashes.length} allocated nodes so you can path from ${nextClass}'s start. Continue?`
+      );
+      if (!ok) return;
+      handleUpdatePassive({ className: nextClass, allocatedHashes: [] });
+    } else {
+      handleUpdatePassive({ className: nextClass });
+    }
+  };
+
+  const handleCopyPassivePobCode = async () => {
+    if (!activePassive) return;
+    const code = encodePassiveTreeToPobCode(
+      activePassive.name,
+      activePassive.className,
+      activePassive.allocatedHashes
+    );
+    try {
+      await navigator.clipboard.writeText(code);
+      setPassiveShareMessage(
+        `Copied Path of Building export code (${activePassive.allocatedHashes.length} nodes, ${activePassive.className})! Paste into PoB → Import/Export Build → Import from Code.`
+      );
+    } catch {
+      window.prompt('Copy this Path of Building export code:', code);
+    }
+  };
+
+  const handleCopyPoeTreeUrl = async () => {
+    if (!activePassive) return;
+    const url = encodePoeTreeUrl(activePassive.className, activePassive.allocatedHashes);
+    try {
+      await navigator.clipboard.writeText(url);
+      setPassiveShareMessage(
+        `Copied official PoE Passive Tree URL (${activePassive.allocatedHashes.length} nodes, ${activePassive.className})! Works in Path of Building & pathofexile.com.`
+      );
+    } catch {
+      window.prompt('Copy this official PoE Passive Tree URL:', url);
+    }
+  };
+
+  const handleImportPassiveTree = async () => {
+    const raw = passiveImportInput.trim();
+    if (!raw) return;
+    setImporting(true);
+    setImportFeedback(null);
+    setPassiveShareMessage(null);
+    try {
+      const res = await importPassiveTreeFromAny(raw);
+      const imported: PassiveTreePlanVersion = {
+        id: makeId('tree'),
+        game: 'poe1',
+        name: res.name,
+        versionLabel: '',
+        className: res.className,
+        allocatedHashes: res.allocatedHashes,
+        notes: `Imported from ${res.sourceLabel} (${res.allocatedHashes.length} nodes).`,
+        weaponSetNotes: '',
+        updatedAtIso: new Date().toISOString()
+      };
+      persistPassives([imported, ...passivePlans]);
+      setSelectedPassiveId(imported.id);
+      setPassiveImportInput('');
+      setImportFeedback(`Imported ${res.allocatedHashes.length} passives (${res.className}) from ${res.sourceLabel}!`);
+    } catch (e: any) {
+      setImportFeedback(e?.message || 'Could not import passive tree.');
+    } finally {
+      setImporting(false);
+    }
   };
 
   const handleClonePassiveVersion = () => {
@@ -826,7 +913,7 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
               >
                 {gamePassivePlans.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} — {p.versionLabel} ({p.allocatedHashes.length} pts)
+                    {p.name}{p.versionLabel ? ` — ${p.versionLabel}` : ''} ({p.className}, {p.allocatedHashes.length} pts)
                   </option>
                 ))}
               </select>
@@ -893,8 +980,22 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
 
           {activePassive && (
             <div className="space-y-4">
-              {/* Editable Tree Metadata */}
-              <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/85 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+              {/* Editable Tree Metadata + Character Class Start Picker */}
+              <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/85 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                <label className="space-y-1 block">
+                  <span className="text-[10px] font-mono uppercase text-amber-400 font-bold">Starting Character</span>
+                  <select
+                    value={activePassive.className}
+                    onChange={(e) => handleChangePassiveClass(e.target.value)}
+                    className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-amber-500/45 text-amber-200 font-bold cursor-pointer"
+                  >
+                    {(selectedGame === 'poe1' ? POE1_CLASSES.map((c) => c.name) : [...POE2_CLASSES]).map((cls) => (
+                      <option key={cls} value={cls}>
+                        {cls}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label className="space-y-1 block">
                   <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Tree Name</span>
                   <input
@@ -910,7 +1011,8 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                     type="text"
                     value={activePassive.versionLabel}
                     onChange={(e) => handleUpdatePassive({ versionLabel: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 font-mono font-bold"
+                    placeholder="Optional (e.g. v1 League Start)"
+                    className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 placeholder-slate-500 font-mono font-bold"
                   />
                 </label>
                 <label className="space-y-1 block">
@@ -924,31 +1026,103 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                 </label>
                 <div className="flex items-end justify-between gap-2">
                   <div className="text-[11px] font-mono text-emerald-300 font-bold">
-                    {activePassive.allocatedHashes.length} Nodes Allocated
+                    {activePassive.allocatedHashes.length} pts
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDeletePassive(activePassive.id)}
-                    className="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Delete</span>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {activePassive.allocatedHashes.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm('Clear all allocated nodes on this tree?')) {
+                            handleUpdatePassive({ allocatedHashes: [] });
+                          }
+                        }}
+                        className="px-2 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        title="Clear all allocated nodes"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Clear</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePassive(activePassive.id)}
+                      className="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
                 </div>
               </div>
+
+              {/* PoB & Official PoE Tree Export / Import Share Bar (PoE 1) */}
+              {selectedGame === 'poe1' && (
+                <div className="p-3.5 rounded-2xl border border-indigo-500/30 bg-slate-900/85 space-y-2.5">
+                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-300 font-bold">
+                        Share &amp; PoB Sync:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyPassivePobCode}
+                        className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>Export PoB Code</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCopyPoeTreeUrl}
+                        className="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-amber-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Link2 className="w-3.5 h-3.5" />
+                        <span>Copy PoE Tree URL</span>
+                      </button>
+                    </div>
+
+                    <div className="flex flex-1 xl:max-w-lg items-center gap-2">
+                      <input
+                        type="text"
+                        value={passiveImportInput}
+                        onChange={(e) => setPassiveImportInput(e.target.value)}
+                        placeholder="Import PoB code, pobb.in link, or pathofexile.com/passive-skill-tree/..."
+                        className="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400"
+                      />
+                      <button
+                        type="button"
+                        disabled={importing || !passiveImportInput.trim()}
+                        onClick={handleImportPassiveTree}
+                        className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+                      >
+                        {importing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        <span>Import</span>
+                      </button>
+                    </div>
+                  </div>
+                  {passiveShareMessage && (
+                    <div className="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-300">
+                      {passiveShareMessage}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {selectedGame === 'poe1' ? (
                 <div className={isPassiveMaximized ? 'fixed inset-4 z-50 bg-slate-950 rounded-2xl p-2' : ''}>
                   <OfficialPassiveTreeCanvas
                     allocatedHashes={activePassive.allocatedHashes}
                     compareHashes={comparePassive?.allocatedHashes || []}
-                    compareName={comparePassive ? `${comparePassive.name} (${comparePassive.versionLabel})` : ''}
+                    compareName={comparePassive ? `${comparePassive.name}${comparePassive.versionLabel ? ` (${comparePassive.versionLabel})` : ''}` : ''}
                     allocatedCount={activePassive.allocatedHashes.length}
-                    characterName={`${activePassive.name} • ${activePassive.versionLabel}`}
+                    characterName={`${activePassive.name}${activePassive.versionLabel ? ` • ${activePassive.versionLabel}` : ''} (${activePassive.className})`}
                     className={isPassiveMaximized ? 'w-full h-full' : 'w-full h-[560px]'}
                     isMaximized={isPassiveMaximized}
                     onToggleMaximize={() => setIsPassiveMaximized((v) => !v)}
                     interactive
+                    selectedClass={activePassive.className}
+                    onAllocatedChange={(nextHashes) => handleUpdatePassive({ allocatedHashes: nextHashes })}
                     onToggleNode={handleTogglePassiveNode}
                   />
                 </div>

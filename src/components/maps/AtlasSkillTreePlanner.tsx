@@ -914,17 +914,30 @@ export const AtlasSkillTreePlanner: React.FC<AtlasSkillTreePlannerProps> = ({
     return best ? { node: best, sx, sy } : null;
   };
 
-  const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
-    e.preventDefault();
-    const rect = e.currentTarget.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    const factor = e.deltaY < 0 ? 1.18 : 0.85;
-    const nextZoom = Math.min(3.2, Math.max(0.08, zoom * factor));
-    const ratio = nextZoom / zoom;
-    setPan({ x: mx - (mx - pan.x) * ratio, y: my - (my - pan.y) * ratio });
-    setZoom(nextZoom);
-  };
+  const cameraRef = useRef<{ zoom: number; pan: { x: number; y: number } }>({ zoom: 0.22, pan: { x: 0, y: 0 } });
+  cameraRef.current = { zoom, pan };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onNativeWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const { zoom: curZoom, pan: curPan } = cameraRef.current;
+      const factor = e.deltaY < 0 ? 1.18 : 0.85;
+      const nextZoom = Math.min(3.2, Math.max(0.08, curZoom * factor));
+      const ratio = nextZoom / curZoom;
+      setPan({ x: mx - (mx - curPan.x) * ratio, y: my - (my - curPan.y) * ratio });
+      setZoom(nextZoom);
+    };
+    canvas.addEventListener('wheel', onNativeWheel, { passive: false });
+    return () => {
+      canvas.removeEventListener('wheel', onNativeWheel);
+    };
+  }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     try {
@@ -1223,7 +1236,6 @@ export const AtlasSkillTreePlanner: React.FC<AtlasSkillTreePlannerProps> = ({
 
       <canvas
         ref={canvasRef}
-        onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUpOrCancel}

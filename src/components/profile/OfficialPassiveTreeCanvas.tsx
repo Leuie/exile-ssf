@@ -115,7 +115,9 @@ export interface OfficialPassiveTreeCanvasProps {
   isMaximized?: boolean;
   onToggleMaximize?: () => void;
   interactive?: boolean;
+  selectedClass?: string;
   onToggleNode?: (nodeId: number) => void;
+  onAllocatedChange?: (nextHashes: number[]) => void;
 }
 
 const KIND_LABELS: Record<number, string> = {
@@ -139,7 +141,9 @@ export const OfficialPassiveTreeCanvas: React.FC<OfficialPassiveTreeCanvasProps>
   isMaximized = false,
   onToggleMaximize,
   interactive = false,
-  onToggleNode
+  selectedClass = '',
+  onToggleNode,
+  onAllocatedChange
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -158,6 +162,8 @@ export const OfficialPassiveTreeCanvas: React.FC<OfficialPassiveTreeCanvasProps>
   // Camera transform: world (x, y) -> screen (x * zoom + panX, y * zoom + panY)
   const [zoom, setZoom] = useState<number>(0.24);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const cameraRef = useRef<{ zoom: number; pan: { x: number; y: number } }>({ zoom: 0.24, pan: { x: 0, y: 0 } });
+  cameraRef.current = { zoom, pan };
   const dragRef = useRef<{ active: boolean; moved: boolean; startX: number; startY: number; origPanX: number; origPanY: number }>({
     active: false,
     moved: false,
@@ -744,13 +750,25 @@ export const OfficialPassiveTreeCanvas: React.FC<OfficialPassiveTreeCanvasProps>
       const drawNode = (nd: ParsedNode, isAlloc: boolean, isMatch: boolean) => {
         // Class Start Medallion
         if (nd.kind === 5) {
+          const isChosenClass =
+            Boolean(selectedClass) &&
+            nd.name.toLowerCase() === selectedClass.trim().toLowerCase();
+          if (isChosenClass) {
+            ctx.beginPath();
+            ctx.arc(nd.x, nd.y, 34, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+            ctx.fill();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+          }
           const classKey = CLASS_START_SPRITES[nd.name.toLowerCase()] || 'PSStartNodeBackgroundInactive';
           const drew = drawSpriteCentered(startSheet, classKey, nd.x, nd.y, 1.0);
           if (!drew) {
             ctx.beginPath();
             ctx.arc(nd.x, nd.y, 18, 0, Math.PI * 2);
             ctx.fillStyle = '#1e293b';
-            ctx.strokeStyle = '#94a3b8';
+            ctx.strokeStyle = isChosenClass ? '#f59e0b' : '#94a3b8';
             ctx.lineWidth = 2.4;
             ctx.fill();
             ctx.stroke();
@@ -869,22 +887,148 @@ export const OfficialPassiveTreeCanvas: React.FC<OfficialPassiveTreeCanvasProps>
     }
 
     ctx.restore();
-  }, [parsedGraph, allocatedSet, compareSet, isDiffMode, fallbackPoints, fallbackEdges, zoom, pan, matchingIds, isMaximized, spriteTick]);
+  }, [parsedGraph, allocatedSet, compareSet, isDiffMode, fallbackPoints, fallbackEdges, zoom, pan, matchingIds, isMaximized, spriteTick, selectedClass]);
 
-  const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
-    e.preventDefault();
-    const rect = e.currentTarget.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    const factor = e.deltaY < 0 ? 1.18 : 0.85;
-    const nextZoom = Math.min(3.2, Math.max(0.1, zoom * factor));
-    const scaleRatio = nextZoom / zoom;
+  // Adjacency map + chosen class start node for connected BFS allocation/pruning
+  const classStartAndAdj = useMemo(() => {
+    const adj = new Map<number, number[]>();
+    let startNode: ParsedNode | null = null;
+    if (!parsedGraph) return { adj, startNode };
+    const targetCls = selectedClass.trim().toLowerCase();
+    for (const nd of parsedGraph.nodes) {
+      if (nd.kind === 5 && targetCls && nd.name.toLowerCase() === targetCls) {
+        startNode = nd;
+      }
+    }
+    for (const edge of parsedGraph.edges) {
+      const na = edge.a;
+      const nb = edge.b;
+      if (!na || !nb || na.kind === 4 || nb.kind === 4) continue;
+      if (!adj.has(na.id)) adj.set(na.id, []);
+      if (!adj.has(nb.id)) adj.set(nb.id, []);
+      adj.get(na.id)!.push(nb.id);
+      adj.get(nb.id)!.push(na.id);
+    }
+    return { adj, startNode };
+  }, [parsedGraph, selectedClass]);
+
+  // Auto-center on chosen class start node when starting a blank interactive tree
+  useEffect(() => {
+    if (!interactive || !classStartAndAdj.startNode || allocatedHashes.length > 0) return;
+    const el = containerRef.current;
+    const w = el?.clientWidth || 640;
+    const h = el?.clientHeight || 520;
+    const targetZoom = 0.42;
+    setZoom(targetZoom);
     setPan({
-      x: mx - (mx - pan.x) * scaleRatio,
-      y: my - (my - pan.y) * scaleRatio
+      x: w / 2 - classStartAndAdj.startNode.x * targetZoom,
+      y: h / 2 - classStartAndAdj.startNode.y * targetZoom
     });
-    setZoom(nextZoom);
-  };
+  }, [interactive, classStartAndAdj.startNode, allocatedHashes.length]);
+
+  // Non-passive native wheel listener so zooming over the tree NEVER scrolls the page
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onNativeWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const { zoom: curZoom, pan: curPan } = cameraRef.current;
+      const factor = e.deltaY < 0 ? 1.18 : 0.85;
+      const nextZoom = Math.min(3.2, Math.max(0.1, curZoom * factor));
+      const scaleRatio = nextZoom / curZoom;
+      setPan({
+        x: mx - (mx - curPan.x) * scaleRatio,
+        y: my - (my - curPan.y) * scaleRatio
+      });
+      setZoom(nextZoom);
+    };
+    canvas.addEventListener('wheel', onNativeWheel, { passive: false });
+    return () => {
+      canvas.removeEventListener('wheel', onNativeWheel);
+    };
+  }, []);
+
+  const applyConnectedNodeToggle = useCallback(
+    (targetId: number) => {
+      if (!onAllocatedChange) {
+        onToggleNode?.(targetId);
+        return;
+      }
+      const { adj, startNode } = classStartAndAdj;
+      const next = new Set<number>(allocatedHashes);
+
+      // If no class start is selected/found, fall back to direct toggle
+      if (!startNode) {
+        if (next.has(targetId)) next.delete(targetId);
+        else next.add(targetId);
+        onAllocatedChange(Array.from(next));
+        return;
+      }
+
+      if (next.has(targetId)) {
+        // Remove node and prune any nodes no longer connected to startNode
+        next.delete(targetId);
+        const reachable = new Set<number>();
+        const queue: number[] = [startNode.id];
+        reachable.add(startNode.id);
+        while (queue.length > 0) {
+          const cur = queue.shift()!;
+          for (const nb of adj.get(cur) || []) {
+            if (!reachable.has(nb) && next.has(nb)) {
+              reachable.add(nb);
+              queue.push(nb);
+            }
+          }
+        }
+        reachable.delete(startNode.id);
+        onAllocatedChange(Array.from(reachable));
+        return;
+      }
+
+      // BFS shortest path from { startNode, ...allocated } to targetId
+      const roots = new Set<number>([startNode.id, ...next]);
+      const parent = new Map<number, number | null>();
+      const queue: number[] = [];
+      roots.forEach((r) => {
+        parent.set(r, null);
+        queue.push(r);
+      });
+
+      let found = false;
+      while (queue.length > 0) {
+        const cur = queue.shift()!;
+        if (cur === targetId) {
+          found = true;
+          break;
+        }
+        for (const nb of adj.get(cur) || []) {
+          if (!parent.has(nb)) {
+            parent.set(nb, cur);
+            queue.push(nb);
+          }
+        }
+      }
+
+      if (found) {
+        let cur: number | null = targetId;
+        while (cur !== null && !roots.has(cur)) {
+          next.add(cur);
+          cur = parent.get(cur) ?? null;
+        }
+        next.delete(startNode.id);
+        onAllocatedChange(Array.from(next));
+      } else {
+        // Ascendancy or disconnected island fallback
+        next.add(targetId);
+        onAllocatedChange(Array.from(next));
+      }
+    },
+    [allocatedHashes, classStartAndAdj, onAllocatedChange, onToggleNode]
+  );
 
   const findNodeAtClientPoint = (clientX: number, clientY: number, isTouch: boolean) => {
     if (!parsedGraph || !canvasRef.current) return null;
@@ -1003,10 +1147,10 @@ export const OfficialPassiveTreeCanvas: React.FC<OfficialPassiveTreeCanvasProps>
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
 
-    if (wasTap && interactive && onToggleNode) {
+    if (wasTap && interactive && (onAllocatedChange || onToggleNode)) {
       const hit = findNodeAtClientPoint(e.clientX, e.clientY, e.pointerType !== 'mouse');
       if (hit && hit.node.kind !== 5) {
-        onToggleNode(hit.node.id);
+        applyConnectedNodeToggle(hit.node.id);
         setHoveredNode({
           node: hit.node,
           allocated: !allocatedSet.has(hit.node.id),
@@ -1132,7 +1276,6 @@ export const OfficialPassiveTreeCanvas: React.FC<OfficialPassiveTreeCanvasProps>
 
       <canvas
         ref={canvasRef}
-        onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUpOrCancel}
