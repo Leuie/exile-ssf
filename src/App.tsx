@@ -9,8 +9,10 @@ import { cloudAuthLogout } from './services/cloudSync';
 import {
   resolveTabFromLocation,
   getInitialGameFromPath,
+  getExplicitGameFromPath,
   resolveCanonicalTab,
   getGameOverrideForTab,
+  hasGameSpecificPath,
   getPairedTabForGame,
   getPathForTab,
   getLabelForTab
@@ -370,9 +372,9 @@ export const App: React.FC = () => {
       const subTab = getInitialLeagueSubTab();
       setSelectedLeagueSubTab(subTab);
       const tab = getInitialActiveTab();
-      const gameOverride = getGameOverrideForTab(tab);
-      if (gameOverride) {
-        setSelectedGame(gameOverride);
+      const explicitGame = getExplicitGameFromPath(window.location.pathname) || getGameOverrideForTab(tab);
+      if (explicitGame) {
+        setSelectedGame(explicitGame);
       }
       if (tab === 'armory') {
         const target = getInitialArmoryTarget();
@@ -402,8 +404,9 @@ export const App: React.FC = () => {
     } catch {}
   };
 
-  const pushUrlForTab = (tab: string) => {
+  const pushUrlForTab = (tab: string, gameOverride?: 'poe1' | 'poe2') => {
     if (typeof window === 'undefined') return;
+    const effectiveGame = gameOverride ?? selectedGame;
     try {
       if (tab === 'single_league' || tab === 'private_league') {
         window.history.pushState({}, '', `/league/${selectedLeagueSessionId}`);
@@ -414,7 +417,7 @@ export const App: React.FC = () => {
           : '/armory';
         window.history.pushState({}, '', url);
       } else {
-        const staticPath = getPathForTab(tab, selectedGame);
+        const staticPath = getPathForTab(tab, effectiveGame);
         if (staticPath) {
           window.history.pushState({}, '', staticPath);
         }
@@ -425,6 +428,7 @@ export const App: React.FC = () => {
   const handleSelectTab = (tab: string) => {
     const resolvedTab = resolveCanonicalTab(tab, selectedGame);
     const gameOverride = getGameOverrideForTab(resolvedTab);
+    const nextGame = gameOverride ?? selectedGame;
     if (gameOverride && selectedGame !== gameOverride) {
       setSelectedGame(gameOverride);
     }
@@ -435,7 +439,7 @@ export const App: React.FC = () => {
     if (currentRoute) {
       setCurrentRoute('');
     }
-    pushUrlForTab(resolvedTab);
+    pushUrlForTab(resolvedTab, nextGame);
   };
 
   const handleGoBack = () => {
@@ -445,12 +449,12 @@ export const App: React.FC = () => {
       setSelectedGame(prevEntry.game);
       setActiveTab(prevEntry.tab);
       if (currentRoute) setCurrentRoute('');
-      pushUrlForTab(prevEntry.tab);
+      pushUrlForTab(prevEntry.tab, prevEntry.game);
       return;
     }
     setActiveTab('home');
     if (currentRoute) setCurrentRoute('');
-    pushUrlForTab('home');
+    pushUrlForTab('home', selectedGame);
   };
 
   const handleSelectGame = (game: 'poe1' | 'poe2') => {
@@ -463,7 +467,9 @@ export const App: React.FC = () => {
     const pairedTab = getPairedTabForGame(activeTab, game);
     if (pairedTab) {
       setActiveTab(pairedTab);
-      pushUrlForTab(pairedTab);
+      pushUrlForTab(pairedTab, game);
+    } else if (hasGameSpecificPath(activeTab)) {
+      pushUrlForTab(activeTab, game);
     }
   };
 

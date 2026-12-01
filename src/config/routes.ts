@@ -3,7 +3,9 @@ export type GameVersion = 'poe1' | 'poe2';
 export interface RouteDefinition {
   tabId: string;
   path: string;
+  poe2Path?: string;
   aliases?: string[];
+  poe2Aliases?: string[];
   label: string;
   poe2Label?: string;
   gameOverride?: GameVersion;
@@ -11,7 +13,7 @@ export interface RouteDefinition {
 
 /**
  * Single source of truth for static page routes, legacy aliases,
- * display labels, and game-locked pages across Exile SSF.
+ * display labels, and game-locked/game-numbered tool routes across Exile SSF.
  */
 export const ROUTE_DEFINITIONS: RouteDefinition[] = [
   {
@@ -63,20 +65,23 @@ export const ROUTE_DEFINITIONS: RouteDefinition[] = [
   },
   {
     tabId: 'wealth_analytics',
-    path: '/assets/analytics',
-    aliases: ['/wealth-analytics', '/wealth/analytics', '/wealth_analytics'],
+    path: '/assets1/analytics',
+    poe2Path: '/assets2/analytics',
+    aliases: ['/assets/analytics', '/wealth-analytics', '/wealth/analytics', '/wealth_analytics'],
     label: 'Wealth Analytics'
   },
   {
     tabId: 'asset_tracker',
-    path: '/assets',
-    aliases: ['/asset-tracker', '/farming', '/drops', '/wealth'],
+    path: '/assets1',
+    poe2Path: '/assets2',
+    aliases: ['/assets', '/asset-tracker', '/farming', '/drops', '/wealth'],
     label: 'Asset Tracker'
   },
   {
     tabId: 'map_tracker',
-    path: '/maps',
-    aliases: ['/map-tracker'],
+    path: '/maps1',
+    poe2Path: '/maps2',
+    aliases: ['/maps', '/map-tracker'],
     label: 'Map Tracker'
   },
   {
@@ -100,27 +105,32 @@ export const ROUTE_DEFINITIONS: RouteDefinition[] = [
   },
   {
     tabId: 'anoint_calculator',
-    path: '/anoint-calculator',
-    aliases: ['/anoint', '/instill', '/emotions-calculator'],
+    path: '/anoint-calculator1',
+    poe2Path: '/anoint-calculator2',
+    aliases: ['/anoint-calculator', '/anoint'],
+    poe2Aliases: ['/instill', '/emotions-calculator'],
     label: 'Anoint Calculator',
     poe2Label: 'Distilled Emotions Calculator'
   },
   {
     tabId: 'levelling_uniques',
-    path: '/levelling-uniques',
-    aliases: ['/leveling-uniques'],
+    path: '/levelling-uniques1',
+    poe2Path: '/levelling-uniques2',
+    aliases: ['/levelling-uniques', '/leveling-uniques'],
     label: 'Levelling Uniques'
   },
   {
     tabId: 'item_compare',
-    path: '/item-compare',
-    aliases: ['/compare'],
+    path: '/item-compare1',
+    poe2Path: '/item-compare2',
+    aliases: ['/item-compare', '/compare'],
     label: 'Compare Item & Upgrade'
   },
   {
     tabId: 'notes_whiteboard',
-    path: '/notes',
-    aliases: ['/whiteboard'],
+    path: '/notes1',
+    poe2Path: '/notes2',
+    aliases: ['/notes', '/whiteboard'],
     label: 'Notes & Whiteboard'
   },
   {
@@ -138,15 +148,15 @@ export const ROUTE_DEFINITIONS: RouteDefinition[] = [
   },
   {
     tabId: 'tattoos_runegrafts',
-    path: '/tattoos-runegrafts',
-    aliases: ['/tattoos', '/runegrafts', '/mechanics-helper'],
+    path: '/tattoos-runegrafts1',
+    aliases: ['/tattoos-runegrafts', '/tattoos', '/runegrafts', '/mechanics-helper'],
     label: 'Tattoos & Runegrafts',
     gameOverride: 'poe1'
   },
   {
     tabId: 'runes_sekhemas',
-    path: '/runes-sekhemas',
-    aliases: ['/runes'],
+    path: '/runes-sekhemas2',
+    aliases: ['/runes-sekhemas', '/runes'],
     label: 'Runes & Sekhemas',
     gameOverride: 'poe2'
   },
@@ -202,17 +212,23 @@ export const ROUTE_DEFINITIONS: RouteDefinition[] = [
   },
   {
     tabId: 'build_planner',
-    path: '/build-planner',
+    path: '/build-planner1',
+    poe2Path: '/build-planner2',
+    aliases: ['/build-planner'],
     label: 'Build Planner'
   },
   {
     tabId: 'passive_planner',
-    path: '/passive-planner',
+    path: '/passive-planner1',
+    poe2Path: '/passive-planner2',
+    aliases: ['/passive-planner'],
     label: 'Passive Tree Planner'
   },
   {
     tabId: 'atlas_planner',
-    path: '/atlas-planner',
+    path: '/atlas-planner1',
+    poe2Path: '/atlas-planner2',
+    aliases: ['/atlas-planner'],
     label: 'Atlas Tree Planner'
   },
   {
@@ -245,26 +261,44 @@ const DYNAMIC_TAB_LABELS: Record<string, { label: string; poe2Label?: string }> 
 
 const ROUTE_BY_TAB = new Map<string, RouteDefinition>();
 const ROUTE_BY_PATH = new Map<string, RouteDefinition>();
-
-for (const def of ROUTE_DEFINITIONS) {
-  ROUTE_BY_TAB.set(def.tabId, def);
-  ROUTE_BY_PATH.set(def.path.toLowerCase(), def);
-  if (def.aliases) {
-    for (const alias of def.aliases) {
-      ROUTE_BY_PATH.set(alias.toLowerCase(), def);
-    }
-  }
-}
-
-const POE2_PATH_HINTS = new Set([
+const POE2_EXPLICIT_PATHS = new Set<string>([
   '/poe2',
   '/poe2-hub',
   '/poe2-wiki',
-  '/poe2-db',
-  '/ascendancy2',
-  '/runes-sekhemas',
-  '/runes'
+  '/poe2-db'
 ]);
+const POE1_EXPLICIT_PATHS = new Set<string>();
+
+for (const def of ROUTE_DEFINITIONS) {
+  ROUTE_BY_TAB.set(def.tabId, def);
+  const normP1 = def.path.toLowerCase();
+  ROUTE_BY_PATH.set(normP1, def);
+  if (def.poe2Path) {
+    POE1_EXPLICIT_PATHS.add(normP1);
+    const normP2 = def.poe2Path.toLowerCase();
+    ROUTE_BY_PATH.set(normP2, def);
+    POE2_EXPLICIT_PATHS.add(normP2);
+  }
+  if (def.gameOverride === 'poe2') {
+    POE2_EXPLICIT_PATHS.add(normP1);
+  } else if (def.gameOverride === 'poe1') {
+    POE1_EXPLICIT_PATHS.add(normP1);
+  }
+  if (def.aliases) {
+    for (const alias of def.aliases) {
+      const normA = alias.toLowerCase();
+      ROUTE_BY_PATH.set(normA, def);
+      if (def.gameOverride === 'poe2') POE2_EXPLICIT_PATHS.add(normA);
+    }
+  }
+  if (def.poe2Aliases) {
+    for (const alias of def.poe2Aliases) {
+      const normA = alias.toLowerCase();
+      ROUTE_BY_PATH.set(normA, def);
+      POE2_EXPLICIT_PATHS.add(normA);
+    }
+  }
+}
 
 const GAME_PAIRED_TABS: Array<{ poe1: string; poe2: string }> = [
   { poe1: 'ascendancy1', poe2: 'ascendancy2' },
@@ -338,10 +372,17 @@ export function resolveTabFromLocation(pathname: string, hash = '', search = '')
 
 export function getInitialGameFromPath(pathname: string): GameVersion {
   const path = normalizePath(pathname);
-  if (POE2_PATH_HINTS.has(path)) return 'poe2';
+  if (POE2_EXPLICIT_PATHS.has(path)) return 'poe2';
   const def = ROUTE_BY_PATH.get(path);
   if (def?.gameOverride) return def.gameOverride;
   return 'poe1';
+}
+
+export function getExplicitGameFromPath(pathname: string): GameVersion | null {
+  const path = normalizePath(pathname);
+  if (POE2_EXPLICIT_PATHS.has(path)) return 'poe2';
+  if (POE1_EXPLICIT_PATHS.has(path)) return 'poe1';
+  return null;
 }
 
 export function resolveCanonicalTab(tabId: string, selectedGame: GameVersion): string {
@@ -358,6 +399,10 @@ export function getGameOverrideForTab(tabId: string): GameVersion | null {
   return ROUTE_BY_TAB.get(tabId)?.gameOverride ?? null;
 }
 
+export function hasGameSpecificPath(tabId: string): boolean {
+  return Boolean(ROUTE_BY_TAB.get(tabId)?.poe2Path);
+}
+
 export function getPairedTabForGame(activeTab: string, nextGame: GameVersion): string | null {
   for (const pair of GAME_PAIRED_TABS) {
     if (activeTab === pair.poe1 && nextGame === 'poe2') return pair.poe2;
@@ -372,7 +417,10 @@ export function getPathForTab(tabId: string, selectedGame: GameVersion = 'poe1')
   if (canonical === 'poe2_hub') return '/poe2';
   if (canonical === 'build_doctor' || canonical === 'build_ingest') return '/builds';
   if (canonical === 'manifesto') return '/';
-  return ROUTE_BY_TAB.get(canonical)?.path ?? null;
+  const def = ROUTE_BY_TAB.get(canonical);
+  if (!def) return null;
+  if (selectedGame === 'poe2' && def.poe2Path) return def.poe2Path;
+  return def.path;
 }
 
 export function getLabelForTab(tabId: string, selectedGame: GameVersion = 'poe1'): string {

@@ -55,6 +55,13 @@ describe('routes.ts — Centralized Route Resolution & Integrity', () => {
 
       assert.ok(def.label.trim().length > 0, `Route label must be non-empty for ${def.tabId}`);
 
+      if (def.poe2Path) {
+        assert.ok(def.poe2Path.startsWith('/'), `poe2Path must start with /: ${def.poe2Path}`);
+        const normP2 = def.poe2Path.toLowerCase();
+        assert.ok(!paths.has(normP2), `poe2Path collides with existing path/alias: ${def.poe2Path}`);
+        paths.add(normP2);
+      }
+
       if (def.aliases) {
         for (const alias of def.aliases) {
           assert.ok(alias.startsWith('/'), `Alias must start with /: ${alias}`);
@@ -63,16 +70,37 @@ describe('routes.ts — Centralized Route Resolution & Integrity', () => {
           paths.add(normAlias);
         }
       }
+
+      if (def.poe2Aliases) {
+        for (const alias of def.poe2Aliases) {
+          assert.ok(alias.startsWith('/'), `poe2Alias must start with /: ${alias}`);
+          const normAlias = alias.toLowerCase();
+          assert.ok(!paths.has(normAlias), `poe2Alias collides with existing path/alias: ${alias}`);
+          paths.add(normAlias);
+        }
+      }
     }
   });
 
-  it('resolves every canonical path and alias back to its tabId', () => {
+  it('resolves every canonical path, poe2Path, and alias back to its tabId', () => {
     for (const def of ROUTE_DEFINITIONS) {
       assert.equal(resolveTabFromLocation(def.path), def.tabId);
-      assert.equal(getPathForTab(def.tabId), def.path);
+      assert.equal(getPathForTab(def.tabId, 'poe1'), def.path);
+      if (def.poe2Path) {
+        assert.equal(resolveTabFromLocation(def.poe2Path), def.tabId);
+        assert.equal(getPathForTab(def.tabId, 'poe2'), def.poe2Path);
+        assert.equal(getInitialGameFromPath(def.poe2Path), 'poe2');
+        assert.equal(getInitialGameFromPath(def.path), 'poe1');
+      }
       if (def.aliases) {
         for (const alias of def.aliases) {
           assert.equal(resolveTabFromLocation(alias), def.tabId);
+        }
+      }
+      if (def.poe2Aliases) {
+        for (const alias of def.poe2Aliases) {
+          assert.equal(resolveTabFromLocation(alias), def.tabId);
+          assert.equal(getInitialGameFromPath(alias), 'poe2');
         }
       }
     }
