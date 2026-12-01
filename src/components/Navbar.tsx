@@ -212,7 +212,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         icon: Droplets,
         badge: 'NEW'
       },
-      { id: 'levelling_uniques', label: 'Levelling Uniques', icon: Sparkles, badge: 'NEW' },
       { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
       {
         id: 'mechanics_helper',
@@ -241,6 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     () =>
       [
         { id: 'asset_tracker', label: 'Asset Tracker', icon: Package, badge: 'NEW' },
+        { id: 'levelling_uniques', label: 'Levelling Uniques', icon: Sparkles, badge: 'NEW' },
         { id: 'map_tracker', label: 'Map Tracker', icon: Compass, badge: 'NEW' }
       ].sort((a, b) => a.label.localeCompare(b.label)),
     []
