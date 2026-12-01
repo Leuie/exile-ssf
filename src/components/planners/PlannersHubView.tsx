@@ -36,6 +36,14 @@ import { AtlasSkillTreePlanner } from '../maps/AtlasSkillTreePlanner';
 import { Poe2AtlasCanvas } from '../maps/Poe2AtlasCanvas';
 import { Poe2SpiritGemPlanner } from './Poe2SpiritGemPlanner';
 import { Poe1GemBrowser } from './Poe1GemBrowser';
+import {
+  BuildPaperdollEditor,
+  encodePlannedBuildToPobCode,
+  extractPaperdollAndGemsFromPob,
+  type PlannedItemSlot,
+  type PlannedPaperdollSlotKey,
+  type PlannedGemGroup
+} from './BuildPaperdollEditor';
 import type { CharacterGearSnapshot } from '../profile/CharacterPaperdollView';
 
 export type PlannerMode = 'build' | 'passive' | 'atlas';
@@ -62,6 +70,8 @@ interface BuildPlanVersion {
   offensesPlan: string;
   pobUrl: string;
   notes: string;
+  paperdoll?: Partial<Record<PlannedPaperdollSlotKey, PlannedItemSlot>>;
+  gemGroups?: PlannedGemGroup[];
   updatedAtIso: string;
 }
 
@@ -434,12 +444,13 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
         code = res.code;
       }
       const parsed = parsePoBXml(decodePoBCode(code));
+      const { paperdoll, gemGroups } = extractPaperdollAndGemsFromPob(parsed);
       const imported: BuildPlanVersion = {
         id: makeId('build'),
         game: selectedGame,
         name: parsed.characterName || `${parsed.ascendClassName || parsed.className} Plan`,
         versionLabel: 'v1 • Imported PoB',
-        className: parsed.className || 'Witch',
+        className: parsed.className || (selectedGame === 'poe2' ? 'Sorceress' : 'Witch'),
         ascendancy: parsed.ascendClassName || '',
         mainSkill: parsed.mainSkillName || 'Imported Main Skill',
         linkSetup: parsed.skillGroups?.[0]?.gems?.map((g) => g.name).join(' + ') || '',
@@ -448,16 +459,74 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
         offensesPlan: `DPS ${Math.round(parsed.stats.totalDPS || 0).toLocaleString()} | Keystones: ${parsed.keystones.slice(0, 4).join(', ') || 'None'}`,
         pobUrl: /^https?:\/\//i.test(raw) ? raw : '',
         notes: `Imported from PoB on ${new Date().toLocaleDateString()}.`,
+        paperdoll,
+        gemGroups,
         updatedAtIso: new Date().toISOString()
       };
       persistBuilds([imported, ...buildPlans]);
       setSelectedBuildId(imported.id);
       setImportInput('');
-      setImportFeedback(`Imported "${imported.name}" into Build Planner!`);
+      setImportFeedback(
+        `Imported "${imported.name}" (${Object.keys(paperdoll).length} gear slots, ${gemGroups.length} skill groups)!`
+      );
     } catch (e: any) {
       setImportFeedback(e?.message || 'Could not parse PoB code or pobb.in link.');
     } finally {
       setImporting(false);
+    }
+  };
+
+  const handleCopyBuildPobCode = () => {
+    if (!activeBuild) return;
+    try {
+      const code = encodePlannedBuildToPobCode({
+        game: activeBuild.game,
+        name: activeBuild.name,
+        className: activeBuild.className,
+        ascendancy: activeBuild.ascendancy,
+        paperdoll: activeBuild.paperdoll || {},
+        gemGroups: activeBuild.gemGroups || [],
+        notes: activeBuild.notes
+      });
+      navigator.clipboard?.writeText(code).catch(() => {});
+      setImportFeedback(`Copied Path of Building export code for "${activeBuild.name}" to clipboard!`);
+    } catch {
+      setImportFeedback('Could not generate PoB export code.');
+    }
+  };
+
+  const handleExportBuildJsonFile = () => {
+    if (!activeBuild) return;
+    const blob = new Blob([JSON.stringify(activeBuild, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const safeName = (activeBuild.name || 'exile-build').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    a.download = `${safeName}.exilebuild.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setImportFeedback(`Downloaded ${safeName}.exilebuild.json!`);
+  };
+
+  const handleImportBuildJsonFile = async (file: File) => {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== 'object' || !parsed.name) {
+        throw new Error('Invalid .exilebuild.json file.');
+      }
+      const imported: BuildPlanVersion = {
+        ...createStarterBuildPlan(selectedGame),
+        ...parsed,
+        id: makeId('build'),
+        game: parsed.game === 'poe2' || parsed.game === 'poe1' ? parsed.game : selectedGame,
+        updatedAtIso: new Date().toISOString()
+      };
+      persistBuilds([imported, ...buildPlans]);
+      setSelectedBuildId(imported.id);
+      setImportFeedback(`Imported build file "${imported.name}"!`);
+    } catch (e: any) {
+      setImportFeedback(e?.message || 'Could not read build file.');
     }
   };
 
@@ -968,6 +1037,21 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                       className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
                     />
                   </label>
+                  {/* Interactive Gear Paperdoll, Active/Reservation Gems & PoB/File Export */}
+                  <BuildPaperdollEditor
+                    game={selectedGame}
+                    buildName={activeBuild.name}
+                    className={activeBuild.className}
+                    ascendancy={activeBuild.ascendancy}
+                    notes={activeBuild.notes}
+                    paperdoll={activeBuild.paperdoll || {}}
+                    gemGroups={activeBuild.gemGroups || []}
+                    onChangePaperdoll={(next) => handleUpdateBuild({ paperdoll: next })}
+                    onChangeGemGroups={(next) => handleUpdateBuild({ gemGroups: next })}
+                    onCopyPobCode={handleCopyBuildPobCode}
+                    onExportJsonFile={handleExportBuildJsonFile}
+                    onImportJsonFile={handleImportBuildJsonFile}
+                  />
                 </div>
               </div>
             ) : (

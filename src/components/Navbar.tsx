@@ -192,12 +192,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         badge: 'NEW'
       },
       { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
-      {
-        id: selectedGame === 'poe2' ? 'runes_sekhemas' : 'tattoos_runegrafts',
-        label: selectedGame === 'poe2' ? 'Runes & Sekhemas' : 'Tattoos & Runegrafts',
-        icon: Sparkles,
-        badge: 'NEW'
-      },
       { id: 'tool_setup', label: 'Tool Setup & Sync', icon: Sliders, badge: 'Sync' }
     ];
     return items.sort((a, b) => a.label.localeCompare(b.label));
@@ -219,7 +213,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     () =>
       [
         { id: 'asset_tracker', label: 'Asset Tracker', icon: Package, badge: 'NEW' },
-        { id: 'levelling_uniques', label: 'Levelling Uniques', icon: Sparkles, badge: 'NEW' },
         { id: 'map_tracker', label: 'Map Tracker', icon: Compass, badge: 'NEW' }
       ].sort((a, b) => a.label.localeCompare(b.label)),
     []
@@ -238,6 +231,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           id: 'campaign',
           label: selectedGame === 'poe2' ? 'Acts 1–3 Campaign' : 'Acts 1–10 Campaign',
           icon: BookOpen
+        },
+        {
+          id: 'levelling_uniques',
+          label: 'Levelling Uniques',
+          icon: Sparkles
         },
         {
           id: 'labyrinth',
@@ -277,6 +275,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           label: 'Regex Studio',
           icon: Filter,
           badge: selectedGame === 'poe2' ? 'poe2.re' : 'poe.re'
+        },
+        {
+          id: selectedGame === 'poe2' ? 'runes_sekhemas' : 'tattoos_runegrafts',
+          label: selectedGame === 'poe2' ? 'Runes & Sekhemas' : 'Tattoos & Runegrafts',
+          icon: Sparkles
         },
         {
           id: 'vendor_recipes',
