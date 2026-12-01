@@ -19,13 +19,27 @@ export interface SiteChangelogRelease {
 
 export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
+    id: 'rel-2026-12-01-poe2-official-art-atlas-canvas',
+    version: 'v3.56.0',
+    title: 'Official GGG Full-Art Interactive PoE 2 Atlas Skill Tree Canvas (All 823 Nodes & 168 Official Art Assets)',
+    dateEst: 'Dec 1, 2026 • 2:20 PM EST',
+    isMajor: true,
+    tier: 'major',
+    badge: 'Latest Release',
+    summary: 'Replaced the placeholder PoE 2 Atlas sliders with a full-width, official GGG-accurate HTML5 interactive canvas extracted straight from the live PoE 2 game client — featuring all 823 nodes, curved orbit pathing, official node icons, ornate active/inactive frames, mastery emblems, subtree illustrations, and dark atlas backdrops.',
+    changes: [
+      { tag: 'Added', text: 'Full-Art PoE 2 Interactive Atlas Canvas (/atlas-planner in PoE 2 mode): renders official GGG node icons, small/notable/keystone frames, mastery center icons, circular starting emblems, group wheel backdrops, and full subtree illustrations across Atlas (375 nodes), Breach (33), Delirium (32), Ritual (37), Expedition (25), Abyss (36), Temple (37), and Genesis Tree (248).' },
+      { tag: 'Added', text: 'Exact Official Pathing & Shortest-Path Auto-Allocation: hover any node to preview the shortest path and point cost before clicking, click to allocate up to each tree cap, and click allocated nodes to refund with automatic orphan pruning.' },
+      { tag: 'Added', text: 'Cross-Tree Search Badges, Live Stat Totalizer & Shareable Codes: search across all 8 PoE 2 trees at once with match badges, inspect summed modifiers for the active tree or all trees combined, and export/import compact share codes with cloud-synced versions.' }
+    ]
+  },
+  {
     id: 'rel-2026-12-01-planners-levelling-uniques-runes-runegrafts-speed',
     version: 'v3.55.0',
     title: 'Planners Suite, Levelling Uniques (125 Items), All 140 PoE 2 Runes & 31 PoE 1 Runegrafts, Quick Resume Bar & Faster Load Speed',
     dateEst: 'Dec 1, 2026 • 5:35 AM EST',
     isMajor: true,
     tier: 'major',
-    badge: 'Latest Release',
     summary: 'Added a full Planners suite (Build, Passive Tree, and Atlas Tree Planners), a 125-item Levelling Uniques tracker with official artwork, all 140 PoE 2 Runes with 9 category filters, all 31 PoE 1 Runegrafts, unique routes for every tool, a signed-in Quick Resume bar on Home, and a major speed upgrade that cuts initial page JavaScript size.',
     changes: [
       { tag: 'Added', text: 'New Planners Hub under Tools: Build Planner (/build-planner), Passive Tree Planner (/passive-planner) with connected pathfinding plus PoB and PoE tree URL import/export, and Atlas Tree Planner (/atlas-planner) with all 9 PoE 2 content trees (Atlas, Breach, Delirium, Ritual, Expedition, Abyss, Temple, Genesis Tree, and Atlas Masters).' },

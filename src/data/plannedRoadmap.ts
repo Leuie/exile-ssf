@@ -44,11 +44,12 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
   {
     id: 'rm-poe2-interactive-atlas-canvas',
     category: 'Deeper Character & Build Tools',
-    title: 'PoE 2 Interactive 9-Tree Atlas Node Canvas',
+    title: 'PoE 2 Interactive Official-Art Atlas Node Canvas',
     description:
-      'Add clickable node graphs for all 9 PoE 2 endgame trees (Atlas, Breach, Delirium, Ritual, Expedition, Abyss, Temple, Genesis Tree, and Atlas Masters) with point caps and shareable tree codes.',
+      'Full interactive HTML5 canvas with official GGG node icons, ornate frames, mastery center emblems, full subtree illustrations, curved orbit pathing, shortest-path auto-allocation, stat totalizer, and shareable codes across Atlas, Breach, Delirium, Ritual, Expedition, Abyss, Temple, and Genesis Tree.',
     scope: 'PoE 2',
-    status: 'planned'
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.56.0'
   },
   {
     id: 'rm-poe2-waystone-citadel-tracker',

@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   ROUTE_DEFINITIONS,
   resolveTabFromLocation,
@@ -155,5 +157,62 @@ describe('Data Integrity — Levelling Uniques, Runes, Runegrafts & Ascendancies
       POE2_ASCENDANCIES.map((a) => ({ id: a.id, name: a.name, url: a.artworkUrl })),
       17
     );
+  });
+
+  it('validates official PoE 2 Atlas Tree JSON graph, reachability, and all WebP art assets on disk', () => {
+    const jsonPath = path.resolve('public/data/poe2-atlastree.json');
+    assert.ok(fs.existsSync(jsonPath), 'public/data/poe2-atlastree.json must exist');
+    const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+    assert.ok(Array.isArray(data.treeOrder) && data.treeOrder.length >= 8, 'Expected at least 8 PoE 2 Atlas trees');
+
+    const assertAssetExists = (relUrl: string, label: string) => {
+      assert.ok(relUrl && relUrl.startsWith('/assets/poe2-atlas/'), `${label}: expected /assets/poe2-atlas/ URL, got "${relUrl}"`);
+      const diskPath = path.resolve('public', relUrl.slice(1));
+      assert.ok(fs.existsSync(diskPath) && fs.statSync(diskPath).size > 0, `${label}: missing art file ${diskPath}`);
+    };
+
+    assertAssetExists(data.art.background, 'Atlas background');
+    assertAssetExists(data.art.frames.small.active, 'Small active frame');
+    assertAssetExists(data.art.frames.notable.active, 'Notable active frame');
+    assertAssetExists(data.art.frames.keystone.active, 'Keystone active frame');
+    assertAssetExists(data.art.groupBg.large, 'Large group backdrop');
+
+    for (const key of data.treeOrder) {
+      const tree = data.trees[key];
+      assert.ok(tree, `Missing tree payload for ${key}`);
+      assert.ok(tree.nodes.length >= 20, `${key}: expected >= 20 nodes, got ${tree.nodes.length}`);
+      assert.ok(tree.edges.length >= 20, `${key}: expected >= 20 edges, got ${tree.edges.length}`);
+      assertAssetExists(tree.emblem, `${key} emblem`);
+      assertAssetExists(tree.bgArt, `${key} bgArt`);
+
+      // Verify reachability of all non-mastery nodes from rootIds
+      const adj = new Map<number, number[]>();
+      for (const [a, b] of tree.edges) {
+        if (!adj.has(a)) adj.set(a, []);
+        if (!adj.has(b)) adj.set(b, []);
+        adj.get(a)!.push(b);
+        adj.get(b)!.push(a);
+      }
+      const vis = new Set<number>(tree.rootIds);
+      const q = [...tree.rootIds];
+      while (q.length) {
+        const cur = q.shift()!;
+        for (const nxt of adj.get(cur) || []) {
+          if (!vis.has(nxt)) {
+            vis.add(nxt);
+            q.push(nxt);
+          }
+        }
+      }
+      for (const nd of tree.nodes) {
+        const [id, , , kind, , , iconUrl] = nd;
+        if (kind !== 4) {
+          assert.ok(vis.has(id), `${key}: node ${id} is not reachable from rootIds`);
+        }
+        if (iconUrl) {
+          assertAssetExists(iconUrl, `${key} node ${id} icon`);
+        }
+      }
+    }
   });
 });

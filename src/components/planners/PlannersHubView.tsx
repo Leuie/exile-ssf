@@ -9,7 +9,6 @@ import {
   Plus,
   Copy,
   Trash2,
-  Save,
   Cloud,
   Download,
   Upload,
@@ -34,6 +33,7 @@ import {
 } from '../../utils/passiveTreeCodec';
 import { OfficialPassiveTreeCanvas } from '../profile/OfficialPassiveTreeCanvas';
 import { AtlasSkillTreePlanner } from '../maps/AtlasSkillTreePlanner';
+import { Poe2AtlasCanvas } from '../maps/Poe2AtlasCanvas';
 import type { CharacterGearSnapshot } from '../profile/CharacterPaperdollView';
 
 export type PlannerMode = 'build' | 'passive' | 'atlas';
@@ -115,6 +115,7 @@ interface Poe2AtlasPlanVersion {
   name: string;
   versionLabel: string;
   trees: Record<Poe2AtlasTreeKey, Poe2AtlasSubTreeState>;
+  allocatedNodeIds: Record<string, number[]>;
   tabletStrategy: string;
   notes: string;
   updatedAtIso: string;
@@ -210,11 +211,20 @@ function normalizePoe2AtlasPlan(raw: any): Poe2AtlasPlanVersion {
     if (typeof raw?.expeditionPoints === 'number') trees.expedition.points = raw.expeditionPoints;
     if (typeof raw?.bossPoints === 'number') trees.masters.points = raw.bossPoints;
   }
+  const incomingAlloc =
+    raw?.allocatedNodeIds && typeof raw.allocatedNodeIds === 'object' ? raw.allocatedNodeIds : {};
+  const allocatedNodeIds: Record<string, number[]> = {};
+  for (const [k, v] of Object.entries(incomingAlloc)) {
+    if (Array.isArray(v)) {
+      allocatedNodeIds[k] = v.map(Number).filter(Number.isFinite);
+    }
+  }
   return {
     id: String(raw?.id || makeId('p2atlas')),
     name: String(raw?.name || 'SSF Waystone & Content Trees'),
     versionLabel: String(raw?.versionLabel || ''),
     trees,
+    allocatedNodeIds,
     tabletStrategy: String(raw?.tabletStrategy || ''),
     notes: String(raw?.notes || ''),
     updatedAtIso: String(raw?.updatedAtIso || new Date().toISOString())
@@ -227,8 +237,9 @@ function createStarterPoe2AtlasPlan(): Poe2AtlasPlanVersion {
     name: 'SSF Waystone & Content Trees',
     versionLabel: 'v1 • League Start',
     trees: buildDefaultPoe2Trees(),
+    allocatedNodeIds: {},
     tabletStrategy: 'Overlap 3 Precursor Towers with +Quantity of Waystones & +Rare Monsters before running Irradiated/Corrupted T15s.',
-    notes: 'Clone this version once you unlock full 8/8 points across Breach, Delirium, Ritual, Expedition, Abyss, Temple, Genesis Tree, and Atlas Masters.',
+    notes: 'Clone this version once you unlock full 8/8 points across Breach, Delirium, Ritual, Expedition, Abyss, Temple, and Genesis Tree.',
     updatedAtIso: new Date().toISOString()
   };
 }
@@ -274,7 +285,6 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
     return local.length > 0 ? local : [createStarterPoe2AtlasPlan()];
   });
   const [selectedPoe2AtlasId, setSelectedPoe2AtlasId] = useState<string>('');
-  const [selectedPoe2TreeKey, setSelectedPoe2TreeKey] = useState<Poe2AtlasTreeKey>('atlas');
 
   // Hydrate all 3 planner stores from D1 Cloud Sync when signed in
   useEffect(() => {
@@ -1232,202 +1242,126 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
               userHandle={userAccount?.displayName}
             />
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <aside className="lg:col-span-4 p-4 rounded-2xl border border-slate-800 bg-slate-900/85 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-cinzel font-bold text-white flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-cyan-400" />
-                    <span>PoE 2 Atlas Versions ({poe2AtlasPlans.length})</span>
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={handleCreatePoe2Atlas}
-                    className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>New</span>
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {poe2AtlasPlans.map((plan) => (
-                    <div
-                      key={plan.id}
-                      onClick={() => setSelectedPoe2AtlasId(plan.id)}
-                      className={`p-3 rounded-xl border cursor-pointer transition-all space-y-1 ${
-                        activePoe2Atlas?.id === plan.id
-                          ? 'bg-cyan-600/20 border-cyan-400/60 text-white'
-                          : 'bg-slate-950/75 border-slate-800 text-slate-300 hover:border-slate-600'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold truncate">{plan.name}</span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeletePoe2Atlas(plan.id);
-                          }}
-                          className="text-slate-500 hover:text-rose-400 p-1 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <div className="text-[10px] font-mono text-cyan-300">{plan.versionLabel}</div>
-                    </div>
-                  ))}
-                </div>
-              </aside>
-
-              <section className="lg:col-span-8">
-                {activePoe2Atlas && (
-                  <div className="p-5 sm:p-6 rounded-2xl border border-slate-800 bg-slate-900/85 space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                      <div className="text-xs font-mono text-cyan-300 flex items-center gap-2">
-                        <Save className="w-4 h-4" />
-                        <span>PoE 2 Core Atlas &amp; Mechanic Trees (Cloud Synced)</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleClonePoe2Atlas}
-                        className="px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Save as New Version</span>
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <label className="space-y-1 block">
-                        <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Strategy Name</span>
-                        <input
-                          type="text"
-                          value={activePoe2Atlas.name}
-                          onChange={(e) => handleUpdatePoe2Atlas({ name: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold"
-                        />
-                      </label>
-                      <label className="space-y-1 block">
-                        <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Version Tag</span>
-                        <input
-                          type="text"
-                          value={activePoe2Atlas.versionLabel}
-                          onChange={(e) => handleUpdatePoe2Atlas({ versionLabel: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300 font-mono font-bold"
-                        />
-                      </label>
-                    </div>
-
-                    {/* 9 PoE 2 Content Trees Selector + Active Tree Editor */}
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                      {/* Left: 9 Content Trees (Matches In-Game Order) */}
-                      <div className="md:col-span-5 rounded-xl border border-slate-800 bg-slate-950/90 p-2 space-y-1">
-                        {POE2_ATLAS_TREES.map((tree) => {
-                          const state = activePoe2Atlas.trees[tree.key];
-                          const isSel = selectedPoe2TreeKey === tree.key;
-                          return (
-                            <button
-                              key={tree.key}
-                              type="button"
-                              onClick={() => setSelectedPoe2TreeKey(tree.key)}
-                              className={`w-full px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
-                                isSel
-                                  ? 'bg-indigo-600/25 border-indigo-400/60 text-white shadow-sm'
-                                  : 'bg-slate-900/60 border-transparent text-slate-300 hover:bg-slate-900 hover:text-white'
-                              }`}
-                            >
-                              <span className="flex items-center gap-2.5 min-w-0">
-                                <span
-                                  className={`w-6 h-6 rounded-full border text-[10px] font-mono font-bold flex items-center justify-center shrink-0 ${tree.accent}`}
-                                >
-                                  {tree.label.slice(0, 1)}
-                                </span>
-                                <span className="text-xs font-bold truncate">{tree.label}</span>
-                              </span>
-                              <span className="text-[11px] font-mono font-bold text-amber-300 shrink-0">
-                                {state?.points ?? 0}/{tree.maxPoints}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Right: Selected Content Tree Editor */}
-                      {(() => {
-                        const meta = POE2_ATLAS_TREES.find((t) => t.key === selectedPoe2TreeKey) || POE2_ATLAS_TREES[0];
-                        const cur = activePoe2Atlas.trees[meta.key];
-                        const updateSubTree = (patch: Partial<Poe2AtlasSubTreeState>) => {
-                          handleUpdatePoe2Atlas({
-                            trees: {
-                              ...activePoe2Atlas.trees,
-                              [meta.key]: { ...cur, ...patch }
-                            }
-                          });
-                        };
+            <div className="space-y-4">
+              {/* Compact Version & Strategy Bar above the Full-Width Official PoE 2 Atlas Canvas */}
+              <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/85 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-cinzel font-bold text-white flex items-center gap-1.5">
+                      <FileText className="w-4 h-4 text-cyan-400" />
+                      <span>PoE 2 Atlas Versions ({poe2AtlasPlans.length})</span>
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {poe2AtlasPlans.map((plan) => {
+                        const isSel = activePoe2Atlas?.id === plan.id;
+                        const totalPts = Object.values(plan.allocatedNodeIds || {}).reduce(
+                          (acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0),
+                          0
+                        );
                         return (
-                          <div className="md:col-span-7 p-4 rounded-xl border border-slate-800 bg-slate-950/75 space-y-3.5 text-xs">
-                            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                              <div className="flex items-center gap-2">
-                                <span className={`w-7 h-7 rounded-full border text-xs font-mono font-bold flex items-center justify-center ${meta.accent}`}>
-                                  {meta.label.slice(0, 1)}
-                                </span>
-                                <div>
-                                  <h3 className="font-cinzel font-bold text-base text-white">{meta.label} Tree</h3>
-                                  <div className="text-[10px] font-mono text-slate-400">
-                                    Max {meta.maxPoints} Atlas Skill Points
-                                  </div>
-                                </div>
-                              </div>
-                              <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono font-bold text-amber-300">
-                                {cur.points} / {meta.maxPoints} pts
-                              </span>
-                            </div>
-
-                            <label className="space-y-1.5 block">
-                              <div className="flex items-center justify-between text-[10px] font-mono uppercase text-slate-400 font-bold">
-                                <span>Allocated Points</span>
-                                <span className="text-amber-300">{cur.points} / {meta.maxPoints}</span>
-                              </div>
-                              <input
-                                type="range"
-                                min={0}
-                                max={meta.maxPoints}
-                                value={cur.points}
-                                onChange={(e) => updateSubTree({ points: Number(e.target.value) })}
-                                className="w-full accent-amber-400 cursor-pointer"
-                              />
-                            </label>
-
-                            <label className="space-y-1 block">
-                              <span className="text-[10px] font-mono uppercase text-cyan-300 font-bold">
-                                Target Keystones &amp; Notables ({meta.label})
-                              </span>
-                              <textarea
-                                rows={3}
-                                value={cur.keyNotables}
-                                onChange={(e) => updateSubTree({ keyNotables: e.target.value })}
-                                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100"
-                              />
-                            </label>
-
-                            <label className="space-y-1 block">
-                              <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">
-                                {meta.label} Farming Strategy &amp; Notes
-                              </span>
-                              <textarea
-                                rows={3}
-                                value={cur.notes}
-                                onChange={(e) => updateSubTree({ notes: e.target.value })}
-                                placeholder={`Add your ${meta.label} SSF strategy, tablet combos, or boss unlocks...`}
-                                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 placeholder-slate-500"
-                              />
-                            </label>
+                          <div
+                            key={plan.id}
+                            onClick={() => setSelectedPoe2AtlasId(plan.id)}
+                            className={`px-2.5 py-1 rounded-xl border text-xs flex items-center gap-2 cursor-pointer transition-all ${
+                              isSel
+                                ? 'bg-cyan-600/20 border-cyan-400/60 text-white font-bold'
+                                : 'bg-slate-950/75 border-slate-800 text-slate-300 hover:border-slate-600'
+                            }`}
+                          >
+                            <span className="truncate max-w-[160px]">{plan.name}</span>
+                            {totalPts > 0 && (
+                              <span className="text-[10px] font-mono text-amber-300">{totalPts}p</span>
+                            )}
+                            {poe2AtlasPlans.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeletePoe2Atlas(plan.id);
+                                }}
+                                className="text-slate-500 hover:text-rose-400 cursor-pointer"
+                                title="Delete Version"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            )}
                           </div>
                         );
-                      })()}
+                      })}
                     </div>
+                  </div>
 
-                    <label className="space-y-1 block text-xs">
-                      <span className="text-[10px] font-mono uppercase text-amber-400 font-bold">Precursor Tower &amp; Tablet Overlap Strategy</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCreatePoe2Atlas}
+                      className="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>New</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleClonePoe2Atlas}
+                      className="px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Save as New Version</span>
+                    </button>
+                  </div>
+                </div>
+
+                {activePoe2Atlas && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-800/80">
+                    <label className="space-y-1 block">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Strategy Name</span>
+                      <input
+                        type="text"
+                        value={activePoe2Atlas.name}
+                        onChange={(e) => handleUpdatePoe2Atlas({ name: e.target.value })}
+                        className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold"
+                      />
+                    </label>
+                    <label className="space-y-1 block">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Version Tag</span>
+                      <input
+                        type="text"
+                        value={activePoe2Atlas.versionLabel}
+                        onChange={(e) => handleUpdatePoe2Atlas({ versionLabel: e.target.value })}
+                        placeholder="e.g. T15 Waystone Sustain, Breach Boss Rush..."
+                        className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300 font-mono font-bold"
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+
+              {/* Full-Width Official GGG PoE 2 Interactive Atlas Canvas */}
+              {activePoe2Atlas && (
+                <>
+                  <Poe2AtlasCanvas
+                    allocatedByTree={activePoe2Atlas.allocatedNodeIds || {}}
+                    onChangeAllocated={(treeKey, nextNodeIds) => {
+                      handleUpdatePoe2Atlas({
+                        allocatedNodeIds: {
+                          ...(activePoe2Atlas.allocatedNodeIds || {}),
+                          [treeKey]: nextNodeIds
+                        }
+                      });
+                    }}
+                    onImportAllTrees={(nextAll) => {
+                      handleUpdatePoe2Atlas({
+                        allocatedNodeIds: nextAll
+                      });
+                    }}
+                  />
+
+                  {/* Precursor Tablet & Strategy Notes beneath the Canvas */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-2xl border border-slate-800 bg-slate-900/85 text-xs">
+                    <label className="space-y-1 block">
+                      <span className="text-[10px] font-mono uppercase text-amber-400 font-bold">
+                        Precursor Tower &amp; Tablet Overlap Strategy
+                      </span>
                       <textarea
                         rows={3}
                         value={activePoe2Atlas.tabletStrategy}
@@ -1436,8 +1370,10 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                       />
                     </label>
 
-                    <label className="space-y-1 block text-xs">
-                      <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Notes &amp; Target Drops</span>
+                    <label className="space-y-1 block">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">
+                        Notes &amp; Target Drops
+                      </span>
                       <textarea
                         rows={3}
                         value={activePoe2Atlas.notes}
@@ -1446,8 +1382,8 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                       />
                     </label>
                   </div>
-                )}
-              </section>
+                </>
+              )}
             </div>
           )}
         </div>
