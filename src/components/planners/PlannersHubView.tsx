@@ -41,6 +41,10 @@ import {
   BuildPaperdollEditor,
   encodePlannedBuildToPobCode,
   extractPaperdollAndGemsFromPob,
+  createEmptyStageLoadout,
+  normalizeStageLoadout,
+  getStagesForGame,
+  type BuildStageLoadout,
   type PlannedItemSlot,
   type PlannedPaperdollSlotKey,
   type PlannedGemGroup
@@ -97,7 +101,27 @@ interface BuildPlanVersion {
   customBannerUrl?: string;
   paperdoll?: Partial<Record<PlannedPaperdollSlotKey, PlannedItemSlot>>;
   gemGroups?: PlannedGemGroup[];
+  loadouts?: Record<string, BuildStageLoadout>;
+  activeStageId?: string;
   updatedAtIso: string;
+}
+
+function getResolvedBuildLoadouts(build: BuildPlanVersion): Record<string, BuildStageLoadout> {
+  if (build.loadouts && Object.keys(build.loadouts).length > 0) {
+    return build.loadouts;
+  }
+  const hasLegacy =
+    (build.paperdoll && Object.keys(build.paperdoll).length > 0) ||
+    (build.gemGroups && build.gemGroups.length > 0);
+  if (hasLegacy) {
+    return {
+      endgame: normalizeStageLoadout(
+        { paperdoll: build.paperdoll || {}, gemGroups: build.gemGroups || [] },
+        build.game
+      )
+    };
+  }
+  return {};
 }
 
 interface PassiveTreePlanVersion {
@@ -294,6 +318,7 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
   const [importing, setImporting] = useState<boolean>(false);
   const [importFeedback, setImportFeedback] = useState<string | null>(null);
   const [showArtEditor, setShowArtEditor] = useState<boolean>(false);
+  const [showBuildImportDrawer, setShowBuildImportDrawer] = useState<boolean>(false);
 
   useEffect(() => {
     setMode(initialMode);
@@ -470,7 +495,16 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
         code = res.code;
       }
       const parsed = parsePoBXml(decodePoBCode(code));
-      const { paperdoll, gemGroups } = extractPaperdollAndGemsFromPob(parsed);
+      const { paperdoll, gemGroups, keystones, vitals } = extractPaperdollAndGemsFromPob(parsed);
+      const importedLoadout: BuildStageLoadout = {
+        ...createEmptyStageLoadout(selectedGame),
+        paperdoll,
+        gemGroups,
+        keystones,
+        vitals: { ...createEmptyStageLoadout(selectedGame).vitals, ...vitals },
+        allocatedHashes: Array.isArray((parsed as any).nodes) ? (parsed as any).nodes : [],
+        stageNotes: `Imported from PoB on ${new Date().toLocaleDateString()}.`
+      };
       const imported: BuildPlanVersion = {
         id: makeId('build'),
         game: selectedGame,
@@ -487,13 +521,16 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
         notes: `Imported from PoB on ${new Date().toLocaleDateString()}.`,
         paperdoll,
         gemGroups,
+        activeStageId: 'endgame',
+        loadouts: { endgame: importedLoadout },
         updatedAtIso: new Date().toISOString()
       };
       persistBuilds([imported, ...buildPlans]);
       setSelectedBuildId(imported.id);
       setImportInput('');
+      setShowBuildImportDrawer(false);
       setImportFeedback(
-        `Imported "${imported.name}" (${Object.keys(paperdoll).length} gear slots, ${gemGroups.length} skill groups)!`
+        `Imported "${imported.name}" into Endgame loadout (${Object.keys(paperdoll).length} gear slots, ${gemGroups.length} skill groups, ${keystones.length} keystones)!`
       );
     } catch (e: any) {
       setImportFeedback(e?.message || 'Could not parse PoB code or pobb.in link.');
@@ -505,17 +542,28 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
   const handleCopyBuildPobCode = () => {
     if (!activeBuild) return;
     try {
+      const resolvedLoadouts = getResolvedBuildLoadouts(activeBuild);
+      const stages = getStagesForGame(activeBuild.game);
+      const stageId =
+        activeBuild.activeStageId && stages.some((s) => s.id === activeBuild.activeStageId)
+          ? activeBuild.activeStageId
+          : 'endgame';
+      const stageData = normalizeStageLoadout(resolvedLoadouts[stageId], activeBuild.game);
       const code = encodePlannedBuildToPobCode({
         game: activeBuild.game,
-        name: activeBuild.name,
+        name: `${activeBuild.name} (${stages.find((s) => s.id === stageId)?.label || stageId})`,
         className: activeBuild.className,
         ascendancy: activeBuild.ascendancy,
-        paperdoll: activeBuild.paperdoll || {},
-        gemGroups: activeBuild.gemGroups || [],
-        notes: activeBuild.notes
+        paperdoll: stageData.paperdoll,
+        gemGroups: stageData.gemGroups,
+        notes: stageData.stageNotes || activeBuild.notes,
+        level: stageData.vitals.level,
+        allocatedHashes: stageData.allocatedHashes
       });
       navigator.clipboard?.writeText(code).catch(() => {});
-      setImportFeedback(`Copied Path of Building export code for "${activeBuild.name}" to clipboard!`);
+      setImportFeedback(
+        `Copied Path of Building export code for "${activeBuild.name}" (${stages.find((s) => s.id === stageId)?.label || stageId}) to clipboard!`
+      );
     } catch {
       setImportFeedback('Could not generate PoB export code.');
     }
@@ -761,18 +809,6 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
     if (selectedPoe2AtlasId === id) setSelectedPoe2AtlasId('');
   };
 
-  const exportJson = (data: unknown, filename: string) => {
-    try {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch {}
-  };
-
   return (
     <article className="w-full space-y-6 pb-20 font-sans text-slate-200">
       {/* Masthead */}
@@ -861,111 +897,146 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
         </nav>
       </header>
 
-      {/* ==================== MODE 1: BUILD PLANNER ==================== */}
+      {/* ==================== MODE 1: BUILD PLANNER (FULL-WIDTH) ==================== */}
       {mode === 'build' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Left: Saved Versions Sidebar */}
-          <aside className="lg:col-span-4 space-y-4">
-            <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/85 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-cinzel font-bold text-white flex items-center gap-2">
+        <div className="space-y-4">
+          {/* Full-Width Top Build Manager & PoB Import Bar */}
+          <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/85 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {/* Saved Build Switcher Pills (with Avatar Thumbnails) */}
+              <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+                <span className="text-xs font-cinzel font-bold text-white inline-flex items-center gap-1.5 shrink-0">
                   <Layers className="w-4 h-4 text-amber-400" />
-                  <span>Saved Build Versions ({gameBuildPlans.length})</span>
-                </h2>
-                <button
-                  type="button"
-                  onClick={handleCreateBuild}
-                  className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>New</span>
-                </button>
-              </div>
+                  <span>Saved Builds ({gameBuildPlans.length})</span>
+                </span>
 
-              <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
-                {gameBuildPlans.map((b) => {
-                  const isSelected = activeBuild?.id === b.id;
-                  const thumbUrl =
-                    normalizeCustomImageUrl(b.customAvatarUrl) ||
-                    resolveDefaultBuildArt(b.game, b.className, b.ascendancy);
-                  return (
-                    <div
-                      key={b.id}
-                      onClick={() => setSelectedBuildId(b.id)}
-                      className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center gap-2.5 ${
-                        isSelected
-                          ? 'bg-indigo-600/20 border-indigo-400/60 text-white'
-                          : 'bg-slate-950/75 border-slate-800 text-slate-300 hover:border-slate-600'
-                      }`}
-                    >
-                      {thumbUrl && (
-                        <img
-                          src={thumbUrl}
-                          alt={b.ascendancy || b.className}
-                          className="w-9 h-9 rounded-full object-cover object-top border border-amber-500/40 bg-slate-950 shrink-0"
-                        />
-                      )}
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold truncate">{b.name}</span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {gameBuildPlans.map((b) => {
+                    const isSelected = activeBuild?.id === b.id;
+                    const thumbUrl =
+                      normalizeCustomImageUrl(b.customAvatarUrl) ||
+                      resolveDefaultBuildArt(b.game, b.className, b.ascendancy);
+                    return (
+                      <div
+                        key={b.id}
+                        onClick={() => setSelectedBuildId(b.id)}
+                        className={`pl-1.5 pr-2 py-1 rounded-xl border text-xs flex items-center gap-2 cursor-pointer transition-all ${
+                          isSelected
+                            ? 'bg-indigo-600/25 border-indigo-400/70 text-white font-bold shadow-sm'
+                            : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-slate-600'
+                        }`}
+                      >
+                        {thumbUrl && (
+                          <img
+                            src={thumbUrl}
+                            alt={b.ascendancy || b.className}
+                            className="w-6 h-6 rounded-full object-cover object-top border border-amber-500/40 bg-slate-950 shrink-0"
+                          />
+                        )}
+                        <span className="truncate max-w-[160px]">{b.name}</span>
+                        {b.versionLabel && (
+                          <span className="text-[10px] font-mono text-amber-300 hidden sm:inline">
+                            {b.versionLabel}
+                          </span>
+                        )}
+                        {gameBuildPlans.length > 1 && (
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleDeleteBuild(b.id);
                             }}
-                            className="text-slate-500 hover:text-rose-400 p-1 cursor-pointer shrink-0"
-                            title="Delete version"
+                            className="text-slate-500 hover:text-rose-400 p-0.5 cursor-pointer shrink-0"
+                            title="Delete build version"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3 h-3" />
                           </button>
-                        </div>
-                        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                          <span className="text-amber-300 truncate">{b.versionLabel}</span>
-                          <span className="truncate">{b.ascendancy || b.className}</span>
-                        </div>
+                        )}
                       </div>
-                    </div>
-                  );
-                })}
-                {gameBuildPlans.length === 0 && (
-                  <p className="text-xs text-slate-500 py-4 text-center">
-                    No saved builds for {selectedGame === 'poe2' ? 'PoE 2' : 'PoE 1'} yet. Click New to start one.
-                  </p>
+                    );
+                  })}
+                  {gameBuildPlans.length === 0 && (
+                    <span className="text-xs text-slate-500">
+                      No saved {selectedGame === 'poe2' ? 'PoE 2' : 'PoE 1'} builds yet.
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Action Buttons: New, Save as New Version, Import PoB/Code */}
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCreateBuild}
+                  className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>New Build</span>
+                </button>
+
+                {activeBuild && (
+                  <button
+                    type="button"
+                    onClick={handleCloneBuildVersion}
+                    className="px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Save as New Version</span>
+                  </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowBuildImportDrawer((v) => !v)}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    showBuildImportDrawer
+                      ? 'bg-emerald-600/25 border-emerald-400/60 text-emerald-200'
+                      : 'bg-slate-950 hover:bg-slate-800 border-slate-700 text-slate-200'
+                  }`}
+                >
+                  <Upload className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>Import PoB / Code</span>
+                </button>
               </div>
             </div>
 
-            {/* PoB Import Box */}
-            <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/85 space-y-2.5">
-              <div className="text-xs font-bold text-white flex items-center gap-2">
-                <Upload className="w-3.5 h-3.5 text-indigo-400" />
-                <span>Import from pobb.in or PoB Code</span>
+            {/* Collapsible Horizontal PoB / pobb.in Import Drawer */}
+            {showBuildImportDrawer && (
+              <div className="pt-3 border-t border-slate-800/90 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <input
+                  type="text"
+                  value={importInput}
+                  onChange={(e) => setImportInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && importInput.trim()) {
+                      e.preventDefault();
+                      handleImportPobIntoBuild();
+                    }
+                  }}
+                  placeholder="Paste https://pobb.in/... or Path of Building export code to import into Endgame loadout..."
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400"
+                />
+                <button
+                  type="button"
+                  disabled={importing || !importInput.trim()}
+                  onClick={handleImportPobIntoBuild}
+                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+                >
+                  {importing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                  <span>{importing ? 'Importing...' : 'Import as New Build Version'}</span>
+                </button>
               </div>
-              <input
-                type="text"
-                value={importInput}
-                onChange={(e) => setImportInput(e.target.value)}
-                placeholder="Paste https://pobb.in/... or PoB export code"
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400"
-              />
-              <button
-                type="button"
-                disabled={importing || !importInput.trim()}
-                onClick={handleImportPobIntoBuild}
-                className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                {importing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                <span>{importing ? 'Importing...' : 'Import as New Build Version'}</span>
-              </button>
-              {importFeedback && (
-                <div className="text-[11px] font-mono text-sky-300">{importFeedback}</div>
-              )}
-            </div>
-          </aside>
+            )}
 
-          {/* Right: Active Build Editor */}
-          <section className="lg:col-span-8">
+            {importFeedback && (
+              <div className="px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/35 text-xs font-mono text-sky-300">
+                {importFeedback}
+              </div>
+            )}
+          </div>
+
+          {/* Full-Width Active Build Editor */}
+          <section className="w-full">
             {activeBuild ? (() => {
               const ascList = selectedGame === 'poe2' ? POE2_ASCENDANCIES : POE1_ASCENDANCIES;
               const baseClasses = Array.from(new Set(ascList.map((a) => a.baseClass)));
@@ -975,6 +1046,8 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
               const defaultArt = resolveDefaultBuildArt(selectedGame, activeBuild.className, activeBuild.ascendancy);
               const avatarSrc = normalizeCustomImageUrl(activeBuild.customAvatarUrl) || defaultArt;
               const bannerSrc = normalizeCustomImageUrl(activeBuild.customBannerUrl) || defaultArt;
+              const resolvedLoadouts = getResolvedBuildLoadouts(activeBuild);
+              const currentStageId = activeBuild.activeStageId || 'endgame';
 
               const handleImageFileUpload = (field: 'customAvatarUrl' | 'customBannerUrl', file: File) => {
                 const reader = new FileReader();
@@ -1025,13 +1098,19 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setShowArtEditor((v) => !v)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 border border-amber-500/40 text-amber-200 text-[11px] font-bold cursor-pointer shrink-0 backdrop-blur-sm"
-                    >
-                      {showArtEditor ? 'Close Art Editor' : 'Customize Avatar & Banner'}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-emerald-300 backdrop-blur-sm">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Auto-saved {new Date(activeBuild.updatedAtIso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowArtEditor((v) => !v)}
+                        className="px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 border border-amber-500/40 text-amber-200 text-[11px] font-bold cursor-pointer backdrop-blur-sm"
+                      >
+                        {showArtEditor ? 'Close Art Editor' : 'Customize Avatar & Banner'}
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -1113,157 +1192,140 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                 )}
 
                 <div className="p-5 sm:p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-                  <div className="flex items-center gap-2 text-xs font-mono text-amber-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>Auto-saved • Updated {new Date(activeBuild.updatedAtIso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleCloneBuildVersion}
-                      className="px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Save as New Version</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => exportJson(activeBuild, `${activeBuild.name.toLowerCase().replace(/\s+/g, '-')}.json`)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Export JSON</span>
-                    </button>
-                  </div>
-                </div>
+                  {/* Compact 4-Column Build Identity & Notes Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+                    <label className="space-y-1 block">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Build Name</span>
+                      <input
+                        type="text"
+                        value={activeBuild.name}
+                        onChange={(e) => handleUpdateBuild({ name: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold"
+                      />
+                    </label>
+                    <label className="space-y-1 block">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Version Tag</span>
+                      <input
+                        type="text"
+                        value={activeBuild.versionLabel}
+                        onChange={(e) => handleUpdateBuild({ versionLabel: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 font-mono font-bold"
+                      />
+                    </label>
+                    <label className="space-y-1 block">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Class</span>
+                      <select
+                        value={activeBuild.className}
+                        onChange={(e) => {
+                          const nextClass = e.target.value;
+                          const matchingAsc = ascList.filter(
+                            (a) => a.baseClass.toLowerCase() === nextClass.toLowerCase()
+                          );
+                          const keepAsc = matchingAsc.some(
+                            (a) => a.name.toLowerCase() === (activeBuild.ascendancy || '').toLowerCase()
+                          );
+                          handleUpdateBuild({
+                            className: nextClass,
+                            ascendancy: keepAsc ? activeBuild.ascendancy : matchingAsc[0]?.name || ''
+                          });
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-semibold"
+                      >
+                        {!baseClasses.includes(activeBuild.className) && activeBuild.className && (
+                          <option value={activeBuild.className}>{activeBuild.className}</option>
+                        )}
+                        {baseClasses.map((cls) => (
+                          <option key={cls} value={cls}>
+                            {cls}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="space-y-1 block">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Ascendancy</span>
+                      <select
+                        value={activeBuild.ascendancy}
+                        onChange={(e) => handleUpdateBuild({ ascendancy: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-semibold"
+                      >
+                        <option value="">None (Base Class)</option>
+                        {validAscForClass.map((asc) => (
+                          <option key={asc.id} value={asc.name}>
+                            {asc.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-                  <label className="space-y-1 block">
-                    <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Build Name</span>
-                    <input
-                      type="text"
-                      value={activeBuild.name}
-                      onChange={(e) => handleUpdateBuild({ name: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold"
-                    />
-                  </label>
-                  <label className="space-y-1 block">
-                    <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Version Tag</span>
-                    <input
-                      type="text"
-                      value={activeBuild.versionLabel}
-                      onChange={(e) => handleUpdateBuild({ versionLabel: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 font-mono font-bold"
-                    />
-                  </label>
-                  <label className="space-y-1 block">
-                    <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Class</span>
-                    <select
-                      value={activeBuild.className}
-                      onChange={(e) => {
-                        const nextClass = e.target.value;
-                        const matchingAsc = ascList.filter(
-                          (a) => a.baseClass.toLowerCase() === nextClass.toLowerCase()
-                        );
-                        const keepAsc = matchingAsc.some(
-                          (a) => a.name.toLowerCase() === (activeBuild.ascendancy || '').toLowerCase()
-                        );
-                        handleUpdateBuild({
-                          className: nextClass,
-                          ascendancy: keepAsc ? activeBuild.ascendancy : matchingAsc[0]?.name || ''
-                        });
-                      }}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-semibold"
-                    >
-                      {!baseClasses.includes(activeBuild.className) && activeBuild.className && (
-                        <option value={activeBuild.className}>{activeBuild.className}</option>
-                      )}
-                      {baseClasses.map((cls) => (
-                        <option key={cls} value={cls}>
-                          {cls}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="space-y-1 block">
-                    <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Ascendancy</span>
-                    <select
-                      value={activeBuild.ascendancy}
-                      onChange={(e) => handleUpdateBuild({ ascendancy: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-semibold"
-                    >
-                      <option value="">None (Base Class)</option>
-                      {validAscForClass.map((asc) => (
-                        <option key={asc.id} value={asc.name}>
-                          {asc.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="space-y-1 block sm:col-span-2">
-                    <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Main Skill &amp; Support Links</span>
-                    <input
-                      type="text"
-                      value={activeBuild.linkSetup}
-                      onChange={(e) => handleUpdateBuild({ linkSetup: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
-                    />
-                  </label>
-                  <label className="space-y-1 block sm:col-span-2">
-                    <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Key Uniques &amp; SSF Chase Gear</span>
-                    <input
-                      type="text"
-                      value={activeBuild.keyUniques}
-                      onChange={(e) => handleUpdateBuild({ keyUniques: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
-                    />
-                  </label>
-                  <label className="space-y-1 block">
-                    <span className="text-[10px] font-mono uppercase text-emerald-400 font-bold">Defensive Layers Plan</span>
-                    <textarea
-                      rows={3}
-                      value={activeBuild.defensesPlan}
-                      onChange={(e) => handleUpdateBuild({ defensesPlan: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
-                    />
-                  </label>
-                  <label className="space-y-1 block">
-                    <span className="text-[10px] font-mono uppercase text-amber-400 font-bold">Offensive Scaling Plan</span>
-                    <textarea
-                      rows={3}
-                      value={activeBuild.offensesPlan}
-                      onChange={(e) => handleUpdateBuild({ offensesPlan: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
-                    />
-                  </label>
-                  <label className="space-y-1 block sm:col-span-2">
-                    <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Progression Notes &amp; Transition Checklist</span>
-                    <textarea
-                      rows={4}
-                      value={activeBuild.notes}
-                      onChange={(e) => handleUpdateBuild({ notes: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
-                    />
-                  </label>
-                  {/* Interactive Gear Paperdoll, Active/Reservation Gems & PoB/File Export */}
-                  <div className="sm:col-span-2">
-                    <BuildPaperdollEditor
-                      game={selectedGame}
-                      buildName={activeBuild.name}
-                      className={activeBuild.className}
-                      ascendancy={activeBuild.ascendancy}
-                      notes={activeBuild.notes}
-                      paperdoll={activeBuild.paperdoll || {}}
-                      gemGroups={activeBuild.gemGroups || []}
-                      onChangePaperdoll={(next) => handleUpdateBuild({ paperdoll: next })}
-                      onChangeGemGroups={(next) => handleUpdateBuild({ gemGroups: next })}
-                      onCopyPobCode={handleCopyBuildPobCode}
-                      onExportJsonFile={handleExportBuildJsonFile}
-                      onImportJsonFile={handleImportBuildJsonFile}
-                    />
+                    <label className="space-y-1 block sm:col-span-2">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Main Skill &amp; Support Links</span>
+                      <input
+                        type="text"
+                        value={activeBuild.linkSetup}
+                        onChange={(e) => handleUpdateBuild({ linkSetup: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
+                      />
+                    </label>
+                    <label className="space-y-1 block sm:col-span-2">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Key Uniques &amp; SSF Chase Gear</span>
+                      <input
+                        type="text"
+                        value={activeBuild.keyUniques}
+                        onChange={(e) => handleUpdateBuild({ keyUniques: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
+                      />
+                    </label>
+                    <label className="space-y-1 block sm:col-span-2">
+                      <span className="text-[10px] font-mono uppercase text-emerald-400 font-bold">Defensive Layers Plan</span>
+                      <textarea
+                        rows={2}
+                        value={activeBuild.defensesPlan}
+                        onChange={(e) => handleUpdateBuild({ defensesPlan: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
+                      />
+                    </label>
+                    <label className="space-y-1 block sm:col-span-2">
+                      <span className="text-[10px] font-mono uppercase text-amber-400 font-bold">Offensive Scaling Plan</span>
+                      <textarea
+                        rows={2}
+                        value={activeBuild.offensesPlan}
+                        onChange={(e) => handleUpdateBuild({ offensesPlan: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
+                      />
+                    </label>
+                    <label className="space-y-1 block sm:col-span-2 lg:col-span-4">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Overall Build Notes &amp; Progression Guide</span>
+                      <textarea
+                        rows={2}
+                        value={activeBuild.notes}
+                        onChange={(e) => handleUpdateBuild({ notes: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
+                      />
+                    </label>
                   </div>
-                </div>
+
+                  {/* Full-Width Armory-Style Character Inventory (Per-Stage Progression Loadouts) */}
+                  <BuildPaperdollEditor
+                    game={selectedGame}
+                    buildName={activeBuild.name}
+                    className={activeBuild.className}
+                    ascendancy={activeBuild.ascendancy}
+                    activeStageId={currentStageId}
+                    loadouts={resolvedLoadouts}
+                    onSelectStage={(stageId) => handleUpdateBuild({ activeStageId: stageId })}
+                    onChangeStageLoadout={(stageId, nextStage) =>
+                      handleUpdateBuild({
+                        activeStageId: stageId,
+                        loadouts: { ...resolvedLoadouts, [stageId]: nextStage },
+                        ...(stageId === 'endgame'
+                          ? { paperdoll: nextStage.paperdoll, gemGroups: nextStage.gemGroups }
+                          : {})
+                      })
+                    }
+                    onCopyPobCode={handleCopyBuildPobCode}
+                    onExportJsonFile={handleExportBuildJsonFile}
+                    onImportJsonFile={handleImportBuildJsonFile}
+                  />
                 </div>
               </div>
               );
