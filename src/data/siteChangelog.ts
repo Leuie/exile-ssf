@@ -19,13 +19,28 @@ export interface SiteChangelogRelease {
 
 export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
+    id: 'rel-2026-12-01-poe2-complete-client-data-suite',
+    version: 'v3.57.0',
+    title: 'PoE 2 Full-Art Passive Skill Tree Canvas (5,152 Nodes), Spirit & Gem Planner, Trial of Chaos, Ritual Omens, 64 Levelling Uniques & Live Client Data',
+    dateEst: 'Dec 1, 2026 • 3:15 PM EST',
+    isMajor: true,
+    tier: 'major',
+    badge: 'Latest Release',
+    summary: 'Shipped a complete Path of Exile 2 client-data upgrade across 7 tools: full-art interactive PoE 2 Passive Tree Canvas with Weapon Set I/II modes, Spirit Reservation Planner & 1,098-Gem Browser, 64 verified-art PoE 2 Levelling Uniques, 875 live-patch Distilled Emotions recipes, 120 Trial of Chaos modifiers, 45 Ritual Omens, Endgame Biomes & Precursor Tablets, and official Campaign Act Zone levels.',
+    changes: [
+      { tag: 'Added', text: 'Full-Art PoE 2 Passive Skill Tree Canvas (/passive-planner2): interactive 5,152-node canvas with 589 official GGG node icons & frames, all 8 PoE 2 class starts, Weapon Set I / Set II point coloring, curved orbit arcs, shortest-path auto-allocation, and live stat totals.' },
+      { tag: 'Added', text: 'PoE 2 Spirit Reservation Planner & Official Gem Browser (/build-planner2): budget your Spirit across 57 Spirit Reservation skills and 664 Support Gems with exact cost multipliers, plus search all 1,098 official PoE 2 gems.' },
+      { tag: 'Added', text: 'PoE 2 Levelling Uniques Expansion (/levelling-uniques2): expanded from 16 to 64 verified official-art PoE 2 uniques across every slot.' },
+      { tag: 'Added', text: 'Trial of Chaos (120 Modifiers) & Ritual Omens (45) tabs on /runes-sekhemas2, live-patch 875 Distilled Emotions recipes on /anoint-calculator2, official Precursor Tablets & Biomes on /atlas, official Act Zone levels on /campaign, and dedicated ...1 / ...2 routes for every tool.' }
+    ]
+  },
+  {
     id: 'rel-2026-12-01-poe2-official-art-atlas-canvas',
     version: 'v3.56.0',
     title: 'Official GGG Full-Art Interactive PoE 2 Atlas Skill Tree Canvas (All 823 Nodes & 168 Official Art Assets)',
     dateEst: 'Dec 1, 2026 • 2:20 PM EST',
     isMajor: true,
     tier: 'major',
-    badge: 'Latest Release',
     summary: 'Replaced the placeholder PoE 2 Atlas sliders with a full-width, official GGG-accurate HTML5 interactive canvas extracted straight from the live PoE 2 game client — featuring all 823 nodes, curved orbit pathing, official node icons, ornate active/inactive frames, mastery emblems, subtree illustrations, and dark atlas backdrops.',
     changes: [
       { tag: 'Added', text: 'Full-Art PoE 2 Interactive Atlas Canvas (/atlas-planner in PoE 2 mode): renders official GGG node icons, small/notable/keystone frames, mastery center icons, circular starting emblems, group wheel backdrops, and full subtree illustrations across Atlas (375 nodes), Breach (33), Delirium (32), Ritual (37), Expedition (25), Abyss (36), Temple (37), and Genesis Tree (248).' },

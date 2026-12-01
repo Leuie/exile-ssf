@@ -31,10 +31,16 @@ function assertUniqueIdsAndValidUrls(
     assert.ok(item.id && item.id.trim().length > 0, `${label}: empty id found`);
     assert.ok(!seen.has(item.id), `${label}: duplicate id "${item.id}"`);
     seen.add(item.id);
+    const isRemote = typeof item.url === 'string' && /^https?:\/\//i.test(item.url);
+    const isLocalAsset = typeof item.url === 'string' && item.url.startsWith('/assets/');
     assert.ok(
-      typeof item.url === 'string' && /^https?:\/\//i.test(item.url),
+      isRemote || isLocalAsset,
       `${label}: invalid or missing icon/artwork URL for "${item.name || item.id}" (${item.url})`
     );
+    if (isLocalAsset) {
+      const diskPath = path.resolve('public', item.url.slice(1));
+      assert.ok(fs.existsSync(diskPath) && fs.statSync(diskPath).size > 0, `${label}: missing local asset ${diskPath}`);
+    }
   }
 }
 
@@ -143,7 +149,7 @@ describe('Data Integrity — Levelling Uniques, Runes, Runegrafts & Ascendancies
     assertUniqueIdsAndValidUrls(
       'POE2_LEVELLING_UNIQUES',
       POE2_LEVELLING_UNIQUES.map((u) => ({ id: u.id, name: u.name, url: u.icon })),
-      16
+      64
     );
   });
 
@@ -242,5 +248,27 @@ describe('Data Integrity — Levelling Uniques, Runes, Runegrafts & Ascendancies
         }
       }
     }
+  });
+
+  it('validates official PoE 2 Passive Tree JSON (5,152+ nodes) and PoE 2 Game Data JSON', () => {
+    const ptPath = path.resolve('public/data/poe2-passivetree.json');
+    assert.ok(fs.existsSync(ptPath), 'public/data/poe2-passivetree.json must exist');
+    const pt = JSON.parse(fs.readFileSync(ptPath, 'utf8'));
+    assert.ok(Array.isArray(pt.nodes) && pt.nodes.length >= 5000, `Expected >= 5000 PoE 2 passive nodes, got ${pt.nodes?.length}`);
+    assert.ok(Array.isArray(pt.edges) && pt.edges.length >= 5000, `Expected >= 5000 PoE 2 passive edges, got ${pt.edges?.length}`);
+    for (const cls of ['Monk', 'Sorceress', 'Witch', 'Ranger', 'Mercenary', 'Warrior', 'Huntress', 'Druid']) {
+      assert.ok(typeof pt.classStarts?.[cls] === 'number', `Missing classStart for ${cls}`);
+    }
+
+    const gdPath = path.resolve('public/data/poe2-game-data.json');
+    assert.ok(fs.existsSync(gdPath), 'public/data/poe2-game-data.json must exist');
+    const gd = JSON.parse(fs.readFileSync(gdPath, 'utf8'));
+    assert.ok(gd.emotionRecipes.length >= 800, `Expected >= 800 emotion recipes, got ${gd.emotionRecipes.length}`);
+    assert.ok(gd.gems.length >= 1000, `Expected >= 1000 PoE 2 gems, got ${gd.gems.length}`);
+    assert.ok(gd.ultimatumModifiers.length >= 100, `Expected >= 100 Trial of Chaos modifiers, got ${gd.ultimatumModifiers.length}`);
+    assert.ok(gd.omens.length >= 40, `Expected >= 40 Ritual Omens, got ${gd.omens.length}`);
+    assert.ok(gd.endgameBiomes.length >= 10, `Expected >= 10 Endgame Biomes, got ${gd.endgameBiomes.length}`);
+    assert.ok(gd.precursorTablets.length >= 6, `Expected >= 6 Precursor Tablets, got ${gd.precursorTablets.length}`);
+    assert.ok(Object.keys(gd.campaignZonesByAct).length >= 5, 'Expected >= 5 PoE 2 Campaign Acts');
   });
 });

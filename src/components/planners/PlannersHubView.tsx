@@ -17,7 +17,6 @@ import {
   Layers,
   Sparkles,
   FileText,
-  AlertCircle,
   Share2,
   Link2,
   RotateCcw
@@ -32,8 +31,10 @@ import {
   importPassiveTreeFromAny
 } from '../../utils/passiveTreeCodec';
 import { OfficialPassiveTreeCanvas } from '../profile/OfficialPassiveTreeCanvas';
+import { Poe2PassiveTreeCanvas } from '../profile/Poe2PassiveTreeCanvas';
 import { AtlasSkillTreePlanner } from '../maps/AtlasSkillTreePlanner';
 import { Poe2AtlasCanvas } from '../maps/Poe2AtlasCanvas';
+import { Poe2SpiritGemPlanner } from './Poe2SpiritGemPlanner';
 import type { CharacterGearSnapshot } from '../profile/CharacterPaperdollView';
 
 export type PlannerMode = 'build' | 'passive' | 'atlas';
@@ -980,6 +981,11 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                 </button>
               </div>
             )}
+            {selectedGame === 'poe2' && (
+              <div className="mt-5">
+                <Poe2SpiritGemPlanner />
+              </div>
+            )}
           </section>
         </div>
       )}
@@ -1211,22 +1217,25 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                   />
                 </div>
               ) : (
-                <div className="p-6 rounded-2xl border border-cyan-500/30 bg-slate-900/85 space-y-4">
-                  <div className="flex items-start gap-3 p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200">
-                    <AlertCircle className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                    <div>
-                      <strong>Path of Exile 2 Official Passive Tree API Notice:</strong> GGG has not yet published an official public PoE 2 passive tree JSON graph API. Use this versioned PoE 2 Passive &amp; Weapon Set Spec notebook to track your 24 Weapon Set swap points and keystone milestones across versions—live canvas support will plug straight in once GGG opens the graph.
-                    </div>
+                <div className="space-y-4">
+                  <Poe2PassiveTreeCanvas
+                    selectedClass={activePassive.className || 'Monk'}
+                    allocatedHashes={activePassive.allocatedHashes}
+                    onAllocatedChange={(nextHashes) => handleUpdatePassive({ allocatedHashes: nextHashes })}
+                  />
+                  <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/85">
+                    <label className="space-y-1.5 block text-xs">
+                      <span className="text-[10px] font-mono uppercase text-cyan-300 font-bold">
+                        Weapon Set I &amp; Weapon Set II Specialization Notes
+                      </span>
+                      <textarea
+                        rows={3}
+                        value={activePassive.weaponSetNotes}
+                        onChange={(e) => handleUpdatePassive({ weaponSetNotes: e.target.value })}
+                        className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
+                      />
+                    </label>
                   </div>
-                  <label className="space-y-1.5 block text-xs">
-                    <span className="text-[10px] font-mono uppercase text-cyan-300 font-bold">Weapon Set 1 &amp; Weapon Set 2 Specialization Notes</span>
-                    <textarea
-                      rows={5}
-                      value={activePassive.weaponSetNotes}
-                      onChange={(e) => handleUpdatePassive({ weaponSetNotes: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
-                    />
-                  </label>
                 </div>
               )}
             </div>

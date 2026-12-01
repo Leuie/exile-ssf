@@ -71,7 +71,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
     let uniquesCount = 0;
     const uniquesPrefix = selectedGame === 'poe2' ? 'p2_' : 'p1_';
-    const uniquesTotal = selectedGame === 'poe2' ? 16 : 109;
+    const uniquesTotal = selectedGame === 'poe2' ? 64 : 109;
     try {
       const uniquesRaw = localStorage.getItem('exile_ssf_levelling_uniques_found_v1');
       if (uniquesRaw) {

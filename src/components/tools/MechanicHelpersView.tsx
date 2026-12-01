@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Sparkles,
   Search,
@@ -18,6 +18,7 @@ import {
 } from '../../data/mechanicHelpersData';
 import { POE1_RUNEGRAFTS } from '../../data/poe1RunegraftsComplete';
 import { buildPoeWikiUrl } from '../assets/assetEngine';
+import { loadPoe2GameData, type Poe2GameDataPayload } from '../../utils/poe2GameData';
 
 interface MechanicHelpersViewProps {
   selectedGame: 'poe1' | 'poe2';
@@ -74,12 +75,25 @@ export const MechanicHelpersView: React.FC<MechanicHelpersViewProps> = ({
   selectedGame,
   onSelectGame
 }) => {
-  const [subTab, setSubTab] = useState<'sockets' | 'runegrafts' | 'trials'>('sockets');
+  const [subTab, setSubTab] = useState<'sockets' | 'runegrafts' | 'trials' | 'chaos' | 'omens'>('sockets');
   const [query, setQuery] = useState('');
   const [poe2Kind, setPoe2Kind] = useState<'All' | 'Rune' | 'Soul Core'>('All');
   const [runeCategory, setRuneCategory] = useState<Poe2RuneCategory>('All');
   const [poe1Attr, setPoe1Attr] = useState<'All' | 'STR' | 'DEX' | 'INT'>('All');
   const [honourResInput, setHonourResInput] = useState<number>(45);
+  const [poe2GameData, setPoe2GameData] = useState<Poe2GameDataPayload | null>(null);
+  const [chaosDanger, setChaosDanger] = useState<'All' | 'High' | 'Medium' | 'Low'>('All');
+
+  useEffect(() => {
+    if (selectedGame !== 'poe2' || poe2GameData) return;
+    let cancelled = false;
+    loadPoe2GameData().then((d) => {
+      if (!cancelled && d) setPoe2GameData(d);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedGame, poe2GameData]);
 
   const runeCategoryCounts = useMemo(() => {
     const counts: Record<Poe2RuneCategory, number> = {
@@ -242,6 +256,28 @@ export const MechanicHelpersView: React.FC<MechanicHelpersViewProps> = ({
         >
           {selectedGame === 'poe2' ? 'Sekhemas & Well of Souls' : 'Forbidden Sanctum & Divine Font'}
         </button>
+        {selectedGame === 'poe2' && (
+          <>
+            <button
+              type="button"
+              onClick={() => setSubTab('chaos')}
+              className={`px-4 py-2 rounded-xl cursor-pointer transition-colors ${
+                subTab === 'chaos' ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Trial of Chaos ({poe2GameData?.ultimatumModifiers.length || 120})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('omens')}
+              className={`px-4 py-2 rounded-xl cursor-pointer transition-colors ${
+                subTab === 'omens' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Ritual Omens ({poe2GameData?.omens.length || 45})
+            </button>
+          </>
+        )}
       </div>
 
       {/* TAB 1: RUNES & SOUL CORES (POE 2) OR TATTOOS (POE 1) */}
@@ -625,6 +661,116 @@ export const MechanicHelpersView: React.FC<MechanicHelpersViewProps> = ({
                 </p>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* PoE 2 Trial of Chaos (Ultimatum) Modifiers Tab */}
+      {selectedGame === 'poe2' && subTab === 'chaos' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 p-3 rounded-2xl border border-slate-800">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search Trial of Chaos modifiers (Ruin, Petrify, Volatile, Blood...)"
+                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100"
+              />
+            </div>
+            <div className="flex items-center gap-1.5 text-[11px] font-mono">
+              {(['All', 'High', 'Medium', 'Low'] as const).map((lvl) => (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => setChaosDanger(lvl)}
+                  className={`px-2.5 py-1 rounded-lg border cursor-pointer ${
+                    chaosDanger === lvl
+                      ? 'bg-rose-600/25 border-rose-400/50 text-rose-200 font-bold'
+                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {lvl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {(poe2GameData?.ultimatumModifiers || [])
+              .filter((m) => {
+                if (chaosDanger !== 'All' && m.danger !== chaosDanger) return false;
+                const q = query.trim().toLowerCase();
+                if (q && !m.name.toLowerCase().includes(q) && !m.description.toLowerCase().includes(q)) return false;
+                return true;
+              })
+              .map((m) => (
+                <div
+                  key={`${m.id}-${m.tier}`}
+                  className={`p-3.5 rounded-xl border space-y-1.5 ${
+                    m.danger === 'High'
+                      ? 'border-rose-500/40 bg-rose-950/15'
+                      : m.danger === 'Medium'
+                      ? 'border-amber-500/35 bg-amber-950/10'
+                      : 'border-slate-800 bg-slate-950/75'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="text-xs font-bold text-white">
+                      {m.name} {m.tier > 1 ? `(Tier ${m.tier})` : ''}
+                    </div>
+                    <span
+                      className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                        m.danger === 'High'
+                          ? 'bg-rose-500/20 border-rose-400/50 text-rose-200'
+                          : m.danger === 'Medium'
+                          ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+                          : 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                      }`}
+                    >
+                      {m.danger} Danger
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-300 leading-snug">{m.description}</p>
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
+
+      {/* PoE 2 Ritual Omens Tab */}
+      {selectedGame === 'poe2' && subTab === 'omens' && (
+        <div className="space-y-4">
+          <div className="bg-slate-900/70 p-3 rounded-2xl border border-slate-800">
+            <div className="relative max-w-md">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search Ritual Omens (Whittling, Dextral, Sinistral, Amelioration...)"
+                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {(poe2GameData?.omens || [])
+              .filter((o) => {
+                const q = query.trim().toLowerCase();
+                if (q && !o.name.toLowerCase().includes(q) && !o.flavour.toLowerCase().includes(q)) return false;
+                return true;
+              })
+              .map((o) => (
+                <div key={o.id} className="p-3.5 rounded-xl border border-purple-500/30 bg-slate-950/75 space-y-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="text-xs font-bold text-purple-200">{o.name}</div>
+                    <span className="text-[10px] font-mono text-slate-400 shrink-0">Drop Lv {o.dropLevel}</span>
+                  </div>
+                  {o.flavour && <p className="text-[11px] text-slate-400 italic leading-snug">{o.flavour}</p>}
+                </div>
+              ))}
           </div>
         </div>
       )}

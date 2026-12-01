@@ -37,9 +37,10 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
     category: 'Deeper Character & Build Tools',
     title: 'PoE 2 Interactive Passive Skill Tree Canvas & Dual Weapon-Set Pathing',
     description:
-      'Upgrade the PoE 2 Passive Tree Planner from text/PoB2 import to a full zoomable, pan-friendly canvas with Weapon Set I/II point allocation once GGG releases the official PoE 2 skilltree-export JSON and sprites.',
+      'Full zoomable, pan-friendly 5,152-node PoE 2 Passive Skill Tree canvas with 589 official GGG icons & frames, all 8 class starts, and Weapon Set I/II point allocation.',
     scope: 'PoE 2',
-    status: 'planned'
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.57.0'
   },
   {
     id: 'rm-poe2-interactive-atlas-canvas',
@@ -63,20 +64,22 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
   {
     id: 'rm-poe2-trial-of-chaos-helper',
     category: 'Deeper Character & Build Tools',
-    title: 'PoE 2 Trial of Chaos (Ultimatum) Modifier Danger Helper',
+    title: 'PoE 2 Trial of Chaos (Ultimatum) Modifier Danger Helper & Ritual Omens',
     description:
-      'Add a dedicated Trial of Chaos tab alongside Trial of the Sekhemas to flag build-bricking Ultimatum modifiers, Soul Core drop tables, and Trialmaster fragment progress.',
+      'Added dedicated Trial of Chaos (120 modifiers with danger ratings) and Ritual Omens (45 omens) tabs right alongside Trial of the Sekhemas.',
     scope: 'PoE 2',
-    status: 'planned'
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.57.0'
   },
   {
     id: 'rm-poe2-levelling-uniques-expansion',
     category: 'Platform Growth & Polish',
-    title: 'PoE 2 Levelling Uniques Expansion (50+ Verified Items)',
+    title: 'PoE 2 Levelling Uniques Expansion (64 Verified Items)',
     description:
-      'Grow the PoE 2 Levelling Uniques catalog from 16 core items to 50+ verified-icon uniques covering every PoE 2 weapon class (Quarterstaves, Crossbows, Spears, Talismans, and Focuses) as new Early Access patches drop.',
+      'Expanded the PoE 2 Levelling Uniques catalog from 16 to 64 verified official-art items across all PoE 2 slots.',
     scope: 'PoE 2',
-    status: 'planned'
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.57.0'
   },
   {
     id: 'rm-ssf-filter-snippet-companion',

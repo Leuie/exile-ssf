@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { UserAccount } from '../../types';
 import { fetchUserToolState, saveUserToolState } from '../../services/cloudSync';
+import { loadPoe2GameData, type Poe2GameDataPayload } from '../../utils/poe2GameData';
 
 interface Poe2AtlasProgress {
   highestWaystoneTier: number;
@@ -92,6 +93,17 @@ const POE2_ATLAS_STAGES = [
 export const Poe2EndgameAtlasView: React.FC<{ userAccount?: UserAccount | null }> = ({ userAccount }) => {
   const [activeStage, setActiveStage] = useState<number>(1);
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
+  const [poe2Data, setPoe2Data] = useState<Poe2GameDataPayload | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadPoe2GameData().then((d) => {
+      if (!cancelled && d) setPoe2Data(d);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [progress, setProgress] = useState<Poe2AtlasProgress>(() => {
     try {
       const saved = localStorage.getItem('exile_ssf_poe2_atlas_progress_v1');
@@ -396,6 +408,49 @@ export const Poe2EndgameAtlasView: React.FC<{ userAccount?: UserAccount | null }
           </div>
         ))}
       </div>
+
+      {/* Official Client-Extracted Precursor Tablets & Endgame Biomes Reference */}
+      {poe2Data && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-cinzel font-bold text-amber-300">
+                Official Precursor Tablets ({poe2Data.precursorTablets.length})
+              </h3>
+              <span className="text-[10px] font-mono text-slate-500">Client Data</span>
+            </div>
+            <div className="space-y-2">
+              {poe2Data.precursorTablets.map((tb) => (
+                <div key={tb.id} className="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1">
+                  <div className="text-xs font-bold text-white">{tb.name}</div>
+                  {tb.stats.length > 0 && (
+                    <div className="text-[11px] text-sky-200 leading-snug">{tb.stats.join(' • ')}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-cinzel font-bold text-cyan-300">
+                Official Atlas Biomes ({poe2Data.endgameBiomes.length})
+              </h3>
+              <span className="text-[10px] font-mono text-slate-500">Client Data</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {poe2Data.endgameBiomes.map((b) => (
+                <span
+                  key={b.id}
+                  className="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs font-semibold text-slate-200"
+                >
+                  {b.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

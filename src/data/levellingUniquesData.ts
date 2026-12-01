@@ -1916,5 +1916,683 @@ export const POE2_LEVELLING_UNIQUES: LevellingUnique[] = [
     ],
     "keyStats": "Thorns Damage, Life, and early Armour/Evasion",
     "whyKeep": "Solid early Thorns / Warrior levelling boots for Act 1–2."
+  },
+  {
+    "id": "p2_bramblejack",
+    "game": "poe2",
+    "name": "Bramblejack",
+    "baseType": "Body Armour",
+    "slot": "Body Armour",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/bramblejack.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Body Armour Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_horns_of_bynden",
+    "game": "poe2",
+    "name": "Horns of Bynden",
+    "baseType": "Helmet",
+    "slot": "Helmet",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/horns_of_bynden.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Helmet Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_treefingers",
+    "game": "poe2",
+    "name": "Treefingers",
+    "baseType": "Gloves",
+    "slot": "Gloves",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/treefingers.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Gloves Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_legionstride",
+    "game": "poe2",
+    "name": "Legionstride",
+    "baseType": "Boots",
+    "slot": "Boots",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/legionstride.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Boots Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_dionadair",
+    "game": "poe2",
+    "name": "Dionadair",
+    "baseType": "Shield",
+    "slot": "Shield",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/dionadair.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Shield Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_asphyxia_s_wrath",
+    "game": "poe2",
+    "name": "Asphyxia's Wrath",
+    "baseType": "Quiver",
+    "slot": "Quiver",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/asphyxia_s_wrath.webp",
+    "archetypes": [
+      "Bow / Projectile"
+    ],
+    "keyStats": "Official PoE 2 Quiver Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Bow / Projectile builds."
+  },
+  {
+    "id": "p2_igniferis",
+    "game": "poe2",
+    "name": "Igniferis",
+    "baseType": "Amulet",
+    "slot": "Amulet",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/igniferis.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Amulet Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_glowswarm",
+    "game": "poe2",
+    "name": "Glowswarm",
+    "baseType": "Ring",
+    "slot": "Ring",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/glowswarm.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Ring Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_meginord_s_girdle",
+    "game": "poe2",
+    "name": "Meginord's Girdle",
+    "baseType": "Belt",
+    "slot": "Belt",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/meginord_s_girdle.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Belt Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_brynhand_s_mark",
+    "game": "poe2",
+    "name": "Brynhand's Mark",
+    "baseType": "Mace",
+    "slot": "Mace",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/brynhand_s_mark.webp",
+    "archetypes": [
+      "Melee / Attack"
+    ],
+    "keyStats": "Official PoE 2 Mace Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Melee / Attack builds."
+  },
+  {
+    "id": "p2_the_blood_thorn",
+    "game": "poe2",
+    "name": "The Blood Thorn",
+    "baseType": "Quarterstaff",
+    "slot": "Staff",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/the_blood_thorn.webp",
+    "archetypes": [
+      "Spell / Caster",
+      "Melee / Attack"
+    ],
+    "keyStats": "Official PoE 2 Quarterstaff Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Spell / Caster / Melee / Attack builds."
+  },
+  {
+    "id": "p2_sanguine_diviner",
+    "game": "poe2",
+    "name": "Sanguine Diviner",
+    "baseType": "Wand",
+    "slot": "Wand",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/sanguine_diviner.webp",
+    "archetypes": [
+      "Spell / Caster"
+    ],
+    "keyStats": "Official PoE 2 Wand Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Spell / Caster builds."
+  },
+  {
+    "id": "p2_splinterheart",
+    "game": "poe2",
+    "name": "Splinterheart",
+    "baseType": "Bow",
+    "slot": "Bow",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/splinterheart.webp",
+    "archetypes": [
+      "Bow / Projectile"
+    ],
+    "keyStats": "Official PoE 2 Bow Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Bow / Projectile builds."
+  },
+  {
+    "id": "p2_the_dark_defiler",
+    "game": "poe2",
+    "name": "The Dark Defiler",
+    "baseType": "Sceptre",
+    "slot": "Sceptre",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/the_dark_defiler.webp",
+    "archetypes": [
+      "Minion",
+      "Spell / Caster"
+    ],
+    "keyStats": "Official PoE 2 Sceptre Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Minion / Spell / Caster builds."
+  },
+  {
+    "id": "p2_grand_spectrum",
+    "game": "poe2",
+    "name": "Grand Spectrum",
+    "baseType": "Jewel",
+    "slot": "Jewel",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/grand_spectrum.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Jewel Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_cursecarver",
+    "game": "poe2",
+    "name": "Cursecarver",
+    "baseType": "Wand",
+    "slot": "Claw",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/cursecarver.webp",
+    "archetypes": [
+      "Melee / Attack"
+    ],
+    "keyStats": "Official PoE 2 Wand Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Melee / Attack builds."
+  },
+  {
+    "id": "p2_splinter_of_loratta",
+    "game": "poe2",
+    "name": "Splinter of Loratta",
+    "baseType": "Spear",
+    "slot": "Sword",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/splinter_of_loratta.webp",
+    "archetypes": [
+      "Melee / Attack"
+    ],
+    "keyStats": "Official PoE 2 Spear Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Melee / Attack builds."
+  },
+  {
+    "id": "p2_edyrn_s_tusks",
+    "game": "poe2",
+    "name": "Edyrn's Tusks",
+    "baseType": "Body Armour",
+    "slot": "Body Armour",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/edyrn_s_tusks.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Body Armour Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_wings_of_caelyn",
+    "game": "poe2",
+    "name": "Wings of Caelyn",
+    "baseType": "Helmet",
+    "slot": "Helmet",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/wings_of_caelyn.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Helmet Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_lochtonial_caress",
+    "game": "poe2",
+    "name": "Lochtonial Caress",
+    "baseType": "Gloves",
+    "slot": "Gloves",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/lochtonial_caress.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Gloves Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_corpsewade",
+    "game": "poe2",
+    "name": "Corpsewade",
+    "baseType": "Boots",
+    "slot": "Boots",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/corpsewade.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Boots Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_wulfsbane",
+    "game": "poe2",
+    "name": "Wulfsbane",
+    "baseType": "Shield",
+    "slot": "Shield",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/wulfsbane.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Shield Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_blackgleam",
+    "game": "poe2",
+    "name": "Blackgleam",
+    "baseType": "Quiver",
+    "slot": "Quiver",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/blackgleam.webp",
+    "archetypes": [
+      "Bow / Projectile"
+    ],
+    "keyStats": "Official PoE 2 Quiver Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Bow / Projectile builds."
+  },
+  {
+    "id": "p2_idol_of_uldurn",
+    "game": "poe2",
+    "name": "Idol of Uldurn",
+    "baseType": "Amulet",
+    "slot": "Amulet",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/idol_of_uldurn.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Amulet Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_doedre_s_damning",
+    "game": "poe2",
+    "name": "Doedre's Damning",
+    "baseType": "Ring",
+    "slot": "Ring",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/doedre_s_damning.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Ring Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_midnight_braid",
+    "game": "poe2",
+    "name": "Midnight Braid",
+    "baseType": "Belt",
+    "slot": "Belt",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/midnight_braid.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Belt Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_wylund_s_stake",
+    "game": "poe2",
+    "name": "Wylund's Stake",
+    "baseType": "Mace",
+    "slot": "Mace",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/wylund_s_stake.webp",
+    "archetypes": [
+      "Melee / Attack"
+    ],
+    "keyStats": "Official PoE 2 Mace Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Melee / Attack builds."
+  },
+  {
+    "id": "p2_the_sentry",
+    "game": "poe2",
+    "name": "The Sentry",
+    "baseType": "Quarterstaff",
+    "slot": "Staff",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/the_sentry.webp",
+    "archetypes": [
+      "Spell / Caster",
+      "Melee / Attack"
+    ],
+    "keyStats": "Official PoE 2 Quarterstaff Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Spell / Caster / Melee / Attack builds."
+  },
+  {
+    "id": "p2_enezun_s_charge",
+    "game": "poe2",
+    "name": "Enezun's Charge",
+    "baseType": "Wand",
+    "slot": "Wand",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/enezun_s_charge.webp",
+    "archetypes": [
+      "Spell / Caster"
+    ],
+    "keyStats": "Official PoE 2 Wand Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Spell / Caster builds."
+  },
+  {
+    "id": "p2_death_s_harp",
+    "game": "poe2",
+    "name": "Death's Harp",
+    "baseType": "Bow",
+    "slot": "Bow",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/death_s_harp.webp",
+    "archetypes": [
+      "Bow / Projectile"
+    ],
+    "keyStats": "Official PoE 2 Bow Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Bow / Projectile builds."
+  },
+  {
+    "id": "p2_font_of_power",
+    "game": "poe2",
+    "name": "Font of Power",
+    "baseType": "Sceptre",
+    "slot": "Sceptre",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/font_of_power.webp",
+    "archetypes": [
+      "Minion",
+      "Spell / Caster"
+    ],
+    "keyStats": "Official PoE 2 Sceptre Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Minion / Spell / Caster builds."
+  },
+  {
+    "id": "p2_megalomaniac",
+    "game": "poe2",
+    "name": "Megalomaniac",
+    "baseType": "Jewel",
+    "slot": "Jewel",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/megalomaniac.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Jewel Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_tyranny_s_grip",
+    "game": "poe2",
+    "name": "Tyranny's Grip",
+    "baseType": "Spear",
+    "slot": "Sword",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/tyranny_s_grip.webp",
+    "archetypes": [
+      "Melee / Attack"
+    ],
+    "keyStats": "Official PoE 2 Spear Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Melee / Attack builds."
+  },
+  {
+    "id": "p2_the_immortan",
+    "game": "poe2",
+    "name": "The Immortan",
+    "baseType": "Body Armour",
+    "slot": "Body Armour",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/the_immortan.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Body Armour Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_ezomyte_peak",
+    "game": "poe2",
+    "name": "Ezomyte Peak",
+    "baseType": "Helmet",
+    "slot": "Helmet",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/ezomyte_peak.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Helmet Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_atziri_s_acuity",
+    "game": "poe2",
+    "name": "Atziri's Acuity",
+    "baseType": "Gloves",
+    "slot": "Gloves",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/atziri_s_acuity.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Gloves Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_the_infinite_pursuit",
+    "game": "poe2",
+    "name": "The Infinite Pursuit",
+    "baseType": "Boots",
+    "slot": "Boots",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/the_infinite_pursuit.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Boots Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_doomgate",
+    "game": "poe2",
+    "name": "Doomgate",
+    "baseType": "Shield",
+    "slot": "Shield",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/doomgate.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Shield Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_beyond_reach",
+    "game": "poe2",
+    "name": "Beyond Reach",
+    "baseType": "Quiver",
+    "slot": "Quiver",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/beyond_reach.webp",
+    "archetypes": [
+      "Bow / Projectile"
+    ],
+    "keyStats": "Official PoE 2 Quiver Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Bow / Projectile builds."
+  },
+  {
+    "id": "p2_ungil_s_harmony",
+    "game": "poe2",
+    "name": "Ungil's Harmony",
+    "baseType": "Amulet",
+    "slot": "Amulet",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/ungil_s_harmony.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Amulet Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_seed_of_cataclysm",
+    "game": "poe2",
+    "name": "Seed of Cataclysm",
+    "baseType": "Ring",
+    "slot": "Ring",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/seed_of_cataclysm.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Ring Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_keelhaul",
+    "game": "poe2",
+    "name": "Keelhaul",
+    "baseType": "Belt",
+    "slot": "Belt",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/keelhaul.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Belt Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
+  },
+  {
+    "id": "p2_frostbreath",
+    "game": "poe2",
+    "name": "Frostbreath",
+    "baseType": "Mace",
+    "slot": "Mace",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/frostbreath.webp",
+    "archetypes": [
+      "Melee / Attack"
+    ],
+    "keyStats": "Official PoE 2 Mace Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Melee / Attack builds."
+  },
+  {
+    "id": "p2_matsya",
+    "game": "poe2",
+    "name": "Matsya",
+    "baseType": "Quarterstaff",
+    "slot": "Staff",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/matsya.webp",
+    "archetypes": [
+      "Spell / Caster",
+      "Melee / Attack"
+    ],
+    "keyStats": "Official PoE 2 Quarterstaff Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Spell / Caster / Melee / Attack builds."
+  },
+  {
+    "id": "p2_the_wicked_quill",
+    "game": "poe2",
+    "name": "The Wicked Quill",
+    "baseType": "Wand",
+    "slot": "Wand",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/the_wicked_quill.webp",
+    "archetypes": [
+      "Spell / Caster"
+    ],
+    "keyStats": "Official PoE 2 Wand Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Spell / Caster builds."
+  },
+  {
+    "id": "p2_mist_whisper",
+    "game": "poe2",
+    "name": "Mist Whisper",
+    "baseType": "Crossbow",
+    "slot": "Bow",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/mist_whisper.webp",
+    "archetypes": [
+      "Bow / Projectile"
+    ],
+    "keyStats": "Official PoE 2 Crossbow Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Bow / Projectile builds."
+  },
+  {
+    "id": "p2_guiding_palm_of_the_heart",
+    "game": "poe2",
+    "name": "Guiding Palm of the Heart",
+    "baseType": "Sceptre",
+    "slot": "Sceptre",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/guiding_palm_of_the_heart.webp",
+    "archetypes": [
+      "Minion",
+      "Spell / Caster"
+    ],
+    "keyStats": "Official PoE 2 Sceptre Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Minion / Spell / Caster builds."
+  },
+  {
+    "id": "p2_heroic_tragedy",
+    "game": "poe2",
+    "name": "Heroic Tragedy",
+    "baseType": "Jewel",
+    "slot": "Jewel",
+    "reqLevel": 1,
+    "icon": "/assets/poe2-uniques/heroic_tragedy.webp",
+    "archetypes": [
+      "Universal"
+    ],
+    "keyStats": "Official PoE 2 Jewel Unique",
+    "whyKeep": "Stash in SSF for PoE 2 alt-levelling and Universal builds."
   }
 ];

@@ -26,6 +26,7 @@ import {
   type SkillTreeGraphData
 } from '../profile/OfficialPassiveTreeCanvas';
 import { BestAnointFinderPanel } from './BestAnointFinderPanel';
+import { loadPoe2GameData } from '../../utils/poe2GameData';
 
 interface AnointRecipeEntry {
   id: number;
@@ -272,6 +273,25 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
     setLoading(true);
     setErrorMsg('');
     try {
+      if (game === 'poe2') {
+        const localData = await loadPoe2GameData();
+        if (localData && Array.isArray(localData.emotionRecipes) && localData.emotionRecipes.length > 0) {
+          const normalized: AnointRecipeEntry[] = localData.emotionRecipes.map((r, idx) => ({
+            id: idx + 1,
+            name: r.name,
+            stats: r.stats || [],
+            recipe: (r.emotions || []).map((ing) =>
+              !/^distilled\s+/i.test(String(ing).trim())
+                ? `Distilled ${String(ing).trim()}`
+                : String(ing).trim()
+            )
+          }));
+          setRecipes(normalized);
+          setSourceLabel(`Official PoE 2 Client Data (${localData.version})`);
+          setLoading(false);
+          return;
+        }
+      }
       const res = await fetch(`/api/tools/anoint-recipes?game=${game}&v=2`);
       const json: any = await res.json();
       if (!res.ok || json?.status !== 'ok' || !Array.isArray(json.recipes)) {

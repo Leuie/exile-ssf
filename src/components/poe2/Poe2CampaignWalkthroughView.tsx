@@ -4,12 +4,24 @@ import { POE2_CAMPAIGN_ACTS } from '../../data/poe2CampaignData';
 import { fireConfetti } from '../../utils/confetti';
 import type { UserAccount } from '../../types';
 import { fetchUserToolState, saveUserToolState } from '../../services/cloudSync';
+import { loadPoe2GameData, type Poe2GameDataPayload } from '../../utils/poe2GameData';
 
 export const Poe2CampaignWalkthroughView: React.FC<{ userAccount?: UserAccount | null }> = ({
   userAccount
 }) => {
   const [selectedAct, setSelectedAct] = useState<number>(1);
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
+  const [poe2Data, setPoe2Data] = useState<Poe2GameDataPayload | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadPoe2GameData().then((d) => {
+      if (!cancelled && d) setPoe2Data(d);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [completed, setCompleted] = useState<Record<string, boolean>>(() => {
     try {
       const saved = localStorage.getItem('exile_ssf_poe2_campaign_v1');
@@ -189,6 +201,36 @@ export const Poe2CampaignWalkthroughView: React.FC<{ userAccount?: UserAccount |
           })}
         </div>
       </div>
+
+      {/* Official Client-Extracted Act Zone Levels & Waypoints */}
+      {poe2Data?.campaignZonesByAct?.[String(selectedAct)] && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-cinzel font-bold text-cyan-300">
+              Official Act {selectedAct} Zones &amp; Area Levels ({poe2Data.campaignZonesByAct[String(selectedAct)].length})
+            </h3>
+            <span className="text-[10px] font-mono text-slate-500">Client Data</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {poe2Data.campaignZonesByAct[String(selectedAct)].map((z) => (
+              <div
+                key={z.id}
+                className="px-3 py-2 rounded-xl bg-slate-950/75 border border-slate-800 flex items-center justify-between gap-2 text-xs"
+              >
+                <span className="font-semibold text-slate-200 truncate">{z.name}</span>
+                <div className="flex items-center gap-1.5 shrink-0 font-mono text-[10px]">
+                  {z.hasWaypoint && (
+                    <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-sky-300">
+                      WP
+                    </span>
+                  )}
+                  <span className="text-slate-400">Lv {z.level}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
