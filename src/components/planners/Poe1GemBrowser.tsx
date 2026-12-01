@@ -93,7 +93,7 @@ export const Poe1GemBrowser: React.FC<{ onAppendGem?: (gemName: string) => void 
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search all 704 PoE 1 Gems (Awakened, Vaal, Transfigured...)"
+            placeholder={`Search all ${gems.length} PoE 1 Gems (Awakened, Vaal, Transfigured...)`}
             className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100"
           />
         </div>

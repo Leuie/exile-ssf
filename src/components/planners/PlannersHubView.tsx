@@ -36,6 +36,7 @@ import { AtlasSkillTreePlanner } from '../maps/AtlasSkillTreePlanner';
 import { Poe2AtlasCanvas } from '../maps/Poe2AtlasCanvas';
 import { Poe2SpiritGemPlanner } from './Poe2SpiritGemPlanner';
 import { Poe1GemBrowser } from './Poe1GemBrowser';
+import { POE1_ASCENDANCIES, POE2_ASCENDANCIES } from '../../data/ascendancyData';
 import {
   BuildPaperdollEditor,
   encodePlannedBuildToPobCode,
@@ -44,6 +45,28 @@ import {
   type PlannedPaperdollSlotKey,
   type PlannedGemGroup
 } from './BuildPaperdollEditor';
+
+function normalizeCustomImageUrl(raw?: string): string {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('data:image/')) return trimmed;
+  // Auto-convert Imgur gallery/page links (e.g. https://imgur.com/abc1234) -> https://i.imgur.com/abc1234.png
+  const imgurPage = trimmed.match(/^https?:\/\/(?:www\.)?imgur\.com\/([a-zA-Z0-9]{5,12})(?:\/)?$/i);
+  if (imgurPage) return `https://i.imgur.com/${imgurPage[1]}.png`;
+  const imgurDirectNoExt = trimmed.match(/^https?:\/\/i\.imgur\.com\/([a-zA-Z0-9]{5,12})$/i);
+  if (imgurDirectNoExt) return `https://i.imgur.com/${imgurDirectNoExt[1]}.png`;
+  return trimmed;
+}
+
+function resolveDefaultBuildArt(game: 'poe1' | 'poe2', className: string, ascendancy: string): string {
+  const list = game === 'poe2' ? POE2_ASCENDANCIES : POE1_ASCENDANCIES;
+  const ascLower = String(ascendancy || '').trim().toLowerCase();
+  const clsLower = String(className || '').trim().toLowerCase();
+  const byAsc = ascLower ? list.find((a) => a.name.toLowerCase() === ascLower) : undefined;
+  if (byAsc?.artworkUrl) return byAsc.artworkUrl;
+  const byClass = clsLower ? list.find((a) => a.baseClass.toLowerCase() === clsLower) : undefined;
+  return byClass?.artworkUrl || list[0]?.artworkUrl || '';
+}
 import type { CharacterGearSnapshot } from '../profile/CharacterPaperdollView';
 
 export type PlannerMode = 'build' | 'passive' | 'atlas';
@@ -70,6 +93,8 @@ interface BuildPlanVersion {
   offensesPlan: string;
   pobUrl: string;
   notes: string;
+  customAvatarUrl?: string;
+  customBannerUrl?: string;
   paperdoll?: Partial<Record<PlannedPaperdollSlotKey, PlannedItemSlot>>;
   gemGroups?: PlannedGemGroup[];
   updatedAtIso: string;
@@ -268,6 +293,7 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
   const [importInput, setImportInput] = useState<string>('');
   const [importing, setImporting] = useState<boolean>(false);
   const [importFeedback, setImportFeedback] = useState<string | null>(null);
+  const [showArtEditor, setShowArtEditor] = useState<boolean>(false);
 
   useEffect(() => {
     setMode(initialMode);
@@ -859,33 +885,45 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
               <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
                 {gameBuildPlans.map((b) => {
                   const isSelected = activeBuild?.id === b.id;
+                  const thumbUrl =
+                    normalizeCustomImageUrl(b.customAvatarUrl) ||
+                    resolveDefaultBuildArt(b.game, b.className, b.ascendancy);
                   return (
                     <div
                       key={b.id}
                       onClick={() => setSelectedBuildId(b.id)}
-                      className={`p-3 rounded-xl border cursor-pointer transition-all space-y-1 ${
+                      className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center gap-2.5 ${
                         isSelected
                           ? 'bg-indigo-600/20 border-indigo-400/60 text-white'
                           : 'bg-slate-950/75 border-slate-800 text-slate-300 hover:border-slate-600'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold truncate">{b.name}</span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteBuild(b.id);
-                          }}
-                          className="text-slate-500 hover:text-rose-400 p-1 cursor-pointer"
-                          title="Delete version"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                        <span className="text-amber-300">{b.versionLabel}</span>
-                        <span>{b.ascendancy || b.className}</span>
+                      {thumbUrl && (
+                        <img
+                          src={thumbUrl}
+                          alt={b.ascendancy || b.className}
+                          className="w-9 h-9 rounded-full object-cover object-top border border-amber-500/40 bg-slate-950 shrink-0"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold truncate">{b.name}</span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteBuild(b.id);
+                            }}
+                            className="text-slate-500 hover:text-rose-400 p-1 cursor-pointer shrink-0"
+                            title="Delete version"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                          <span className="text-amber-300 truncate">{b.versionLabel}</span>
+                          <span className="truncate">{b.ascendancy || b.className}</span>
+                        </div>
                       </div>
                     </div>
                   );
@@ -928,8 +966,153 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
 
           {/* Right: Active Build Editor */}
           <section className="lg:col-span-8">
-            {activeBuild ? (
-              <div className="p-5 sm:p-6 rounded-2xl border border-slate-800 bg-slate-900/85 space-y-5 shadow-lg">
+            {activeBuild ? (() => {
+              const ascList = selectedGame === 'poe2' ? POE2_ASCENDANCIES : POE1_ASCENDANCIES;
+              const baseClasses = Array.from(new Set(ascList.map((a) => a.baseClass)));
+              const validAscForClass = ascList.filter(
+                (a) => a.baseClass.toLowerCase() === (activeBuild.className || '').toLowerCase()
+              );
+              const defaultArt = resolveDefaultBuildArt(selectedGame, activeBuild.className, activeBuild.ascendancy);
+              const avatarSrc = normalizeCustomImageUrl(activeBuild.customAvatarUrl) || defaultArt;
+              const bannerSrc = normalizeCustomImageUrl(activeBuild.customBannerUrl) || defaultArt;
+
+              const handleImageFileUpload = (field: 'customAvatarUrl' | 'customBannerUrl', file: File) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                  if (typeof reader.result === 'string') {
+                    handleUpdateBuild({ [field]: reader.result });
+                  }
+                };
+                reader.readAsDataURL(file);
+              };
+
+              return (
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/85 overflow-hidden shadow-lg">
+                {/* Auto Class/Ascendancy Banner & Avatar Header (supports Imgur links & uploads) */}
+                <div className="relative h-36 sm:h-44 w-full overflow-hidden border-b border-slate-800 bg-[#080c15]">
+                  {bannerSrc && (
+                    <img
+                      src={bannerSrc}
+                      alt=""
+                      className={`absolute inset-0 w-full h-full object-cover ${
+                        activeBuild.customBannerUrl ? 'opacity-65' : 'opacity-40 blur-[2px] scale-105'
+                      }`}
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
+                  <div className="relative z-10 h-full px-5 sm:px-6 pb-4 flex items-end justify-between gap-4">
+                    <div className="flex items-end gap-3.5 min-w-0">
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-amber-400/70 bg-slate-950 overflow-hidden shadow-xl shrink-0">
+                        {avatarSrc ? (
+                          <img
+                            src={avatarSrc}
+                            alt={activeBuild.ascendancy || activeBuild.className}
+                            className="w-full h-full object-cover object-top"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-amber-300 font-cinzel font-bold text-xl">
+                            {(activeBuild.className || 'E').slice(0, 1)}
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 pb-0.5">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">
+                          {activeBuild.className} • {activeBuild.ascendancy || 'Base Class'}
+                        </div>
+                        <h3 className="text-lg sm:text-2xl font-cinzel font-bold text-white truncate">
+                          {activeBuild.name}
+                        </h3>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowArtEditor((v) => !v)}
+                      className="px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 border border-amber-500/40 text-amber-200 text-[11px] font-bold cursor-pointer shrink-0 backdrop-blur-sm"
+                    >
+                      {showArtEditor ? 'Close Art Editor' : 'Customize Avatar & Banner'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Inline Avatar & Banner Customization Panel (Imgur Links + Upload + Reset) */}
+                {showArtEditor && (
+                  <div className="px-5 sm:px-6 py-4 bg-slate-950/90 border-b border-slate-800 space-y-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono text-amber-300 font-bold">
+                        Custom Build Avatar &amp; Banner (Supports Imgur links like imgur.com/abc1234, direct URLs, or image upload)
+                      </span>
+                      {(activeBuild.customAvatarUrl || activeBuild.customBannerUrl) && (
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateBuild({ customAvatarUrl: '', customBannerUrl: '' })}
+                          className="text-[11px] font-mono text-rose-300 hover:text-rose-200 underline cursor-pointer"
+                        >
+                          Reset to Default Class Art
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <span className="text-[10px] font-mono uppercase text-slate-400 font-bold block">
+                          Avatar / Icon URL (or Upload)
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={activeBuild.customAvatarUrl || ''}
+                            onChange={(e) => handleUpdateBuild({ customAvatarUrl: e.target.value })}
+                            placeholder="https://imgur.com/... or leave blank for class art"
+                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100"
+                          />
+                          <label className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200 cursor-pointer shrink-0">
+                            Upload
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (f) handleImageFileUpload('customAvatarUrl', f);
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <span className="text-[10px] font-mono uppercase text-slate-400 font-bold block">
+                          Banner Image URL (or Upload)
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={activeBuild.customBannerUrl || ''}
+                            onChange={(e) => handleUpdateBuild({ customBannerUrl: e.target.value })}
+                            placeholder="https://imgur.com/... or leave blank for class banner"
+                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100"
+                          />
+                          <label className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200 cursor-pointer shrink-0">
+                            Upload
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (f) handleImageFileUpload('customBannerUrl', f);
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-5 sm:p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
                   <div className="flex items-center gap-2 text-xs font-mono text-amber-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -976,21 +1159,47 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                   </label>
                   <label className="space-y-1 block">
                     <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Class</span>
-                    <input
-                      type="text"
+                    <select
                       value={activeBuild.className}
-                      onChange={(e) => handleUpdateBuild({ className: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
-                    />
+                      onChange={(e) => {
+                        const nextClass = e.target.value;
+                        const matchingAsc = ascList.filter(
+                          (a) => a.baseClass.toLowerCase() === nextClass.toLowerCase()
+                        );
+                        const keepAsc = matchingAsc.some(
+                          (a) => a.name.toLowerCase() === (activeBuild.ascendancy || '').toLowerCase()
+                        );
+                        handleUpdateBuild({
+                          className: nextClass,
+                          ascendancy: keepAsc ? activeBuild.ascendancy : matchingAsc[0]?.name || ''
+                        });
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-semibold"
+                    >
+                      {!baseClasses.includes(activeBuild.className) && activeBuild.className && (
+                        <option value={activeBuild.className}>{activeBuild.className}</option>
+                      )}
+                      {baseClasses.map((cls) => (
+                        <option key={cls} value={cls}>
+                          {cls}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                   <label className="space-y-1 block">
                     <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Ascendancy</span>
-                    <input
-                      type="text"
+                    <select
                       value={activeBuild.ascendancy}
                       onChange={(e) => handleUpdateBuild({ ascendancy: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"
-                    />
+                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-semibold"
+                    >
+                      <option value="">None (Base Class)</option>
+                      {validAscForClass.map((asc) => (
+                        <option key={asc.id} value={asc.name}>
+                          {asc.name}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                   <label className="space-y-1 block sm:col-span-2">
                     <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Main Skill &amp; Support Links</span>
@@ -1038,23 +1247,27 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                     />
                   </label>
                   {/* Interactive Gear Paperdoll, Active/Reservation Gems & PoB/File Export */}
-                  <BuildPaperdollEditor
-                    game={selectedGame}
-                    buildName={activeBuild.name}
-                    className={activeBuild.className}
-                    ascendancy={activeBuild.ascendancy}
-                    notes={activeBuild.notes}
-                    paperdoll={activeBuild.paperdoll || {}}
-                    gemGroups={activeBuild.gemGroups || []}
-                    onChangePaperdoll={(next) => handleUpdateBuild({ paperdoll: next })}
-                    onChangeGemGroups={(next) => handleUpdateBuild({ gemGroups: next })}
-                    onCopyPobCode={handleCopyBuildPobCode}
-                    onExportJsonFile={handleExportBuildJsonFile}
-                    onImportJsonFile={handleImportBuildJsonFile}
-                  />
+                  <div className="sm:col-span-2">
+                    <BuildPaperdollEditor
+                      game={selectedGame}
+                      buildName={activeBuild.name}
+                      className={activeBuild.className}
+                      ascendancy={activeBuild.ascendancy}
+                      notes={activeBuild.notes}
+                      paperdoll={activeBuild.paperdoll || {}}
+                      gemGroups={activeBuild.gemGroups || []}
+                      onChangePaperdoll={(next) => handleUpdateBuild({ paperdoll: next })}
+                      onChangeGemGroups={(next) => handleUpdateBuild({ gemGroups: next })}
+                      onCopyPobCode={handleCopyBuildPobCode}
+                      onExportJsonFile={handleExportBuildJsonFile}
+                      onImportJsonFile={handleImportBuildJsonFile}
+                    />
+                  </div>
+                </div>
                 </div>
               </div>
-            ) : (
+              );
+            })() : (
               <div className="p-10 rounded-2xl border border-slate-800 bg-slate-900/60 text-center space-y-3">
                 <p className="text-sm text-slate-400">Select or create a build plan to start iterating.</p>
                 <button

@@ -304,7 +304,7 @@ export const Poe2SpiritGemPlanner: React.FC = () => {
               type="text"
               value={gemSearch}
               onChange={(e) => setGemSearch(e.target.value)}
-              placeholder="Search all 1,098 PoE 2 Skill & Support Gems..."
+              placeholder={`Search all ${data?.gems.length || 0} PoE 2 Skill & Support Gems...`}
               className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100"
             />
           </div>
