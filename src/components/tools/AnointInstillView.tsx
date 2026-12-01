@@ -25,6 +25,7 @@ import {
   getOrLoadSpriteImage,
   type SkillTreeGraphData
 } from '../profile/OfficialPassiveTreeCanvas';
+import { BestAnointFinderPanel } from './BestAnointFinderPanel';
 
 interface AnointRecipeEntry {
   id: number;
@@ -239,7 +240,7 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
   const [picked, setPicked] = useState<string[]>([]);
   const [onlyCraftable, setOnlyCraftable] = useState<boolean>(false);
   const [allowVendorUpgrades, setAllowVendorUpgrades] = useState<boolean>(true);
-  const [subTab, setSubTab] = useState<'amulets' | 'budget' | 'rings' | 'maps'>('amulets');
+  const [subTab, setSubTab] = useState<'amulets' | 'finder' | 'budget' | 'rings' | 'maps'>('amulets');
   const [towerFilter, setTowerFilter] = useState<string>('All');
   const [treeGraph, setTreeGraph] = useState<SkillTreeGraphData | null>(null);
 
@@ -472,6 +473,15 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
           }`}
         >
           Amulets (Passives)
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('finder')}
+          className={`px-3.5 py-2 rounded-xl cursor-pointer transition-colors ${
+            subTab === 'finder' ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          {selectedGame === 'poe2' ? 'Best Instill Finder' : 'Best Anoint Finder'}
         </button>
         <button
           type="button"
@@ -776,6 +786,17 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
         </div>
       )}
       </>
+      )}
+
+      {/* TAB 2: BEST ANOINT / INSTILL FINDER (POE 1 & POE 2) */}
+      {subTab === 'finder' && (
+        <section className="rounded-2xl border border-slate-800 bg-[#0d1220] p-4 sm:p-5">
+          <BestAnointFinderPanel
+            game={selectedGame}
+            recipes={recipes}
+            ownedStock={ownedStockMap}
+          />
+        </section>
       )}
 
       {/* TAB 2: BUDGET PROGRESSION HIDDEN GEMS */}

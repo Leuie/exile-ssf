@@ -24,6 +24,15 @@ export const PLANNED_ROADMAP_CATEGORIES: PlannedRoadmapItem['category'][] = [
 export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
   // Armory Cross Site Integrations
   {
+    id: 'rm-poe2-live-anoint-math-hookup',
+    category: 'Armory Cross Site Integrations',
+    title: 'PoE 2 Live Character & Stash Auto-Sync for Best Instill Finder',
+    description:
+      'Our shared dual-game Anoint & Instill Optimizer already ranks all 875+ PoE 2 notables by goal today. As soon as Grinding Gear Games opens the official PoE 2 Character and Stash APIs, we will plug live PoE 2 character stats and Distilled Emotion stash counts straight into the engine so PoE 2 players get exact live EHP, Spirit, Crit, and Speed deltas just like PoE 1.',
+    scope: 'PoE 1 & PoE 2',
+    status: 'planned'
+  },
+  {
     id: 'rm-map-tracker-per-char',
     category: 'Armory Cross Site Integrations',
     title: 'Map Tracker Per Character Mapping Telemetry',

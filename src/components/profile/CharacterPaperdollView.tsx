@@ -30,6 +30,7 @@ import { encodeSnapshotToPobCode } from '../../utils/pobEncoder';
 import { ToolWidgetGrid, type ToolWidgetDefinition } from '../ui/ToolWidgetGrid';
 import { GemAuditPanel } from './GemAuditPanel';
 import { BuildUpgradeAdvisor } from './BuildUpgradeAdvisor';
+import { BestAnointFinderPanel } from '../tools/BestAnointFinderPanel';
 import { CharacterDiffModal } from './CharacterDiffModal';
 import {
   CharacterPassiveTreeAndSkills,
@@ -1801,6 +1802,19 @@ export const CharacterPaperdollView: React.FC<CharacterPaperdollViewProps> = ({
                         icon: <Sparkles className="w-3.5 h-3.5 text-emerald-400" />,
                         defaultSpan: 6 as const,
                         render: () => <GemAuditPanel equipped={activeSnapshot.equipped} />
+                      },
+                      {
+                        id: 'armory_anoint_optimizer',
+                        title: 'Best Anoint Finder & Amulet Audit',
+                        icon: <Sparkles className="w-3.5 h-3.5 text-amber-300" />,
+                        defaultSpan: 12 as const,
+                        render: () => (
+                          <BestAnointFinderPanel
+                            game="poe1"
+                            snapshot={activeSnapshot}
+                            compact
+                          />
+                        )
                       }
                     ]
                   : [])

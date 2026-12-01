@@ -6,6 +6,12 @@ import {
   buildAnointRecipeKey,
   checkRecipeCraftability
 } from '../src/utils/itemCompareEngine.ts';
+import {
+  extractAmuletAnointName,
+  rankBestAnoints,
+  type AnointCandidateRecipe
+} from '../src/utils/anointOptimizer.ts';
+import { buildDefaultCalcConfig } from '../src/utils/poeCalcEngine.ts';
 
 describe('itemCompareEngine — PoE 1 & PoE 2 Item Compare + Anoint Key Matching', () => {
   it('parses two pasted PoE 1 rare helmets and flags the higher Life/Res item as an upgrade', () => {
@@ -82,5 +88,75 @@ Item Level: 80
       tiers
     );
     assert.equal(fail.craftableWithUpgrades, false);
+  });
+
+  it('extracts Amulet Allocates enchant and ranks Best Anoints for PoE 1 & PoE 2', () => {
+    const sampleSnap: any = {
+      syncedAtIso: new Date().toISOString(),
+      character: { name: 'TestExile', league: 'SSF', className: 'Juggernaut', level: 92, experience: 0 },
+      equipped: [
+        {
+          id: 'am1',
+          inventoryId: 'Amulet',
+          x: 0,
+          name: 'Test Amulet',
+          baseType: 'Jade Amulet',
+          typeLine: 'Jade Amulet',
+          icon: '',
+          frameType: 2,
+          ilvl: 84,
+          corrupted: false,
+          sockets: [],
+          socketedGems: [],
+          implicitMods: [],
+          explicitMods: [],
+          craftedMods: [],
+          enchantMods: ['Allocates Whispers of Doom'],
+          fracturedMods: []
+        }
+      ],
+      gearStats: {
+        strength: 200,
+        dexterity: 100,
+        intelligence: 80,
+        armour: 15000,
+        evasion: 1000,
+        energyShield: 100,
+        movementSpeed: 25,
+        blockChance: 10,
+        lifeRegen: 100,
+        incLifePct: 120,
+        incArmourPct: 100
+      },
+      passives: { allocatedCount: 100, allocatedHashes: [101], jewelCount: 1, voidstoneCount: 2 },
+      estimatedVitals: { flatLife: 700, flatEs: 0, fireRes: 100, coldRes: 100, lightningRes: 100, chaosRes: 10, suppress: 40 }
+    };
+
+    assert.equal(extractAmuletAnointName(sampleSnap), 'Whispers of Doom');
+
+    const recipes: AnointCandidateRecipe[] = [
+      { id: 101, name: 'Already Taken', stats: ['+50% to maximum Life'], recipe: ['Clear Oil', 'Clear Oil', 'Clear Oil'] },
+      { id: 202, name: 'Whispers of Doom', stats: ['You can apply an additional Curse'], recipe: ['Golden Oil', 'Golden Oil', 'Golden Oil'] },
+      { id: 303, name: 'Inveterate', stats: ['+15% chance to Suppress Spell Damage'], recipe: ['Opalescent Oil', 'Black Oil', 'Silver Oil'] },
+      { id: 404, name: 'Heart of Oak', stats: ['8% increased maximum Life', '+20 to maximum Life'], recipe: ['Clear Oil', 'Sepia Oil', 'Amber Oil'] }
+    ];
+
+    const cfg = buildDefaultCalcConfig(sampleSnap);
+    const supRanked = rankBestAnoints({ game: 'poe1', recipes, goal: 'suppression', snapshot: sampleSnap, calcConfig: cfg });
+    assert.equal(supRanked[0].recipe.name, 'Inveterate');
+    assert.equal(supRanked.some((r) => r.recipe.id === 101), false); // excludes allocated node
+
+    const utilRanked = rankBestAnoints({ game: 'poe1', recipes, goal: 'utility', snapshot: sampleSnap, calcConfig: cfg });
+    assert.equal(utilRanked[0].recipe.name, 'Whispers of Doom');
+    assert.equal(utilRanked[0].isCurrentAmuletAnoint, true);
+
+    const poe2Ranked = rankBestAnoints({
+      game: 'poe2',
+      recipes: [
+        { id: 501, name: 'Spirit Node', stats: ['+30 to Spirit'], recipe: ['Distilled Ire', 'Distilled Ire', 'Distilled Guilt'] }
+      ],
+      goal: 'utility'
+    });
+    assert.equal(poe2Ranked[0].recipe.name, 'Spirit Node');
   });
 });
