@@ -1,13 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Compass, 
-  ExternalLink, 
   CheckCircle2, 
   Sparkles, 
   Crown, 
   RefreshCw, 
-  Maximize2,
-  Minimize2,
   Cloud,
   Gem
 } from 'lucide-react';
@@ -34,8 +31,6 @@ const DEFAULT_ATLAS_PROGRESS: AtlasProgressState = {
 
 export const AtlasView: React.FC<AtlasViewProps> = ({ selectedGame = 'poe1', userAccount }) => {
   const [activeStage, setActiveStage] = useState<number>(1);
-  const [isIframeFullscreen, setIsIframeFullscreen] = useState<boolean>(false);
-  const [iframeKey, setIframeKey] = useState<number>(0);
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
   const [syncingVoidstones, setSyncingVoidstones] = useState<boolean>(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
@@ -226,7 +221,7 @@ export const AtlasView: React.FC<AtlasViewProps> = ({ selectedGame = 'poe1', use
           Atlas of Worlds & Mapping
         </h1>
         <p className="text-sm sm:text-base text-slate-400 max-w-3xl leading-relaxed">
-          The comprehensive Solo Self Found guide to 100% map sustain, progressive Atlas passive trees, Voidstone unlocks, and the interactive Atlas tree planner.
+          The comprehensive Solo Self Found guide to 100% map sustain, progressive Atlas passive trees, and Voidstone unlocks.
         </p>
       </header>
 
@@ -363,59 +358,7 @@ export const AtlasView: React.FC<AtlasViewProps> = ({ selectedGame = 'poe1', use
         </div>
       </section>
 
-      {/* Section 2: Interactive PoE Atlas Tree Tool */}
-      <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <div>
-            <span className="text-xs uppercase font-mono tracking-widest text-emerald-600 dark:text-emerald-400 font-bold">
-              Interactive Planner
-            </span>
-            <h2 className="text-2xl font-cinzel font-bold text-slate-900 dark:text-slate-100 mt-0.5">
-              PoE Atlas Interactive Tree & Explorer
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIframeKey(prev => prev + 1)}
-              className="p-2 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-800 hover:text-amber-500 text-slate-600 dark:text-slate-300 transition-colors"
-              title="Reload interactive Atlas"
-            >
-              <RefreshCw className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setIsIframeFullscreen(!isIframeFullscreen)}
-              className="p-2 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-800 hover:text-sky-500 text-slate-600 dark:text-slate-300 transition-colors"
-              title="Toggle expanded view"
-            >
-              {isIframeFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            </button>
-            <a
-              href="https://poe-atlas.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-amber-400 transition-colors"
-            >
-              Open PoE-Atlas.com <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </div>
-        </div>
-
-        <div className={`rounded-3xl border border-slate-800 overflow-hidden bg-slate-950 shadow-xl transition-all ${
-          isIframeFullscreen ? 'fixed inset-4 z-50 rounded-2xl' : 'h-[650px] w-full'
-        }`}>
-          <iframe
-            key={iframeKey}
-            src="https://poe-atlas.com/"
-            title="PoE Atlas Tree Interactive Tool"
-            className="w-full h-full border-0"
-            loading="lazy"
-            allow="fullscreen"
-          />
-        </div>
-      </section>
-
-      {/* Section 3: Progressive Atlas Passive Tree Stages */}
+      {/* Section 2: Progressive Atlas Passive Tree Stages */}
       <section className="space-y-6 pt-4">
         <div className="border-b border-slate-800 pb-3">
           <span className="text-xs uppercase font-mono tracking-widest text-purple-600 dark:text-purple-400 font-bold">
