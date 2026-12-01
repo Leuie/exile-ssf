@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Droplets,
   Search,
@@ -13,14 +13,146 @@ import {
 import type { UserAccount } from '../../types';
 import { buildAnointRecipeKey } from '../../utils/itemCompareEngine';
 import { buildPoeWikiUrl } from '../assets/assetEngine';
+import {
+  loadOfficialSkillTreeGraph,
+  getOrLoadSpriteImage,
+  type SkillTreeGraphData
+} from '../profile/OfficialPassiveTreeCanvas';
 
 interface AnointRecipeEntry {
   id: number;
   name: string;
+  icon?: string;
   stats: string[];
   recipe: string[];
   isBlightOnly?: boolean;
 }
+
+const NotableArtworkBadge: React.FC<{
+  name: string;
+  iconPath?: string;
+  game: 'poe1' | 'poe2';
+  treeGraph: SkillTreeGraphData | null;
+}> = ({ name, iconPath, game, treeGraph }) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [tick, setTick] = useState(0);
+  const [drawn, setDrawn] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [iconPath, game]);
+
+  useEffect(() => {
+    if (game !== 'poe1' || !iconPath || !treeGraph?.sprites || !canvasRef.current) {
+      setDrawn(false);
+      return;
+    }
+    const sprites = treeGraph.sprites;
+    const sheetKeys = ['notableActive', 'keystoneActive', 'normalActive', 'notableInactive'];
+    let matchSheet = null as (typeof sprites)[string];
+    let matchCoord = null as { x: number; y: number; w: number; h: number } | null;
+    for (const k of sheetKeys) {
+      const s = sprites[k];
+      if (s?.coords?.[iconPath]) {
+        matchSheet = s;
+        matchCoord = s.coords[iconPath];
+        break;
+      }
+    }
+    if (!matchSheet || !matchCoord) {
+      setDrawn(false);
+      return;
+    }
+
+    const bump = () => setTick((t) => t + 1);
+    const iconImg = getOrLoadSpriteImage(matchSheet.url, bump);
+    const frameSheet = sprites.frame;
+    const frameCoord = frameSheet?.coords?.NotableFrameAllocated;
+    const frameImg = frameSheet && frameCoord ? getOrLoadSpriteImage(frameSheet.url, bump) : null;
+    if (!iconImg) {
+      setDrawn(false);
+      return;
+    }
+
+    const canvas = canvasRef.current;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const size = 40;
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    const cx = size / 2;
+    const cy = size / 2;
+    const r = 14.5;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#090d16';
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(iconImg, matchCoord.x, matchCoord.y, matchCoord.w, matchCoord.h, cx - r, cy - r, r * 2, r * 2);
+    ctx.restore();
+
+    if (frameImg && frameCoord) {
+      const scale = size / Math.max(frameCoord.w, frameCoord.h);
+      const dw = frameCoord.w * scale;
+      const dh = frameCoord.h * scale;
+      ctx.drawImage(frameImg, frameCoord.x, frameCoord.y, frameCoord.w, frameCoord.h, cx - dw / 2, cy - dh / 2, dw, dh);
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    setDrawn(true);
+  }, [game, iconPath, treeGraph, tick]);
+
+  if (game === 'poe1') {
+    return (
+      <div className="w-10 h-10 shrink-0 flex items-center justify-center" title={name}>
+        <canvas ref={canvasRef} className={`w-10 h-10 ${drawn ? 'block' : 'hidden'}`} aria-label={name} />
+        {!drawn && (
+          <div className="w-9 h-9 rounded-full border border-amber-500/40 bg-amber-500/10 flex items-center justify-center text-amber-300">
+            <Sparkles className="w-4 h-4" />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const poe2Url = iconPath
+    ? `https://cdn.poe2db.tw/image/${iconPath.replace(/^\/+/, '').replace(/\.(dds|png)$/i, '.webp')}`
+    : '';
+
+  if (!poe2Url || imgFailed) {
+    return (
+      <div className="w-9 h-9 rounded-full border border-cyan-500/40 bg-cyan-500/10 flex items-center justify-center text-cyan-300 shrink-0" title={name}>
+        <Sparkles className="w-4 h-4" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-10 h-10 rounded-full border-2 border-amber-500/50 bg-slate-950 p-0.5 overflow-hidden shrink-0 flex items-center justify-center shadow" title={name}>
+      <img
+        src={poe2Url}
+        alt={name}
+        loading="lazy"
+        onError={() => setImgFailed(true)}
+        className="w-full h-full object-contain rounded-full"
+      />
+    </div>
+  );
+};
 
 interface AnointInstillViewProps {
   selectedGame: 'poe1' | 'poe2';
@@ -99,6 +231,18 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
   const [query, setQuery] = useState<string>('');
   const [picked, setPicked] = useState<string[]>([]);
   const [onlyCraftable, setOnlyCraftable] = useState<boolean>(false);
+  const [treeGraph, setTreeGraph] = useState<SkillTreeGraphData | null>(null);
+
+  useEffect(() => {
+    if (selectedGame !== 'poe1' || treeGraph) return;
+    let cancelled = false;
+    loadOfficialSkillTreeGraph().then((g) => {
+      if (!cancelled && g) setTreeGraph(g);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedGame, treeGraph]);
 
   const [poe2Owned, setPoe2Owned] = useState<Record<string, number>>(() => {
     try {
@@ -359,27 +503,35 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
             }`}
           >
             {exactMatch ? (
-              <div className="space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-sm font-bold text-emerald-200 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>{exactMatch.name}</span>
+              <div className="flex items-start gap-3">
+                <NotableArtworkBadge
+                  name={exactMatch.name}
+                  iconPath={exactMatch.icon}
+                  game={selectedGame}
+                  treeGraph={treeGraph}
+                />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-sm font-bold text-emerald-200 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <span>{exactMatch.name}</span>
+                    </div>
+                    <a
+                      href={buildPoeWikiUrl(exactMatch.name, selectedGame)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] font-mono text-sky-300 hover:text-sky-200 inline-flex items-center gap-1"
+                    >
+                      <span>Wiki</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
                   </div>
-                  <a
-                    href={buildPoeWikiUrl(exactMatch.name, selectedGame)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] font-mono text-sky-300 hover:text-sky-200 inline-flex items-center gap-1"
-                  >
-                    <span>Wiki</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
+                  {exactMatch.stats.map((st, idx) => (
+                    <div key={idx} className="text-xs text-slate-200">
+                      • {st}
+                    </div>
+                  ))}
                 </div>
-                {exactMatch.stats.map((st, idx) => (
-                  <div key={idx} className="text-xs text-slate-200">
-                    • {st}
-                  </div>
-                ))}
               </div>
             ) : (
               <div className="text-xs text-amber-200">
@@ -478,28 +630,38 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
                 }`}
               >
                 <div className="space-y-1.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <a
-                      href={buildPoeWikiUrl(r.name, selectedGame)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-bold text-amber-200 hover:text-amber-100 inline-flex items-center gap-1"
-                    >
-                      <span>{r.name}</span>
-                      <ExternalLink className="w-3 h-3 opacity-60" />
-                    </a>
-                    {craftable && (
-                      <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 shrink-0">
-                        Can Craft
-                      </span>
-                    )}
-                  </div>
-                  <div className="space-y-0.5">
-                    {r.stats.map((st, idx) => (
-                      <div key={idx} className="text-[11px] text-slate-300 leading-snug">
-                        {st}
+                  <div className="flex items-start gap-2.5">
+                    <NotableArtworkBadge
+                      name={r.name}
+                      iconPath={r.icon}
+                      game={selectedGame}
+                      treeGraph={treeGraph}
+                    />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <a
+                          href={buildPoeWikiUrl(r.name, selectedGame)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm font-bold text-amber-200 hover:text-amber-100 inline-flex items-center gap-1"
+                        >
+                          <span>{r.name}</span>
+                          <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
+                        </a>
+                        {craftable && (
+                          <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 shrink-0">
+                            Can Craft
+                          </span>
+                        )}
                       </div>
-                    ))}
+                      <div className="space-y-0.5">
+                        {r.stats.map((st, idx) => (
+                          <div key={idx} className="text-[11px] text-slate-300 leading-snug">
+                            {st}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
 

@@ -13,6 +13,7 @@ export interface ToolsRouteDeps {
 export interface AnointRecipeEntry {
   id: number;
   name: string;
+  icon: string;
   stats: string[];
   recipe: string[];
   isBlightOnly?: boolean;
@@ -89,6 +90,7 @@ function extractRecipesFromTreeJson(rawTree: any, game: 'poe1' | 'poe2'): Anoint
     entries.push({
       id: Number(idStr) || entries.length + 1,
       name,
+      icon: typeof nd.icon === 'string' ? nd.icon : '',
       stats: Array.isArray(nd.stats) ? nd.stats.slice(0, 6).map(String) : [],
       recipe,
       isBlightOnly: Boolean(nd.isBlighted)
@@ -195,7 +197,7 @@ export async function handleToolsRoutes(deps: ToolsRouteDeps): Promise<Response 
 
   if (url.pathname === '/api/tools/anoint-recipes' && request.method === 'GET') {
     const gameParam = (url.searchParams.get('game') || 'poe1').toLowerCase() === 'poe2' ? 'poe2' : 'poe1';
-    const kvKey = `tools:anoint-recipes:${gameParam}:v1`;
+    const kvKey = `tools:anoint-recipes:${gameParam}:v2`;
 
     if (env.EXILE_KV) {
       try {
