@@ -24,7 +24,9 @@ import {
   Pencil,
   Trash2,
   Save,
-  X
+  X,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { DIRECTORY_LINKS } from '../data/directoryData';
 import type { UserAccount } from '../types';
@@ -55,6 +57,7 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
   const [selectedDirectoryCat, setSelectedDirectoryCat] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [gameFilter, setGameFilter] = useState<'all' | 'poe1' | 'poe2'>(selectedGame);
+  const [showBuiltInTools, setShowBuiltInTools] = useState<boolean>(false);
 
   // Sync directory toggle with global PoE 1 / PoE 2 sidebar switcher
   useEffect(() => {
@@ -168,11 +171,24 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
       .filter((l) => {
         if (toolOverrides[l.id]?.deleted) return false;
         if (selectedDirectoryCat !== 'all' && l.category !== selectedDirectoryCat) return false;
-        if (gameFilter === 'poe2') {
-          const hay = `${l.title} ${l.description} ${l.url}`.toLowerCase();
-          if (!hay.includes('poe2') && !hay.includes('poe 2') && !hay.includes('filterblade') && !hay.includes('craftofexile') && !hay.includes('mobalytics') && !hay.includes('maxroll')) {
-            return false;
-          }
+        const hay = `${l.id} ${l.title} ${l.description} ${l.url}`.toLowerCase();
+        const isPoe2Only =
+          hay.includes('poe2') ||
+          hay.includes('poe 2') ||
+          hay.includes('game=poe2');
+        const isPoe1Only =
+          hay.includes('game=poe1') ||
+          hay.includes('poe 1') ||
+          (!isPoe2Only &&
+            !hay.includes('filterblade') &&
+            !hay.includes('mobalytics') &&
+            !hay.includes('maxroll'));
+
+        if (gameFilter === 'poe1' && isPoe2Only) {
+          return false;
+        }
+        if (gameFilter === 'poe2' && isPoe1Only) {
+          return false;
         }
         if (!q) return true;
         return (
@@ -277,17 +293,31 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
             ];
 
         return (
-          <section className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
+          <section className="rounded-2xl border border-slate-800 bg-[#0d1220]/70 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowBuiltInTools((v) => !v)}
+              aria-expanded={showBuiltInTools}
+              className="w-full px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-900/80 transition-colors cursor-pointer"
+            >
               <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-cyan-300">
                 <Sparkles className="w-4 h-4 text-cyan-400" />
                 <span>Built-In Exile SSF Tools ({isPoe2 ? 'Path of Exile 2' : 'Path of Exile 1'})</span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 normal-case">
+                  {builtInTools.length} tools
+                </span>
               </div>
-              <span className="text-[10px] font-mono text-slate-500">
-                Every tool has its own shareable URL
-              </span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400">
+                <span className="hidden sm:inline">{showBuiltInTools ? 'Hide' : 'Show'} built-in tools</span>
+                {showBuiltInTools ? (
+                  <ChevronUp className="w-4 h-4 text-cyan-400" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-cyan-400" />
+                )}
+              </div>
+            </button>
+            {showBuiltInTools && (
+              <div className="p-4 pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 border-t border-slate-800/80">
               {builtInTools.map((tool) => {
                 const IconComp = tool.icon;
                 return (
@@ -320,7 +350,8 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
                   </button>
                 );
               })}
-            </div>
+              </div>
+            )}
           </section>
         );
       })()}
