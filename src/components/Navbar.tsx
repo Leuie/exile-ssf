@@ -219,6 +219,17 @@ export const Navbar: React.FC<NavbarProps> = ({
     return items.sort((a, b) => a.label.localeCompare(b.label));
   }, [selectedGame]);
 
+  // Planners subsection sorted strictly alphabetically A-Z
+  const plannerItems: NavItem[] = useMemo(
+    () =>
+      [
+        { id: 'atlas_planner', label: 'Atlas Tree Planner', icon: Compass, badge: 'NEW' },
+        { id: 'build_planner', label: 'Build Planner', icon: Swords, badge: 'NEW' },
+        { id: 'passive_planner', label: 'Passive Tree Planner', icon: Sparkles, badge: 'NEW' }
+      ].sort((a, b) => a.label.localeCompare(b.label)),
+    []
+  );
+
   // Trackers subsection sorted alphabetically A-Z
   const trackerItems: NavItem[] = useMemo(
     () =>
@@ -230,8 +241,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   );
 
   const toolsItems: NavItem[] = useMemo(
-    () => [...coreToolsItems, ...trackerItems],
-    [coreToolsItems, trackerItems]
+    () => [...coreToolsItems, ...plannerItems, ...trackerItems],
+    [coreToolsItems, plannerItems, trackerItems]
   );
 
   // Game Guides grouped into Campaign, Endgame, and Miscellaneous (each sorted strictly alphabetically)
@@ -633,6 +644,39 @@ export const Navbar: React.FC<NavbarProps> = ({
                           </span>
                           {item.badge && (
                             <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-800 space-y-0.5">
+                    <div className="px-2 pb-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">
+                      Planners
+                    </div>
+                    {plannerItems.map((item) => {
+                      const Icon = item.icon;
+                      const isAct = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleNavClick(item)}
+                          onMouseEnter={() => onPrefetchTab?.(item.id)}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
+                            isAct
+                              ? 'bg-indigo-600/25 text-white border border-indigo-400/40'
+                              : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Icon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                            <span>{item.label}</span>
+                          </span>
+                          {item.badge && (
+                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-500/15 border border-indigo-500/35 text-indigo-300">
                               {item.badge}
                             </span>
                           )}
@@ -1047,6 +1091,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile Groups */}
           {[
             { title: 'Tools', items: coreToolsItems },
+            { title: 'Planners', items: plannerItems },
             { title: 'Trackers', items: trackerItems },
             { title: 'Game Guides — Campaign', items: gameGuideCampaignItems },
             { title: 'Game Guides — Endgame', items: gameGuideEndgameItems },

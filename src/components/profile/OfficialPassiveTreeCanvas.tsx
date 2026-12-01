@@ -114,6 +114,8 @@ export interface OfficialPassiveTreeCanvasProps {
   className?: string;
   isMaximized?: boolean;
   onToggleMaximize?: () => void;
+  interactive?: boolean;
+  onToggleNode?: (nodeId: number) => void;
 }
 
 const KIND_LABELS: Record<number, string> = {
@@ -135,7 +137,9 @@ export const OfficialPassiveTreeCanvas: React.FC<OfficialPassiveTreeCanvasProps>
   characterName,
   className = 'w-full h-[420px]',
   isMaximized = false,
-  onToggleMaximize
+  onToggleMaximize,
+  interactive = false,
+  onToggleNode
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -998,6 +1002,20 @@ export const OfficialPassiveTreeCanvas: React.FC<OfficialPassiveTreeCanvasProps>
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
+
+    if (wasTap && interactive && onToggleNode) {
+      const hit = findNodeAtClientPoint(e.clientX, e.clientY, e.pointerType !== 'mouse');
+      if (hit && hit.node.kind !== 5) {
+        onToggleNode(hit.node.id);
+        setHoveredNode({
+          node: hit.node,
+          allocated: !allocatedSet.has(hit.node.id),
+          screenX: hit.sx,
+          screenY: hit.sy
+        });
+        return;
+      }
+    }
 
     if (wasTap && e.pointerType !== 'mouse') {
       const hit = findNodeAtClientPoint(e.clientX, e.clientY, true);

@@ -31,6 +31,7 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
 
 const HomeView = lazyWithRetry(() => import('./components/HomeView').then((m) => ({ default: m.HomeView })));
 const OldHomeView = lazyWithRetry(() => import('./components/OldHomeView').then((m) => ({ default: m.OldHomeView })));
+const PlannersHubView = lazyWithRetry(() => import('./components/planners/PlannersHubView').then((m) => ({ default: m.PlannersHubView })));
 const VendorRecipesView = lazyWithRetry(() => import('./components/VendorRecipesView').then((m) => ({ default: m.VendorRecipesView })));
 const AtlasView = lazyWithRetry(() => import('./components/AtlasView').then((m) => ({ default: m.AtlasView })));
 const DefenseMechanicsView = lazyWithRetry(() => import('./components/DefenseMechanicsView').then((m) => ({ default: m.DefenseMechanicsView })));
@@ -266,6 +267,15 @@ export const App: React.FC = () => {
     }
     if (path === '/sabrewulf' || hash === 'sabrewulf') {
       return 'sabrewulf';
+    }
+    if (path === '/build-planner' || hash === 'build-planner') {
+      return 'build_planner';
+    }
+    if (path === '/passive-planner' || hash === 'passive-planner') {
+      return 'passive_planner';
+    }
+    if (path === '/atlas-planner' || hash === 'atlas-planner') {
+      return 'atlas_planner';
     }
     if (path === '/oldhome' || hash === 'oldhome') {
       return 'oldhome';
@@ -560,6 +570,9 @@ export const App: React.FC = () => {
     regex_studio: 'Regex Studio',
     vendor_recipes: 'Vendor Formulas',
     sabrewulf: 'Sabrewulf Bench',
+    atlas_planner: 'Atlas Tree Planner',
+    build_planner: 'Build Planner',
+    passive_planner: 'Passive Tree Planner',
     about: 'About Exile SSF',
     privacy: 'Privacy Policy',
     exile_profile: 'Exile Profile'
@@ -596,6 +609,9 @@ export const App: React.FC = () => {
         offenses: '/offenses',
         vendor_recipes: '/vendor-recipes',
         sabrewulf: '/sabrewulf',
+        atlas_planner: '/atlas-planner',
+        build_planner: '/build-planner',
+        passive_planner: '/passive-planner',
         about: '/about',
         privacy: '/privacy',
         oldhome: '/oldhome',
@@ -1061,6 +1077,21 @@ export const App: React.FC = () => {
           />
         )}
         {activeTab === 'oldhome' && <OldHomeView onNavigate={handleSelectTab} />}
+        {(activeTab === 'build_planner' || activeTab === 'passive_planner' || activeTab === 'atlas_planner') && (
+          <PlannersHubView
+            initialMode={
+              activeTab === 'build_planner'
+                ? 'build'
+                : activeTab === 'passive_planner'
+                ? 'passive'
+                : 'atlas'
+            }
+            selectedGame={selectedGame}
+            onSelectGame={handleSelectGame}
+            userAccount={userAccount}
+            onNavigateTab={handleSelectTab}
+          />
+        )}
         {activeTab === 'patch_notes' && <PatchNotesView initialGame={selectedGame} />}
         {activeTab === 'regex_studio' && <PoERegexStudioView selectedGame={selectedGame} userAccount={userAccount} />}
         {activeTab === 'asset_tracker' && (
