@@ -320,14 +320,19 @@ interface NavGroup {
   };
 
   const handleNavClick = (id: string) => {
-    if (id === 'craft_of_exile') {
-      window.open(
+    const externalMap: Record<string, string> = {
+      poewiki: 'https://www.poewiki.net/',
+      poe2_wiki: 'https://www.poe2wiki.net/',
+      poedb: 'https://poedb.tw/us/',
+      poe2_db: 'https://poe2db.tw/us/',
+      poe_ninja: selectedGame === 'poe2' ? 'https://poe2.ninja/' : 'https://poe.ninja/',
+      craft_of_exile:
         selectedGame === 'poe2'
           ? 'https://beta.craftofexile.com/?game=poe2'
-          : 'https://beta.craftofexile.com/?game=poe1',
-        '_blank',
-        'noopener,noreferrer'
-      );
+          : 'https://beta.craftofexile.com/?game=poe1'
+    };
+    if (externalMap[id]) {
+      window.open(externalMap[id], '_blank', 'noopener,noreferrer');
       setIsMobileOpen(false);
       return;
     }

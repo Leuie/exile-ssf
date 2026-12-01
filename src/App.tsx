@@ -46,9 +46,6 @@ const LabyrinthGuideView = lazyWithRetry(() => import('./components/LabyrinthGui
 const CampaignWalkthroughView = lazyWithRetry(() => import('./components/CampaignWalkthroughView').then((m) => ({ default: m.CampaignWalkthroughView })));
 const PrivacyPolicyView = lazyWithRetry(() => import('./components/PrivacyPolicyView').then((m) => ({ default: m.PrivacyPolicyView })));
 const ToolsDirectoryView = lazyWithRetry(() => import('./components/ToolsDirectoryView').then((m) => ({ default: m.ToolsDirectoryView })));
-const PoEWikiWrapperView = lazyWithRetry(() => import('./components/PoEWikiWrapperView').then((m) => ({ default: m.PoEWikiWrapperView })));
-const PoEDBWrapperView = lazyWithRetry(() => import('./components/PoEDBWrapperView').then((m) => ({ default: m.PoEDBWrapperView })));
-const PoENinjaWrapperView = lazyWithRetry(() => import('./components/PoENinjaWrapperView').then((m) => ({ default: m.PoENinjaWrapperView })));
 const SabrewulfWrapperView = lazyWithRetry(() => import('./components/SabrewulfWrapperView').then((m) => ({ default: m.SabrewulfWrapperView })));
 const PoE2HubView = lazyWithRetry(() => import('./components/PoE2HubView').then((m) => ({ default: m.PoE2HubView })));
 const AboutView = lazyWithRetry(() => import('./components/AboutView').then((m) => ({ default: m.AboutView })));
@@ -239,20 +236,21 @@ export const App: React.FC = () => {
     if (path === '/vendor-recipes' || path === '/recipes' || hash === 'vendor-recipes') {
       return 'vendor_recipes';
     }
-    if (path === '/wiki' || path === '/poewiki' || hash === 'wiki') {
-      return 'poewiki';
-    }
-    if (path === '/poe2-wiki' || hash === 'poe2-wiki') {
-      return 'poe2_wiki';
-    }
-    if (path === '/poedb' || hash === 'poedb') {
-      return 'poedb';
-    }
-    if (path === '/poe2-db' || hash === 'poe2-db') {
-      return 'poe2_db';
-    }
-    if (path === '/poe-ninja' || path === '/ninja' || hash === 'poe-ninja') {
-      return 'poe_ninja';
+    if (
+      path === '/wiki' ||
+      path === '/poewiki' ||
+      hash === 'wiki' ||
+      path === '/poe2-wiki' ||
+      hash === 'poe2-wiki' ||
+      path === '/poedb' ||
+      hash === 'poedb' ||
+      path === '/poe2-db' ||
+      hash === 'poe2-db' ||
+      path === '/poe-ninja' ||
+      path === '/ninja' ||
+      hash === 'poe-ninja'
+    ) {
+      return 'tools_directory';
     }
     if (path === '/about' || hash === 'about') {
       return 'about';
@@ -546,11 +544,6 @@ export const App: React.FC = () => {
     offenses: 'Offenses Masterclass',
     regex_studio: 'Regex Studio',
     vendor_recipes: 'Vendor Formulas',
-    poewiki: 'PoE Wiki',
-    poe2_wiki: 'PoE 2 Wiki',
-    poedb: 'PoEDB',
-    poe2_db: 'PoE 2 DB',
-    poe_ninja: selectedGame === 'poe2' ? 'PoE 2 Ninja' : 'PoE Ninja',
     sabrewulf: 'Sabrewulf Bench',
     about: 'About Exile SSF',
     privacy: 'Privacy Policy',
@@ -585,11 +578,6 @@ export const App: React.FC = () => {
         defenses: '/defenses',
         offenses: '/offenses',
         vendor_recipes: '/vendor-recipes',
-        poewiki: '/wiki',
-        poe2_wiki: '/poe2-wiki',
-        poedb: '/poedb',
-        poe2_db: '/poe2-db',
-        poe_ninja: '/poe-ninja',
         sabrewulf: '/sabrewulf',
         about: '/about',
         privacy: '/privacy',
@@ -1139,13 +1127,8 @@ export const App: React.FC = () => {
             userAccount={userAccount}
           />
         )}
-        {activeTab === 'poewiki' && <PoEWikiWrapperView initialUrl="https://www.poewiki.net/" title="PoEWiki Portal" isPoE2={false} userAccount={userAccount} />}
-        {activeTab === 'poedb' && <PoEDBWrapperView initialUrl="https://poedb.tw/us/" title="PoEDB Portal" isPoE2={false} userAccount={userAccount} />}
-        {activeTab === 'poe_ninja' && <PoENinjaWrapperView selectedGame={selectedGame} userAccount={userAccount} />}
         {activeTab === 'sabrewulf' && <SabrewulfWrapperView userAccount={userAccount} />}
         {activeTab === 'poe2_hub' && <PoE2HubView onNavigate={handleSelectTab} />}
-        {activeTab === 'poe2_wiki' && <PoEWikiWrapperView initialUrl="https://www.poe2wiki.net/" title="PoE 2 Wiki Portal" isPoE2={true} userAccount={userAccount} />}
-        {activeTab === 'poe2_db' && <PoEDBWrapperView initialUrl="https://poe2db.tw/us/" title="PoE 2 DB Portal" isPoE2={true} userAccount={userAccount} />}
         {activeTab === 'about' && <AboutView />}
         {activeTab === 'feedback' && (
           <FeedbackView

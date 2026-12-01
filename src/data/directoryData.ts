@@ -113,14 +113,25 @@ export const DIRECTORY_LINKS: DirectoryLink[] = [
   },
   {
     "id": "poe-ninja",
-    "title": "PoE Ninja (Builds & SSF Ladder)",
+    "title": "PoE Ninja (PoE 1 Builds & SSF Ladder)",
     "category": "Builds & Ladders",
-    "description": "Inspect passive skill trees, gem setups, and gear transitions of top SSF and Hardcore SSF ladder characters across the league.",
-    "url": "https://poe.ninja/builds/settlersssf",
+    "description": "Inspect passive skill trees, gem setups, economy trends, and gear transitions of top SSF and Hardcore SSF ladder characters across Path of Exile 1.",
+    "url": "https://poe.ninja/",
     "iconName": "TrendingUp",
     "isEssential": true,
     "poeWikiUrl": "https://www.poewiki.net",
     "poeDbUrl": "https://poedb.tw"
+  },
+  {
+    "id": "poe2-ninja",
+    "title": "PoE 2 Ninja (PoE 2 Builds & Economy)",
+    "category": "Builds & Ladders",
+    "description": "Explore Path of Exile 2 SSF and league ladder builds, ascendancy trends, skill gem setups, and live currency/unique economy data.",
+    "url": "https://poe2.ninja/",
+    "iconName": "TrendingUp",
+    "isEssential": true,
+    "poeWikiUrl": "https://www.poe2wiki.net",
+    "poeDbUrl": "https://poe2db.tw/us/"
   },
   {
     "id": "poe-regex",
@@ -135,14 +146,25 @@ export const DIRECTORY_LINKS: DirectoryLink[] = [
   },
   {
     "id": "poedb",
-    "title": "PoEDB.tw (Datamined Game Database)",
+    "title": "PoEDB.tw (PoE 1 Datamined Database)",
     "category": "Databases & Wikis",
-    "description": "The definitive datamined numbers repository: exact affix spawn weights, item level tags, monster skills, and hidden gem multipliers.",
+    "description": "The definitive PoE 1 datamined numbers repository: exact affix spawn weights, item level tags, monster skills, and hidden gem multipliers.",
     "url": "https://poedb.tw/us/",
     "iconName": "Database",
     "isEssential": true,
     "poeWikiUrl": "https://www.poewiki.net",
     "poeDbUrl": "https://poedb.tw"
+  },
+  {
+    "id": "poe2db",
+    "title": "PoE2DB.tw (PoE 2 Datamined Database)",
+    "category": "Databases & Wikis",
+    "description": "The definitive Path of Exile 2 datamined database: Waystone mods, Distilled Emotions, Omens, Soul Cores, item affix weights, and boss stats.",
+    "url": "https://poe2db.tw/us/",
+    "iconName": "Database",
+    "isEssential": true,
+    "poeWikiUrl": "https://www.poe2wiki.net",
+    "poeDbUrl": "https://poe2db.tw/us/"
   },
   {
     "id": "poelab",
@@ -157,14 +179,25 @@ export const DIRECTORY_LINKS: DirectoryLink[] = [
   },
   {
     "id": "poe-wiki",
-    "title": "PoEWiki.net (Official Community Wiki)",
+    "title": "PoEWiki.net (PoE 1 Official Community Wiki)",
     "category": "Databases & Wikis",
-    "description": "The clean, community maintained, ad free wiki for Path of Exile. In depth mechanics, lore, drop rules, and historical changes.",
+    "description": "The clean, community maintained, ad free wiki for Path of Exile 1. In depth mechanics, lore, drop rules, and historical changes.",
     "url": "https://www.poewiki.net",
     "iconName": "BookOpen",
     "isEssential": true,
     "poeWikiUrl": "https://www.poewiki.net",
     "poeDbUrl": "https://poedb.tw"
+  },
+  {
+    "id": "poe2-wiki",
+    "title": "PoE2Wiki.net (PoE 2 Official Community Wiki)",
+    "category": "Databases & Wikis",
+    "description": "The clean, community maintained, ad free wiki for Path of Exile 2. Covers campaign bosses, Spirit, Trials of Ascendancy, skills, and endgame Atlas.",
+    "url": "https://www.poe2wiki.net",
+    "iconName": "BookOpen",
+    "isEssential": true,
+    "poeWikiUrl": "https://www.poe2wiki.net",
+    "poeDbUrl": "https://poe2db.tw/us/"
   },
   {
     "id": "sabrewulf-bench",
