@@ -253,7 +253,7 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              {g === 'all' ? 'All Tools' : g === 'poe1' ? 'PoE 1' : 'PoE 2 Ready'}
+              {g === 'all' ? 'All Tools' : g === 'poe1' ? 'PoE 1' : 'PoE 2'}
             </button>
           ))}
         </div>
