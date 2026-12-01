@@ -12,7 +12,12 @@ import {
   Compass,
   Search,
   Star,
-  Cloud
+  Cloud,
+  ArrowRight,
+  ShieldCheck,
+  Swords,
+  Crown,
+  Package
 } from 'lucide-react';
 import { DIRECTORY_LINKS } from '../data/directoryData';
 import type { UserAccount } from '../types';
@@ -21,6 +26,7 @@ import { fetchUserToolState, saveUserToolState } from '../services/cloudSync';
 interface ToolsDirectoryViewProps {
   selectedGame?: 'poe1' | 'poe2';
   onSelectGame?: (game: 'poe1' | 'poe2') => void;
+  onNavigate?: (tabId: string) => void;
   userAccount?: UserAccount | null;
 }
 
@@ -29,6 +35,7 @@ const LOCAL_PINS_KEY = 'exile_ssf_pinned_tools_v1';
 export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
   selectedGame = 'poe1',
   onSelectGame,
+  onNavigate,
   userAccount
 }) => {
   const [selectedDirectoryCat, setSelectedDirectoryCat] = useState<string>('all');
@@ -171,6 +178,90 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
               {g === 'all' ? 'All Tools' : g === 'poe1' ? 'PoE 1' : 'PoE 2 Ready'}
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* Built-in Exile SSF Tools & Progression Suite (PoE 1 & PoE 2 Parity) */}
+      {onNavigate && (() => {
+        const isPoe2 = gameFilter === 'poe2' || (gameFilter === 'all' && selectedGame === 'poe2');
+        const builtInTools = isPoe2
+          ? [
+              { id: 'atlas', title: 'Endgame Atlas & Waystones', desc: 'Track Waystone tiers (T1–T15+), 40/40 Atlas points, Citadel bosses, and Pinnacle progression.', badge: 'Cloud Synced', icon: Compass },
+              { id: 'campaign', title: 'Campaign Walkthrough (Acts 1–3)', desc: 'Checklist for every permanent Spirit boss, +10% Resistance boss, Weapon Set skill book, and Bench unlock.', badge: 'Acts + Cruel', icon: BookOpen },
+              { id: 'labyrinth', title: 'Trials of Ascendancy', desc: 'Track all 8 Ascendancy points across Trial of the Sekhemas (Honour Res) and Trial of Chaos (Ultimatum).', badge: '0/8 Points', icon: Crown },
+              { id: 'defenses', title: 'Defenses Masterclass', desc: 'PoE 2 10x Armour curve calculator, Evasion/Acrobatics, Grim Feast ES, Charm belts, and Waystone checklist.', badge: 'Calculator', icon: ShieldCheck },
+              { id: 'offenses', title: 'Offenses Masterclass', desc: 'PoE 2 Penetration 0% floor, Ignite/Poison/Bleed rules, Shock 20% baseline, and Freeze/Electrocute buildup.', badge: 'Mechanics', icon: Swords },
+              { id: 'regex_studio', title: 'PoE 2 Regex Studio', desc: 'Build safe Waystone, Salvage Bench, and vendor search regex strings tailored for PoE 2.', badge: 'poe2.re', icon: Filter },
+              { id: 'vendor_recipes', title: 'Salvage & Reforging Formulas', desc: 'Salvage Bench quality/socket breakdown, 3-to-1 Reforging Bench upgrades, and early SSF crafts.', badge: 'Salvage', icon: Hammer },
+              { id: 'builds', title: 'Builds Hub & Private Leagues', desc: 'Browse PoE 2 0.5 starter builds, PoB analyzer, and Private League squad coordination.', badge: '0.5 Meta', icon: Flame },
+              { id: 'asset_tracker', title: 'Asset & Map Trackers', desc: 'PoE 2 Asset Tracker & Map Tracker workspace (isolated cleanly from PoE 1 data).', badge: 'Tracking', icon: Package }
+            ]
+          : [
+              { id: 'armory', title: 'Character Armory & Passive Tree', desc: 'Live GGG paperdoll, official passive tree canvas, Flask/Pantheon/Crit math, Gem Audit, and 3.30 Wickerman Viscera.', badge: 'Live Sync', icon: Swords },
+              { id: 'asset_tracker', title: 'Asset Tracker & Wealth Analytics', desc: 'Sync stash tabs, track farming profit per hour, auto-match Squad Wishlists, and export spreadsheets.', badge: 'Cloud Synced', icon: Package },
+              { id: 'map_tracker', title: 'Map Tracker & Daily Calendar', desc: 'Watch Client.txt live for map pace, Daily Mapping Calendar, Mechanic Spawns, Death Log, and Atlas Planner.', badge: 'Live Watch', icon: Compass },
+              { id: 'builds', title: 'Builds Hub & PoB Doctor', desc: 'SSF build guides (Facebreaker Luminary, Incinerate of Venting, RF, SRS) + Path of Building import & analyzer.', badge: '3.30 Meta', icon: Flame },
+              { id: 'atlas', title: 'Atlas & Mapping Guide', desc: '150-point Atlas progression, Voidstones, and SSF farming strategies for 3.30 Covens of Umbra.', badge: '150 Pts', icon: Compass },
+              { id: 'campaign', title: 'Acts 1 to 10 Walkthrough', desc: 'Interactive campaign checklist that auto-checks zones from Client.txt plus /passives verification.', badge: 'Auto-Check', icon: BookOpen },
+              { id: 'defenses', title: 'Defenses & Offenses Masterclasses', desc: 'Interactive PoE 1 EHP, Max Hit, Armour, Suppression, Resistance, and Penetration calculators.', badge: 'Calculators', icon: ShieldCheck },
+              { id: 'regex_studio', title: 'PoE 1 Regex Studio', desc: 'Generate safe map rolling, vendor, Gwennen, and stash search regex strings with saved presets.', badge: 'poe.re', icon: Filter },
+              { id: 'labyrinth', title: "Lord's Labyrinth & Vendor Formulas", desc: 'Ascendancy trials, Divine Font transfigured gem farming, and verified 3.30 vendor recipes.', badge: 'Guides', icon: Crown }
+            ];
+
+        return (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-cyan-300">
+                <Sparkles className="w-4 h-4 text-cyan-400" />
+                <span>Built-In Exile SSF Tools ({isPoe2 ? 'Path of Exile 2' : 'Path of Exile 1'})</span>
+              </div>
+              <span className="text-[10px] font-mono text-slate-500">
+                Every tool has its own shareable URL
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {builtInTools.map((tool) => {
+                const IconComp = tool.icon;
+                return (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    onClick={() => onNavigate(tool.id)}
+                    className="p-4 rounded-2xl border border-slate-800 bg-[#0d1220] hover:bg-slate-900 hover:border-cyan-500/45 transition-all text-left flex flex-col justify-between gap-3 cursor-pointer group"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="p-2 rounded-xl bg-slate-950 border border-slate-800 text-cyan-400 group-hover:text-cyan-300">
+                          <IconComp className="w-4 h-4" />
+                        </div>
+                        <span className="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">
+                          {tool.badge}
+                        </span>
+                      </div>
+                      <h2 className="text-sm font-bold text-slate-100 group-hover:text-white">
+                        {tool.title}
+                      </h2>
+                      <p className="text-xs text-slate-400 leading-relaxed">
+                        {tool.desc}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] font-mono text-cyan-300 pt-2 border-t border-slate-800/80">
+                      <span>Open Tool</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })()}
+
+      {/* External Community Ecosystem Divider */}
+      <div className="flex items-center justify-between gap-2 pt-2">
+        <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-amber-300">
+          <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
+          <span>External Community Websites &amp; Databases</span>
         </div>
       </div>
 

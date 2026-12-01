@@ -200,7 +200,7 @@ export const App: React.FC = () => {
       return 'tools_directory';
     }
     if (path === '/poe2' || path === '/poe2-hub' || hash === 'poe2') {
-      return 'poe2_hub';
+      return 'tools_directory';
     }
     if (path === '/changelog' || path === '/feedback' || path === '/roadmap' || hash === 'changelog' || hash === 'feedback') {
       return 'feedback';
@@ -1086,6 +1086,7 @@ export const App: React.FC = () => {
           <ToolsDirectoryView
             selectedGame={selectedGame}
             onSelectGame={handleSelectGame}
+            onNavigate={handleSelectTab}
             userAccount={userAccount}
           />
         )}

@@ -5,7 +5,6 @@ import {
   BookOpen, 
   Compass, 
   Users, Search, 
-  Sparkles, 
   ChevronLeft, 
   ChevronRight, 
   ChevronDown,
@@ -216,7 +215,6 @@ interface NavGroup {
         { id: 'private_league_hub', label: 'Private League Hub', icon: Users, badge: 'NEW' },
         { id: 'patch_notes', label: 'Patch Notes', icon: Scroll, badge: 'Live' },
         { id: 'tools_directory', label: 'Tools Directory', icon: Link, badge: 'Library' },
-        { id: 'poe2_hub', label: 'PoE 2 Hub & Roadmap', icon: Sparkles, badge: 'EA' },
         { id: 'feedback', label: 'Changelog & Feedback', icon: MessageSquarePlus, badge: 'New' }
       ]
     },
