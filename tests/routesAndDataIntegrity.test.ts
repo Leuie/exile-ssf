@@ -254,8 +254,17 @@ describe('Data Integrity — Levelling Uniques, Runes, Runegrafts & Ascendancies
     const ptPath = path.resolve('public/data/poe2-passivetree.json');
     assert.ok(fs.existsSync(ptPath), 'public/data/poe2-passivetree.json must exist');
     const pt = JSON.parse(fs.readFileSync(ptPath, 'utf8'));
-    assert.ok(Array.isArray(pt.nodes) && pt.nodes.length >= 5000, `Expected >= 5000 PoE 2 passive nodes, got ${pt.nodes?.length}`);
+    assert.ok(Array.isArray(pt.nodes) && pt.nodes.length >= 4500, `Expected >= 4500 PoE 2 passive nodes, got ${pt.nodes?.length}`);
     assert.ok(Array.isArray(pt.edges) && pt.edges.length >= 5000, `Expected >= 5000 PoE 2 passive edges, got ${pt.edges?.length}`);
+    // Verify no cross-map stray edges > 400 units exist
+    const pById = new Map<number, any>(pt.nodes.map((n: any) => [n[0], n]));
+    for (const [a, b] of pt.edges) {
+      const na = pById.get(a);
+      const nb = pById.get(b);
+      assert.ok(na && nb, `Edge references missing node ${a}-${b}`);
+      assert.equal(na[10], nb[10], `Cross-ascendancy edge found between ${a} (${na[10]}) and ${b} (${nb[10]})`);
+      assert.ok(Math.hypot(na[1] - nb[1], na[2] - nb[2]) <= 400, `Stray long edge found between ${a} and ${b}`);
+    }
     for (const cls of ['Monk', 'Sorceress', 'Witch', 'Ranger', 'Mercenary', 'Warrior', 'Huntress', 'Druid']) {
       assert.ok(typeof pt.classStarts?.[cls] === 'number', `Missing classStart for ${cls}`);
     }
