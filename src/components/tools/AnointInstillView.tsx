@@ -271,7 +271,7 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await fetch(`/api/tools/anoint-recipes?game=${game}`);
+      const res = await fetch(`/api/tools/anoint-recipes?game=${game}&v=2`);
       const json: any = await res.json();
       if (!res.ok || json?.status !== 'ok' || !Array.isArray(json.recipes)) {
         setErrorMsg(json?.error || `Could not load ${game === 'poe2' ? 'PoE 2' : 'PoE 1'} recipes.`);
