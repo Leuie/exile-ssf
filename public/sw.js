@@ -1,10 +1,10 @@
-// Exile SSF Offline-Ready PWA Service Worker (v3.40.0)
-// - Static assets (/assets/*, /logo.png, /manifest.webmanifest): Stale-While-Revalidate
-// - App shell navigation (Cheat Sheets, Vendor Recipes, Regex Studio, etc.): Network-First with cached SPA fallback
+// Exile SSF Offline-Ready PWA Service Worker (v3.41.0)
+// - Navigation requests: Network-First (cache: 'no-cache') so new deploys always serve fresh index.html
+// - Hashed /assets/*: Strictly validate Content-Type (never cache HTML SPA fallbacks as JS/CSS)
 // - Live API routes (/api/*): Network-Only so Cloudflare league and stash data are never stale
 
-const CACHE_NAME = 'exile-ssf-pwa-v340';
-const APP_SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/logo.png', '/favicon.png'];
+const CACHE_NAME = 'exile-ssf-pwa-v341';
+const APP_SHELL_URLS = ['/manifest.webmanifest', '/logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -39,12 +39,13 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
-  // Navigation requests: Network-first with cached SPA index.html fallback when offline
+  // Navigation requests: Network-first with no-cache so new deploys never load stale index.html
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
-          if (res && res.ok) {
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (res && res.ok && ct.includes('text/html')) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy)).catch(() => {});
           }
@@ -55,26 +56,30 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Hashed build assets & icons: Stale-While-Revalidate
+  // Hashed build assets & icons: Network-first for JS/CSS, never cache HTML SPA fallback as an asset
   if (
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/images/') ||
     url.pathname.endsWith('.png') ||
     url.pathname.endsWith('.svg') ||
+    url.pathname.endsWith('.webp') ||
     url.pathname.endsWith('.webmanifest')
   ) {
+    const isCodeAsset = url.pathname.endsWith('.js') || url.pathname.endsWith('.css');
     event.respondWith(
       caches.match(req).then((cached) => {
         const networkFetch = fetch(req)
           .then((res) => {
-            if (res && res.ok) {
+            const ct = (res.headers.get('content-type') || '').toLowerCase();
+            // Reject caching if Cloudflare returned index.html (SPA fallback) for a missing hashed JS/CSS chunk
+            if (res && res.ok && !(isCodeAsset && ct.includes('text/html'))) {
               const copy = res.clone();
               caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
             }
             return res;
           })
           .catch(() => cached);
-        return cached || networkFetch;
+        return isCodeAsset ? networkFetch : cached || networkFetch;
       })
     );
   }

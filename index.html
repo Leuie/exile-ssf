@@ -33,11 +33,34 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {});
-        });
-      }
+      // Auto-recover once if a stale browser/SW cache references an evicted hashed JS chunk after deploy
+      (function () {
+        var recover = function () {
+          try {
+            if (sessionStorage.getItem('exile_ssf_chunk_recovered')) return;
+            sessionStorage.setItem('exile_ssf_chunk_recovered', '1');
+            if ('caches' in window) {
+              caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              }).finally(function () { window.location.reload(); });
+            } else {
+              window.location.reload();
+            }
+          } catch (e) {}
+        };
+        window.addEventListener('vite:preloadError', recover);
+        window.addEventListener('error', function (ev) {
+          var t = ev && ev.target;
+          if (t && t.tagName === 'SCRIPT' && t.src && t.src.indexOf('/assets/') !== -1) {
+            recover();
+          }
+        }, true);
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+          });
+        }
+      })();
     </script>
   </body>
 </html>
