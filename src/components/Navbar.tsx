@@ -214,8 +214,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       },
       { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
       {
-        id: 'mechanics_helper',
-        label: selectedGame === 'poe2' ? 'Runes & Sekhemas' : 'Tattoos & Sanctum',
+        id: selectedGame === 'poe2' ? 'runes_sekhemas' : 'tattoos_runegrafts',
+        label: selectedGame === 'poe2' ? 'Runes & Sekhemas' : 'Tattoos & Runegrafts',
         icon: Sparkles,
         badge: 'NEW'
       },

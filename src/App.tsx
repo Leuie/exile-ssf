@@ -223,8 +223,14 @@ export const App: React.FC = () => {
     if (path === '/levelling-uniques' || path === '/leveling-uniques' || hash === 'levelling-uniques') {
       return 'levelling_uniques';
     }
-    if (path === '/mechanics-helper' || path === '/runes' || path === '/tattoos' || hash === 'mechanics-helper') {
-      return 'mechanics_helper';
+    if (path === '/tattoos-runegrafts' || path === '/tattoos' || path === '/runegrafts' || hash === 'tattoos-runegrafts') {
+      return 'tattoos_runegrafts';
+    }
+    if (path === '/runes-sekhemas' || path === '/runes' || hash === 'runes-sekhemas') {
+      return 'runes_sekhemas';
+    }
+    if (path === '/mechanics-helper' || hash === 'mechanics-helper') {
+      return 'tattoos_runegrafts';
     }
     if (path === '/crafting-simulator' || path === '/craft-sim' || hash === 'crafting-simulator') {
       return 'tools_directory';
@@ -297,7 +303,7 @@ export const App: React.FC = () => {
   const [selectedGame, setSelectedGame] = useState<'poe1' | 'poe2'>(() => {
     if (typeof window !== 'undefined') {
       const p = window.location.pathname.toLowerCase();
-      if (p === '/poe2' || p === '/poe2-hub' || p === '/poe2-wiki' || p === '/poe2-db' || p === '/ascendancy2') return 'poe2';
+      if (p === '/poe2' || p === '/poe2-hub' || p === '/poe2-wiki' || p === '/poe2-db' || p === '/ascendancy2' || p === '/runes-sekhemas' || p === '/runes') return 'poe2';
     }
     return 'poe1';
   });
@@ -560,7 +566,9 @@ export const App: React.FC = () => {
     ascendancy1: 'PoE 1 Ascendancies',
     ascendancy2: 'PoE 2 Ascendancies',
     ascendancy_picker: 'Ascendancies',
-    mechanics_helper: selectedGame === 'poe2' ? 'Runes, Soul Cores & Sekhemas' : 'Tattoos & Sanctum Helper',
+    tattoos_runegrafts: 'Tattoos & Runegrafts',
+    runes_sekhemas: 'Runes & Sekhemas',
+    mechanics_helper: selectedGame === 'poe2' ? 'Runes & Sekhemas' : 'Tattoos & Runegrafts',
     poe2_hub: 'PoE 2 Hub & Roadmap',
     feedback: 'Changelog & Feedback',
     asset_tracker: 'Asset Tracker',
@@ -603,7 +611,9 @@ export const App: React.FC = () => {
         ascendancy1: '/ascendancy1',
         ascendancy2: '/ascendancy2',
         ascendancy_picker: selectedGame === 'poe2' ? '/ascendancy2' : '/ascendancy1',
-        mechanics_helper: '/mechanics-helper',
+        tattoos_runegrafts: '/tattoos-runegrafts',
+        runes_sekhemas: '/runes-sekhemas',
+        mechanics_helper: selectedGame === 'poe2' ? '/runes-sekhemas' : '/tattoos-runegrafts',
         poe2_hub: '/poe2',
         feedback: '/changelog',
         builds: '/builds',
@@ -651,10 +661,14 @@ export const App: React.FC = () => {
         ? selectedGame === 'poe2'
           ? 'ascendancy2'
           : 'ascendancy1'
+        : tab === 'mechanics_helper'
+        ? selectedGame === 'poe2'
+          ? 'runes_sekhemas'
+          : 'tattoos_runegrafts'
         : tab;
-    if (resolvedTab === 'ascendancy2' && selectedGame !== 'poe2') {
+    if ((resolvedTab === 'ascendancy2' || resolvedTab === 'runes_sekhemas') && selectedGame !== 'poe2') {
       setSelectedGame('poe2');
-    } else if (resolvedTab === 'ascendancy1' && selectedGame !== 'poe1') {
+    } else if ((resolvedTab === 'ascendancy1' || resolvedTab === 'tattoos_runegrafts') && selectedGame !== 'poe1') {
       setSelectedGame('poe1');
     }
     if (resolvedTab !== activeTab) {
@@ -695,6 +709,12 @@ export const App: React.FC = () => {
     } else if (activeTab === 'ascendancy2' && game === 'poe1') {
       setActiveTab('ascendancy1');
       pushUrlForTab('ascendancy1');
+    } else if (activeTab === 'tattoos_runegrafts' && game === 'poe2') {
+      setActiveTab('runes_sekhemas');
+      pushUrlForTab('runes_sekhemas');
+    } else if (activeTab === 'runes_sekhemas' && game === 'poe1') {
+      setActiveTab('tattoos_runegrafts');
+      pushUrlForTab('tattoos_runegrafts');
     }
   };
 
@@ -1232,9 +1252,9 @@ export const App: React.FC = () => {
             userAccount={userAccount}
           />
         )}
-        {activeTab === 'mechanics_helper' && (
+        {(activeTab === 'tattoos_runegrafts' || activeTab === 'runes_sekhemas' || activeTab === 'mechanics_helper') && (
           <MechanicHelpersView
-            selectedGame={selectedGame}
+            selectedGame={activeTab === 'runes_sekhemas' ? 'poe2' : activeTab === 'tattoos_runegrafts' ? 'poe1' : selectedGame}
             onSelectGame={handleSelectGame}
             userAccount={userAccount}
           />

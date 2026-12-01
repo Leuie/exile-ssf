@@ -16,6 +16,7 @@ import {
   POE2_SEKHEMAS_MODS,
   POE1_SANCTUM_MODS
 } from '../../data/mechanicHelpersData';
+import { POE1_RUNEGRAFTS } from '../../data/poe1RunegraftsComplete';
 import { buildPoeWikiUrl } from '../assets/assetEngine';
 
 interface MechanicHelpersViewProps {
@@ -73,7 +74,7 @@ export const MechanicHelpersView: React.FC<MechanicHelpersViewProps> = ({
   selectedGame,
   onSelectGame
 }) => {
-  const [subTab, setSubTab] = useState<'sockets' | 'trials'>('sockets');
+  const [subTab, setSubTab] = useState<'sockets' | 'runegrafts' | 'trials'>('sockets');
   const [query, setQuery] = useState('');
   const [poe2Kind, setPoe2Kind] = useState<'All' | 'Rune' | 'Soul Core'>('All');
   const [runeCategory, setRuneCategory] = useState<Poe2RuneCategory>('All');
@@ -134,6 +135,18 @@ export const MechanicHelpersView: React.FC<MechanicHelpersViewProps> = ({
     });
   }, [query, poe1Attr]);
 
+  const filteredPoe1Runegrafts = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return POE1_RUNEGRAFTS.filter((item) => {
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.effect.toLowerCase().includes(q) ||
+        item.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [query]);
+
   const effectiveHonourRes = Math.max(0, Math.min(75, honourResInput));
   const missingHonourRes = Math.max(0, 75 - effectiveHonourRes);
 
@@ -150,18 +163,18 @@ export const MechanicHelpersView: React.FC<MechanicHelpersViewProps> = ({
               <span>
                 {selectedGame === 'poe2'
                   ? 'PoE 2 Runes, Soul Cores, Well of Souls & Sekhemas'
-                  : 'PoE 1 Tattoos, Sanctum & Divine Font'}
+                  : 'PoE 1 Tattoos, Runegrafts & Sanctum'}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               {selectedGame === 'poe2'
                 ? 'Runes, Soul Cores & Sekhemas Helper'
-                : 'Tattoos, Sanctum & Trial Helper'}
+                : 'Tattoos & Runegrafts'}
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
               {selectedGame === 'poe2'
-                ? 'Official artwork reference for every PoE 2 Rune and Trial of Chaos Soul Core (Martial Weapon vs. Armour/Shield), plus Trial of the Sekhemas Honour Resistance cap math, Boons, Run-Ender Afflictions, and Well of Souls tips.'
-                : 'Official artwork reference for high-impact SSF Tattoos (STR/DEX/INT travel node upgrades), plus Forbidden Sanctum Boons, Run-Ender Afflictions, Relic priorities, and Labyrinth Divine Font tips.'}
+                ? 'Official artwork reference for all 140 PoE 2 Runes and Trial of Chaos Soul Cores, plus Trial of the Sekhemas Honour Resistance cap math, Boons, Run-Ender Afflictions, and Well of Souls tips.'
+                : 'Official artwork reference for PoE 1 Tattoos (STR/DEX/INT travel node upgrades) and all 31 Kingsmarch Runegrafts (Mastery replacements), plus Forbidden Sanctum Boons and Afflictions.'}
             </p>
           </div>
 
@@ -169,16 +182,22 @@ export const MechanicHelpersView: React.FC<MechanicHelpersViewProps> = ({
             <div className="inline-flex rounded-xl border border-slate-700/80 bg-slate-950/80 p-1 text-xs font-bold shrink-0 self-start">
               <button
                 type="button"
-                onClick={() => onSelectGame('poe1')}
+                onClick={() => {
+                  setSubTab('sockets');
+                  onSelectGame('poe1');
+                }}
                 className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
                   selectedGame === 'poe1' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                PoE 1 (Tattoos/Sanctum)
+                PoE 1 (Tattoos &amp; Runegrafts)
               </button>
               <button
                 type="button"
-                onClick={() => onSelectGame('poe2')}
+                onClick={() => {
+                  setSubTab('sockets');
+                  onSelectGame('poe2');
+                }}
                 className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
                   selectedGame === 'poe2' ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white'
                 }`}
@@ -199,8 +218,21 @@ export const MechanicHelpersView: React.FC<MechanicHelpersViewProps> = ({
             subTab === 'sockets' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
           }`}
         >
-          {selectedGame === 'poe2' ? 'Runes & Soul Cores' : 'Tattoos & Runegrafts'}
+          {selectedGame === 'poe2'
+            ? `Runes & Soul Cores (${POE2_RUNES_AND_SOUL_CORES.length})`
+            : `Tattoos (${POE1_TATTOOS.length})`}
         </button>
+        {selectedGame === 'poe1' && (
+          <button
+            type="button"
+            onClick={() => setSubTab('runegrafts')}
+            className={`px-4 py-2 rounded-xl cursor-pointer transition-colors ${
+              subTab === 'runegrafts' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Runegrafts ({POE1_RUNEGRAFTS.length})
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setSubTab('trials')}
@@ -398,6 +430,74 @@ export const MechanicHelpersView: React.FC<MechanicHelpersViewProps> = ({
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* TAB 1B: POE 1 RUNEGRAFTS (MASTERY REPLACEMENTS) */}
+      {subTab === 'runegrafts' && selectedGame === 'poe1' && (
+        <div className="space-y-4">
+          <div className="bg-slate-900/70 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search Runegraft by name or Mastery effect (e.g. Gemcraft, Warp, Time, Reservation, Recoup)..."
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+              />
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Right-click any Runegraft and apply it to an allocated <strong className="text-emerald-300">Passive Mastery Skill</strong> on your tree to replace its effect. Limited to 1 of each Runegraft type per character.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {filteredPoe1Runegrafts.map((rg) => (
+              <div
+                key={rg.id}
+                className="p-4 rounded-2xl border border-slate-800 bg-[#0d1220] hover:border-emerald-500/45 transition-colors flex flex-col justify-between gap-3"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-12 h-12 rounded-xl border border-emerald-500/30 bg-slate-950 p-1.5 flex items-center justify-center shrink-0">
+                    <img
+                      src={rg.icon}
+                      alt={rg.name}
+                      loading="lazy"
+                      className="w-full h-full object-contain drop-shadow"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <a
+                        href={buildPoeWikiUrl(rg.name, 'poe1')}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-bold text-amber-200 hover:text-amber-100 inline-flex items-center gap-1 truncate"
+                      >
+                        <span className="truncate">{rg.name}</span>
+                        <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
+                      </a>
+                      <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border bg-emerald-500/15 border-emerald-400/40 text-emerald-200 shrink-0">
+                        Mastery
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-200 font-medium leading-relaxed">{rg.effect}</div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1 pt-2 border-t border-slate-800/80">
+                  {rg.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
