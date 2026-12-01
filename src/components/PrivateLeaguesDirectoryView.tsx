@@ -8,7 +8,8 @@ import {
   Lock,
   MessageSquare,
   Share2,
-  Check
+  Check,
+  Trash2
 } from 'lucide-react';
 import type { ActiveLeagueSession, UserAccount } from '../types';
 import { ACTIVE_LEAGUE_SESSIONS } from '../data/privateLeagueData';
@@ -75,11 +76,48 @@ export const PrivateLeaguesDirectoryView: React.FC<PrivateLeaguesDirectoryViewPr
   const [currentSlots, setCurrentSlots] = useState<number>(30);
   const [fundedDays, setFundedDays] = useState<number>(30);
   const [targetDays, setTargetDays] = useState<number>(40);
-  const [globalChannel, setGlobalChannel] = useState<string>('/global 5712');
+  const [globalChannel, setGlobalChannel] = useState<string>('');
   const [officialLeagueUrl, setOfficialLeagueUrl] = useState<string>('');
   const [discordUrl, setDiscordUrl] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleAdminDeleteLeague = async (targetId: string) => {
+    if (!userAccount?.isAdmin) return;
+    setDeletingId(targetId);
+    try {
+      const res = await fetch('/api/leagues', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ leagueId: targetId })
+      });
+      if (!res.ok) {
+        const errJson: any = await res.json().catch(() => ({}));
+        setFormError(errJson?.error || 'Could not delete league from cloud.');
+      } else {
+        setLeagues((prev) => prev.filter((l) => l.id !== targetId));
+        try {
+          const customRaw = localStorage.getItem('poe_custom_private_leagues');
+          if (customRaw) {
+            const parsed: ActiveLeagueSession[] = JSON.parse(customRaw);
+            localStorage.setItem(
+              'poe_custom_private_leagues',
+              JSON.stringify(parsed.filter((l) => l.id !== targetId))
+            );
+          }
+        } catch {}
+        window.dispatchEvent(new Event('storage'));
+      }
+    } catch {
+      setFormError('Network error deleting league.');
+    } finally {
+      setDeletingId(null);
+      setConfirmDeleteId(null);
+    }
+  };
 
   // Sync state when user logs in or out
   useEffect(() => {
@@ -426,6 +464,46 @@ export const PrivateLeaguesDirectoryView: React.FC<PrivateLeaguesDirectoryViewPr
                     <Share2 className="w-4 h-4 text-slate-400" />
                   )}
                 </button>
+
+                {userAccount?.isAdmin && (
+                  confirmDeleteId === league.id ? (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={deletingId === league.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void handleAdminDeleteLeague(league.id);
+                        }}
+                        className="px-2.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        {deletingId === league.id ? '...' : 'Confirm'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmDeleteId(null);
+                        }}
+                        className="px-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setConfirmDeleteId(league.id);
+                      }}
+                      className="p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/40 text-rose-300 hover:text-white transition-colors cursor-pointer"
+                      title="Admin: Delete this private league"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )
+                )}
               </div>
             </div>
           );

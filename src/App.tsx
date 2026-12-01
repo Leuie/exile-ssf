@@ -907,7 +907,7 @@ export const App: React.FC = () => {
       {/* Full-Width Main Content Area beneath sticky top header */}
       <div className="flex-1 min-w-0 flex flex-col w-full">
         <SiteNoticeBanner />
-        <TopClockStrip />
+        <TopClockStrip selectedGame={selectedGame} />
         {showPurgeNotice && (
           <div className="w-full bg-indigo-950/95 border-b border-indigo-500/45 px-4 py-2.5 text-xs text-indigo-100">
             <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2.5">

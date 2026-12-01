@@ -26,7 +26,9 @@ import {
   Save,
   X,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Plus,
+  RotateCcw
 } from 'lucide-react';
 import { DIRECTORY_LINKS } from '../data/directoryData';
 import type { UserAccount } from '../types';
@@ -83,11 +85,47 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
   const [adminEditMode, setAdminEditMode] = useState<boolean>(isAdminInlineEditEnabled);
   const [siteOverrides, setSiteOverrides] = useState<Record<string, any>>(getCachedSiteOverrides);
   const [editingLinkId, setEditingLinkId] = useState<string | null>(null);
-  const [editDraft, setEditDraft] = useState<{ title: string; description: string; url: string }>({
+  const [editDraft, setEditDraft] = useState<{
+    title: string;
+    description: string;
+    url: string;
+    category: string;
+    gameScope: 'poe1' | 'poe2' | 'both';
+    isEssential: boolean;
+  }>({
     title: '',
     description: '',
-    url: ''
+    url: '',
+    category: 'Databases & Wikis',
+    gameScope: 'both',
+    isEssential: false
   });
+  const [showCreateForm, setShowCreateForm] = useState<boolean>(false);
+  const [newCardDraft, setNewCardDraft] = useState<{
+    title: string;
+    description: string;
+    url: string;
+    category: string;
+    gameScope: 'poe1' | 'poe2' | 'both';
+    iconName: string;
+    isEssential: boolean;
+  }>({
+    title: '',
+    description: '',
+    url: '',
+    category: 'Databases & Wikis',
+    gameScope: selectedGame,
+    iconName: 'Compass',
+    isEssential: false
+  });
+  const [editingPageMeta, setEditingPageMeta] = useState<boolean>(false);
+  const [metaDraft, setMetaDraft] = useState<{
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    externalHeading: string;
+  }>({ eyebrow: '', title: '', subtitle: '', externalHeading: '' });
+  const [adminToast, setAdminToast] = useState<string | null>(null);
 
   useEffect(() => {
     const unsub1 = subscribeAdminInlineEdit(setAdminEditMode);
@@ -100,28 +138,149 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
 
   const toolOverrides = (siteOverrides.tools_directory_overrides || {}) as Record<
     string,
-    { title?: string; description?: string; url?: string; deleted?: boolean }
+    {
+      title?: string;
+      description?: string;
+      url?: string;
+      category?: string;
+      gameScope?: 'poe1' | 'poe2' | 'both';
+      isEssential?: boolean;
+      deleted?: boolean;
+    }
   >;
 
+  const customLinks = (
+    Array.isArray(siteOverrides.tools_directory_custom_links)
+      ? siteOverrides.tools_directory_custom_links
+      : []
+  ) as Array<{
+    id: string;
+    title: string;
+    description: string;
+    url: string;
+    category: string;
+    iconName: string;
+    isEssential: boolean;
+    gameScope?: 'poe1' | 'poe2' | 'both';
+  }>;
+
+  const pageMeta = (siteOverrides.tools_directory_page_meta || {}) as {
+    eyebrow?: string;
+    title?: string;
+    subtitle?: string;
+    externalHeading?: string;
+  };
+
+  const flashAdminToast = (msg: string) => {
+    setAdminToast(msg);
+    setTimeout(() => setAdminToast((prev) => (prev === msg ? null : prev)), 2500);
+  };
+
   const handleSaveToolOverride = async (id: string) => {
+    if (id.startsWith('custom_tool_')) {
+      const nextCustom = customLinks.map((c) =>
+        c.id === id
+          ? {
+              ...c,
+              title: editDraft.title.trim() || c.title,
+              description: editDraft.description.trim(),
+              url: editDraft.url.trim() || c.url,
+              category: editDraft.category,
+              gameScope: editDraft.gameScope,
+              isEssential: editDraft.isEssential
+            }
+          : c
+      );
+      const ok = await saveSiteOverride('tools_directory_custom_links', nextCustom);
+      if (ok) {
+        setEditingLinkId(null);
+        flashAdminToast('Saved custom tool card!');
+      }
+      return;
+    }
     const next = {
       ...toolOverrides,
       [id]: {
         title: editDraft.title.trim(),
         description: editDraft.description.trim(),
         url: editDraft.url.trim(),
+        category: editDraft.category,
+        gameScope: editDraft.gameScope,
+        isEssential: editDraft.isEssential,
         deleted: false
       }
     };
     const ok = await saveSiteOverride('tools_directory_overrides', next);
-    if (ok) setEditingLinkId(null);
+    if (ok) {
+      setEditingLinkId(null);
+      flashAdminToast('Saved tool changes live!');
+    }
   };
 
   const handleDeleteToolOverride = async (id: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (id.startsWith('custom_tool_')) {
+      const nextCustom = customLinks.filter((c) => c.id !== id);
+      const ok = await saveSiteOverride('tools_directory_custom_links', nextCustom);
+      if (ok) flashAdminToast('Deleted custom tool card.');
+      return;
+    }
     const next = { ...toolOverrides, [id]: { ...(toolOverrides[id] || {}), deleted: true } };
-    await saveSiteOverride('tools_directory_overrides', next);
+    const ok = await saveSiteOverride('tools_directory_overrides', next);
+    if (ok) flashAdminToast('Removed tool card.');
+  };
+
+  const handleCreateCustomTool = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCardDraft.title.trim() || !newCardDraft.url.trim()) return;
+    const entry = {
+      id: `custom_tool_${Date.now().toString(36)}`,
+      title: newCardDraft.title.trim(),
+      description: newCardDraft.description.trim(),
+      url: newCardDraft.url.trim(),
+      category: newCardDraft.category,
+      iconName: newCardDraft.iconName || 'Compass',
+      isEssential: newCardDraft.isEssential,
+      gameScope: newCardDraft.gameScope
+    };
+    const ok = await saveSiteOverride('tools_directory_custom_links', [entry, ...customLinks]);
+    if (ok) {
+      setShowCreateForm(false);
+      setNewCardDraft({
+        title: '',
+        description: '',
+        url: '',
+        category: 'Databases & Wikis',
+        gameScope: selectedGame,
+        iconName: 'Compass',
+        isEssential: false
+      });
+      flashAdminToast('Created new tool card live!');
+    }
+  };
+
+  const handleSavePageMeta = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const ok = await saveSiteOverride('tools_directory_page_meta', {
+      eyebrow: metaDraft.eyebrow.trim(),
+      title: metaDraft.title.trim(),
+      subtitle: metaDraft.subtitle.trim(),
+      externalHeading: metaDraft.externalHeading.trim()
+    });
+    if (ok) {
+      setEditingPageMeta(false);
+      flashAdminToast('Saved header & page info live!');
+    }
+  };
+
+  const handleRestoreDeleted = async () => {
+    const next = { ...toolOverrides };
+    for (const k of Object.keys(next)) {
+      if (next[k]?.deleted) next[k] = { ...next[k], deleted: false };
+    }
+    const ok = await saveSiteOverride('tools_directory_overrides', next);
+    if (ok) flashAdminToast('Restored deleted tool cards.');
   };
 
   useEffect(() => {
@@ -164,35 +323,50 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
 
   const filteredLinks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return DIRECTORY_LINKS.map((l) => {
-      const ov = toolOverrides[l.id];
-      return ov ? { ...l, title: ov.title || l.title, description: ov.description || l.description, url: ov.url || l.url } : l;
-    })
+    const mergedBase = [
+      ...customLinks.map((c) => ({ ...c, poeWikiUrl: '', poeDbUrl: '' })),
+      ...DIRECTORY_LINKS.map((l) => {
+        const ov = toolOverrides[l.id];
+        return ov
+          ? {
+              ...l,
+              title: ov.title || l.title,
+              description: ov.description ?? l.description,
+              url: ov.url || l.url,
+              category: ov.category || l.category,
+              isEssential: ov.isEssential !== undefined ? ov.isEssential : l.isEssential,
+              gameScope: ov.gameScope
+            }
+          : { ...l, gameScope: undefined as 'poe1' | 'poe2' | 'both' | undefined };
+      })
+    ];
+    return mergedBase
       .filter((l) => {
         if (toolOverrides[l.id]?.deleted) return false;
         if (selectedDirectoryCat !== 'all' && l.category !== selectedDirectoryCat) return false;
-        const hay = `${l.id} ${l.title} ${l.description} ${l.url}`.toLowerCase();
-        const isDualGame =
-          hay.includes('filterblade') ||
-          hay.includes('mobalytics') ||
-          hay.includes('maxroll') ||
-          hay.includes('hideoutshowcase');
-        const isPoe2Only =
-          !isDualGame &&
-          (hay.includes('poe2') ||
-            hay.includes('poe 2') ||
-            hay.includes('game=poe2'));
-        const isPoe1Only =
-          !isDualGame &&
-          (hay.includes('game=poe1') ||
-            hay.includes('poe 1') ||
-            !isPoe2Only);
+        if (l.gameScope) {
+          if (gameFilter === 'poe1' && l.gameScope === 'poe2') return false;
+          if (gameFilter === 'poe2' && l.gameScope === 'poe1') return false;
+        } else {
+          const hay = `${l.id} ${l.title} ${l.description} ${l.url}`.toLowerCase();
+          const isDualGame =
+            hay.includes('filterblade') ||
+            hay.includes('mobalytics') ||
+            hay.includes('maxroll') ||
+            hay.includes('hideoutshowcase');
+          const isPoe2Only =
+            !isDualGame &&
+            (hay.includes('poe2') ||
+              hay.includes('poe 2') ||
+              hay.includes('game=poe2'));
+          const isPoe1Only =
+            !isDualGame &&
+            (hay.includes('game=poe1') ||
+              hay.includes('poe 1') ||
+              !isPoe2Only);
 
-        if (gameFilter === 'poe1' && isPoe2Only) {
-          return false;
-        }
-        if (gameFilter === 'poe2' && isPoe1Only) {
-          return false;
+          if (gameFilter === 'poe1' && isPoe2Only) return false;
+          if (gameFilter === 'poe2' && isPoe1Only) return false;
         }
         if (!q) return true;
         return (
@@ -207,7 +381,7 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
         if (aPinned !== bPinned) return bPinned - aPinned;
         return a.title.localeCompare(b.title);
       });
-  }, [selectedDirectoryCat, searchQuery, gameFilter, pinnedIds]);
+  }, [selectedDirectoryCat, searchQuery, gameFilter, pinnedIds, toolOverrides, customLinks]);
 
   const renderIcon = (name: string) => {
     switch (name) {
@@ -229,7 +403,7 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-purple-400">
             <Link className="w-4 h-4" />
-            <span>The Curated Ecosystem</span>
+            <span>{pageMeta.eyebrow || 'The Curated Ecosystem'}</span>
             {cloudSynced && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-mono text-emerald-300 normal-case">
                 <Cloud className="w-3 h-3" />
@@ -238,10 +412,10 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
             )}
           </div>
           <h1 className="text-2xl sm:text-3xl font-cinzel font-bold text-slate-100">
-            Tools Directory
+            {pageMeta.title || 'Tools Directory'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
-            A curated library of Path of Exile's essential community tools. Star your favorite tools to pin them to the top of your Exile SSF account.
+            {pageMeta.subtitle || "A curated library of Path of Exile's essential community tools. Star your favorite tools to pin them to the top of your Exile SSF account."}
           </p>
         </div>
 
@@ -262,6 +436,181 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
           ))}
         </div>
       </div>
+
+      {/* Admin Inline Edit Toolbar (Visible when Admin Edit Mode is ON) */}
+      {isAdmin && adminEditMode && (
+        <div className="p-4 rounded-2xl border border-amber-500/50 bg-amber-950/20 space-y-3 shadow-lg">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-mono font-bold text-amber-300 flex items-center gap-2">
+              <Pencil className="w-3.5 h-3.5" />
+              <span>Admin Inline Edit Active — Create, edit, rename, or delete any header &amp; tool card below</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMetaDraft({
+                    eyebrow: pageMeta.eyebrow || 'The Curated Ecosystem',
+                    title: pageMeta.title || 'Tools Directory',
+                    subtitle:
+                      pageMeta.subtitle ||
+                      "A curated library of Path of Exile's essential community tools. Star your favorite tools to pin them to the top of your Exile SSF account.",
+                    externalHeading: pageMeta.externalHeading || 'External Community Websites & Databases'
+                  });
+                  setEditingPageMeta((v) => !v);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-amber-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                <span>Edit Header &amp; Sub-Info</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCreateForm((v) => !v)}
+                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Create New Tool Card</span>
+              </button>
+              {Object.values(toolOverrides).some((o) => o?.deleted) && (
+                <button
+                  type="button"
+                  onClick={() => void handleRestoreDeleted()}
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Restore Deleted</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {adminToast && (
+            <div className="text-xs font-mono text-emerald-300">{adminToast}</div>
+          )}
+
+          {editingPageMeta && (
+            <form onSubmit={handleSavePageMeta} className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2 border-t border-amber-500/30">
+              <input
+                type="text"
+                value={metaDraft.eyebrow}
+                onChange={(e) => setMetaDraft((d) => ({ ...d, eyebrow: e.target.value }))}
+                placeholder="Eyebrow label"
+                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              />
+              <input
+                type="text"
+                value={metaDraft.title}
+                onChange={(e) => setMetaDraft((d) => ({ ...d, title: e.target.value }))}
+                placeholder="Page Title"
+                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              />
+              <input
+                type="text"
+                value={metaDraft.externalHeading}
+                onChange={(e) => setMetaDraft((d) => ({ ...d, externalHeading: e.target.value }))}
+                placeholder="External Section Heading"
+                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              />
+              <input
+                type="text"
+                value={metaDraft.subtitle}
+                onChange={(e) => setMetaDraft((d) => ({ ...d, subtitle: e.target.value }))}
+                placeholder="Subtitle description"
+                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              />
+              <div className="md:col-span-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingPageMeta(false)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Save Header Live</span>
+                </button>
+              </div>
+            </form>
+          )}
+
+          {showCreateForm && (
+            <form onSubmit={handleCreateCustomTool} className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 border-t border-amber-500/30">
+              <input
+                type="text"
+                required
+                value={newCardDraft.title}
+                onChange={(e) => setNewCardDraft((d) => ({ ...d, title: e.target.value }))}
+                placeholder="Tool Title *"
+                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              />
+              <input
+                type="url"
+                required
+                value={newCardDraft.url}
+                onChange={(e) => setNewCardDraft((d) => ({ ...d, url: e.target.value }))}
+                placeholder="https://... *"
+                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-sky-300"
+              />
+              <select
+                value={newCardDraft.category}
+                onChange={(e) => setNewCardDraft((d) => ({ ...d, category: e.target.value }))}
+                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200"
+              >
+                {directoryCategories.filter((c) => c !== 'all').map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+              <input
+                type="text"
+                value={newCardDraft.description}
+                onChange={(e) => setNewCardDraft((d) => ({ ...d, description: e.target.value }))}
+                placeholder="Description / sub info..."
+                className="md:col-span-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              />
+              <div className="flex items-center gap-2">
+                <select
+                  value={newCardDraft.gameScope}
+                  onChange={(e) => setNewCardDraft((d) => ({ ...d, gameScope: e.target.value as 'poe1' | 'poe2' | 'both' }))}
+                  className="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200"
+                >
+                  <option value="poe1">PoE 1 Only</option>
+                  <option value="poe2">PoE 2 Only</option>
+                  <option value="both">Both PoE 1 &amp; 2</option>
+                </select>
+                <label className="inline-flex items-center gap-1 text-xs text-amber-200 cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={newCardDraft.isEssential}
+                    onChange={(e) => setNewCardDraft((d) => ({ ...d, isEssential: e.target.checked }))}
+                  />
+                  <span>Essential</span>
+                </label>
+              </div>
+              <div className="md:col-span-3 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateForm(false)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Card Live</span>
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
 
       {/* Built-in Exile SSF Tools & Progression Suite (PoE 1 & PoE 2 Parity) */}
       {onNavigate && (() => {
@@ -325,7 +674,7 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
               </div>
             </button>
             {showBuiltInTools && (
-              <div className="p-4 pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 border-t border-slate-800/80">
+              <div className="p-4 pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border-t border-slate-800/80">
               {builtInTools.map((tool) => {
                 const IconComp = tool.icon;
                 return (
@@ -368,7 +717,7 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
       <div className="flex items-center justify-between gap-2 pt-2">
         <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-amber-300">
           <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
-          <span>External Community Websites &amp; Databases</span>
+          <span>{pageMeta.externalHeading || 'External Community Websites & Databases'}</span>
         </div>
       </div>
 
@@ -403,8 +752,8 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
         </div>
       </div>
 
-      {/* Tools Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Tools Cards Grid (4 Across on Desktop) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {filteredLinks.map((link) => {
           const isPinned = pinnedIds.includes(link.id);
           const isEditingThis = isAdmin && adminEditMode && editingLinkId === link.id;
@@ -445,6 +794,34 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
                   className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
                   placeholder="Description"
                 />
+                <div className="grid grid-cols-2 gap-1.5">
+                  <select
+                    value={editDraft.category}
+                    onChange={(e) => setEditDraft((d) => ({ ...d, category: e.target.value }))}
+                    className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-200"
+                  >
+                    {directoryCategories.filter((c) => c !== 'all').map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={editDraft.gameScope}
+                    onChange={(e) => setEditDraft((d) => ({ ...d, gameScope: e.target.value as 'poe1' | 'poe2' | 'both' }))}
+                    className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-200"
+                  >
+                    <option value="poe1">PoE 1</option>
+                    <option value="poe2">PoE 2</option>
+                    <option value="both">Both</option>
+                  </select>
+                </div>
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-amber-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editDraft.isEssential}
+                    onChange={(e) => setEditDraft((d) => ({ ...d, isEssential: e.target.checked }))}
+                  />
+                  <span>Mark Essential</span>
+                </label>
                 <button
                   type="button"
                   onClick={() => void handleSaveToolOverride(link.id)}
@@ -482,7 +859,14 @@ export const ToolsDirectoryView: React.FC<ToolsDirectoryViewProps> = ({
                             e.preventDefault();
                             e.stopPropagation();
                             setEditingLinkId(link.id);
-                            setEditDraft({ title: link.title, description: link.description, url: link.url });
+                            setEditDraft({
+                              title: link.title,
+                              description: link.description,
+                              url: link.url,
+                              category: link.category,
+                              gameScope: link.gameScope || (gameFilter === 'all' ? 'both' : gameFilter),
+                              isEssential: Boolean(link.isEssential)
+                            });
                           }}
                           className="p-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 hover:bg-amber-500/30 cursor-pointer"
                           title="Admin: Edit tool inline"

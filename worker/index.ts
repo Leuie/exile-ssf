@@ -1970,6 +1970,34 @@ export default {
         }
       }
 
+      // DELETE /api/leagues (Admin-only delete a Private League)
+      if (url.pathname === '/api/leagues' && request.method === 'DELETE') {
+        try {
+          const sess = await readVerifiedSession(request, env);
+          if (!sess || !sess.isAdmin) {
+            return new Response(JSON.stringify({ error: 'Administrator authentication required.' }), {
+              status: 403,
+              headers: CORS_HEADERS
+            });
+          }
+          const body = (await request.json()) as any;
+          const targetId = String(body?.leagueId || body?.id || '').trim();
+          if (!targetId) {
+            return new Response(JSON.stringify({ error: 'Missing league id' }), { status: 400, headers: CORS_HEADERS });
+          }
+          await db.prepare('DELETE FROM custom_leagues WHERE id = ?').bind(targetId).run();
+          // Also clean up per-league tables if present
+          for (const tbl of ['league_meta', 'league_staff', 'roster_members', 'wishlist_items', 'community_guides', 'activity_feed']) {
+            try {
+              await db.prepare(`DELETE FROM ${tbl} WHERE league_id = ?`).bind(targetId).run();
+            } catch {}
+          }
+          return new Response(JSON.stringify({ success: true, deletedId: targetId }), { headers: CORS_HEADERS });
+        } catch (err: any) {
+          return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: CORS_HEADERS });
+        }
+      }
+
       // Disabled legacy /api/accounts endpoints to prevent public credential/email exposure
       if (url.pathname === '/api/accounts') {
         return new Response(JSON.stringify({ error: 'Endpoint disabled for security. Use /api/auth/login or /api/auth/register.' }), {

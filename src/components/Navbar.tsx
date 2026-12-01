@@ -196,26 +196,43 @@ export const Navbar: React.FC<NavbarProps> = ({
     setDeferredInstallPrompt(null);
   };
 
-  const toolsItems: NavItem[] = [
-    { id: 'asset_tracker', label: 'Asset Tracker', icon: Package, badge: 'NEW' },
-    { id: 'map_tracker', label: 'Map Tracker', icon: Compass, badge: 'NEW' },
-    {
-      id: 'anoint_calculator',
-      label: selectedGame === 'poe2' ? 'Instill Calculator' : 'Oil Anoint Calc',
-      icon: Droplets,
-      badge: 'NEW'
-    },
-    { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
-    { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
-    { id: 'ascendancy_picker', label: 'Ascendancies', icon: Crown, badge: 'NEW' },
-    {
-      id: 'mechanics_helper',
-      label: selectedGame === 'poe2' ? 'Runes & Sekhemas' : 'Tattoos & Sanctum',
-      icon: Sparkles,
-      badge: 'NEW'
-    },
-    { id: 'tool_setup', label: 'Tool Setup & Sync', icon: Sliders, badge: 'Sync' }
-  ];
+  // Core Tools sorted strictly alphabetically A-Z
+  const coreToolsItems: NavItem[] = useMemo(() => {
+    const items: NavItem[] = [
+      { id: 'ascendancy_picker', label: 'Ascendancies', icon: Crown, badge: 'NEW' },
+      { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
+      {
+        id: 'anoint_calculator',
+        label: selectedGame === 'poe2' ? 'Instill Calculator' : 'Oil Anoint Calc',
+        icon: Droplets,
+        badge: 'NEW'
+      },
+      { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
+      {
+        id: 'mechanics_helper',
+        label: selectedGame === 'poe2' ? 'Runes & Sekhemas' : 'Tattoos & Sanctum',
+        icon: Sparkles,
+        badge: 'NEW'
+      },
+      { id: 'tool_setup', label: 'Tool Setup & Sync', icon: Sliders, badge: 'Sync' }
+    ];
+    return items.sort((a, b) => a.label.localeCompare(b.label));
+  }, [selectedGame]);
+
+  // Trackers subsection sorted alphabetically A-Z
+  const trackerItems: NavItem[] = useMemo(
+    () =>
+      [
+        { id: 'asset_tracker', label: 'Asset Tracker', icon: Package, badge: 'NEW' },
+        { id: 'map_tracker', label: 'Map Tracker', icon: Compass, badge: 'NEW' }
+      ].sort((a, b) => a.label.localeCompare(b.label)),
+    []
+  );
+
+  const toolsItems: NavItem[] = useMemo(
+    () => [...coreToolsItems, ...trackerItems],
+    [coreToolsItems, trackerItems]
+  );
 
   // Game Guides items strictly sorted alphabetically
   const gameGuideItems: NavItem[] = useMemo(() => {
@@ -573,34 +590,69 @@ export const Navbar: React.FC<NavbarProps> = ({
                 />
               </button>
               {openMenu === 'tools' && (
-                <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl border border-slate-700/90 bg-[#0d1323] shadow-2xl p-2 space-y-0.5 z-50">
-                  {toolsItems.map((item) => {
-                    const Icon = item.icon;
-                    const isAct = activeTab === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleNavClick(item)}
-                        onMouseEnter={() => onPrefetchTab?.(item.id)}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
-                          isAct
-                            ? 'bg-indigo-600/25 text-white border border-indigo-400/40'
-                            : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <Icon className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                          <span>{item.label}</span>
-                        </span>
-                        {item.badge && (
-                          <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">
-                            {item.badge}
+                <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl border border-slate-700/90 bg-[#0d1323] shadow-2xl p-2 space-y-2 z-50">
+                  <div className="space-y-0.5">
+                    {coreToolsItems.map((item) => {
+                      const Icon = item.icon;
+                      const isAct = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleNavClick(item)}
+                          onMouseEnter={() => onPrefetchTab?.(item.id)}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
+                            isAct
+                              ? 'bg-indigo-600/25 text-white border border-indigo-400/40'
+                              : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Icon className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                            <span>{item.label}</span>
                           </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                          {item.badge && (
+                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-800 space-y-0.5">
+                    <div className="px-2 pb-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">
+                      Trackers
+                    </div>
+                    {trackerItems.map((item) => {
+                      const Icon = item.icon;
+                      const isAct = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleNavClick(item)}
+                          onMouseEnter={() => onPrefetchTab?.(item.id)}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
+                            isAct
+                              ? 'bg-indigo-600/25 text-white border border-indigo-400/40'
+                              : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Icon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                            <span>{item.label}</span>
+                          </span>
+                          {item.badge && (
+                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
@@ -762,18 +814,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>Install</span>
             </button>
           )}
-
-          {/* Current League Badge (2xl+) */}
-          <a
-            href={league.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-mono font-bold transition-colors ${league.pillCls}`}
-            title={`Current League: ${league.shortName}`}
-          >
-            <span>{league.shortName}</span>
-            <ExternalLink className="w-3 h-3 opacity-70" />
-          </a>
 
           {/* Active Character Pill (xl+, PoE 1 synced character) */}
           {selectedGame === 'poe1' && activeChar && (
@@ -972,7 +1012,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Mobile Groups */}
           {[
-            { title: 'Tools', items: toolsItems },
+            { title: 'Tools', items: coreToolsItems },
+            { title: 'Trackers', items: trackerItems },
             { title: 'Game Guides', items: gameGuideItems },
             { title: 'Directory & News', items: directoryAndNewsItems },
             { title: 'External Databases (New Tab)', items: externalDbItems }
@@ -1012,7 +1053,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   );
 };
 
-export const TopClockStrip: React.FC = () => {
+export const TopClockStrip: React.FC<{ selectedGame: 'poe1' | 'poe2' }> = ({ selectedGame }) => {
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
@@ -1022,9 +1063,24 @@ export const TopClockStrip: React.FC = () => {
 
   const gggClock = formatClock(now, 'Pacific/Auckland');
   const localClock = formatClock(now);
+  const league = LEAGUE_INFO[selectedGame];
 
   return (
-    <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 pt-2 flex justify-end">
+    <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 pt-2 flex flex-wrap items-center justify-between gap-2">
+      {/* Left: Current League Identifier */}
+      <a
+        href={league.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-mono font-bold transition-colors ${league.pillCls}`}
+        title={`Current League: ${league.shortName}`}
+      >
+        <span className={`w-1.5 h-1.5 rounded-full ${selectedGame === 'poe2' ? 'bg-cyan-400' : 'bg-indigo-400'}`} />
+        <span>{league.shortName}</span>
+        <ExternalLink className="w-3 h-3 opacity-70" />
+      </a>
+
+      {/* Right: GGG & Local Live Clocks */}
       <div className="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 border border-slate-800/90 font-mono text-[11px] text-slate-300">
         <Clock className="w-3 h-3 text-indigo-400 shrink-0" />
         <span>
