@@ -17,7 +17,12 @@ import {
   Sparkles,
   Filter,
   ShieldAlert,
-  Activity
+  Activity,
+  Swords,
+  Droplets,
+  Scale,
+  NotebookPen,
+  Crown
 } from 'lucide-react';
 import { downloadStarterSheetTemplate } from '../utils/spreadsheetEngine';
 
@@ -86,6 +91,22 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 </button>
 
                 <button
+                  onClick={() => onNavigate('armory')}
+                  className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Swords className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Character Armory</span>
+                </button>
+
+                <button
+                  onClick={() => onNavigate('anoint_calculator')}
+                  className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Droplets className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Anoint &amp; Instill Calc</span>
+                </button>
+
+                <button
                   onClick={() => onNavigate('builds')}
                   className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer"
                 >
@@ -98,7 +119,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                   className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <MessageSquarePlus className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Feedback &amp; Feature Requests</span>
+                  <span>Changelog &amp; Roadmap</span>
                 </button>
               </div>
             )}
@@ -284,39 +305,75 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
         {onNavigate && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
             <button
-              onClick={() => onNavigate('atlas')}
+              onClick={() => onNavigate('armory')}
               className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
             >
-              <Compass className="w-4 h-4 text-indigo-400 mb-1.5" />
-              <div className="font-poppins font-bold text-xs text-slate-100">Atlas &amp; Mapping</div>
-              <div className="text-[11px] text-slate-500 font-mono mt-0.5">Progression trees &amp; strats</div>
+              <Swords className="w-4 h-4 text-amber-400 mb-1.5" />
+              <div className="font-poppins font-bold text-xs text-slate-100">Character Armory</div>
+              <div className="text-[11px] text-slate-500 font-mono mt-0.5">Live EHP, Passive Tree &amp; Anoint Finder</div>
             </button>
 
             <button
-              onClick={() => onNavigate('builds')}
+              onClick={() => onNavigate('anoint_calculator')}
               className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
             >
-              <Flame className="w-4 h-4 text-amber-400 mb-1.5" />
-              <div className="font-poppins font-bold text-xs text-slate-100">SSF Builds</div>
-              <div className="text-[11px] text-slate-500 font-mono mt-0.5">League starter blueprints</div>
+              <Droplets className="w-4 h-4 text-cyan-400 mb-1.5" />
+              <div className="font-poppins font-bold text-xs text-slate-100">Anoint &amp; Instill Calc</div>
+              <div className="text-[11px] text-slate-500 font-mono mt-0.5">3-to-1 Oil Solver &amp; Budget Anoints</div>
+            </button>
+
+            <button
+              onClick={() => onNavigate('item_compare')}
+              className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+            >
+              <Scale className="w-4 h-4 text-emerald-400 mb-1.5" />
+              <div className="font-poppins font-bold text-xs text-slate-100">Compare Item</div>
+              <div className="text-[11px] text-slate-500 font-mono mt-0.5">Ctrl+C upgrade checker (PoE 1 &amp; 2)</div>
+            </button>
+
+            <button
+              onClick={() => onNavigate('notes_whiteboard')}
+              className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+            >
+              <NotebookPen className="w-4 h-4 text-purple-400 mb-1.5" />
+              <div className="font-poppins font-bold text-xs text-slate-100">Private Notes &amp; Board</div>
+              <div className="text-[11px] text-slate-500 font-mono mt-0.5">Cloud notes, folders &amp; whiteboard</div>
+            </button>
+
+            <button
+              onClick={() => onNavigate('ascendancy_picker')}
+              className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+            >
+              <Crown className="w-4 h-4 text-amber-300 mb-1.5" />
+              <div className="font-poppins font-bold text-xs text-slate-100">Ascendancy Explorer</div>
+              <div className="text-[11px] text-slate-500 font-mono mt-0.5">All PoE 1 &amp; PoE 2 classes + SSF tiers</div>
+            </button>
+
+            <button
+              onClick={() => onNavigate('mechanics_helper')}
+              className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-sky-400 mb-1.5" />
+              <div className="font-poppins font-bold text-xs text-slate-100">Runes, Tattoos &amp; Trials</div>
+              <div className="text-[11px] text-slate-500 font-mono mt-0.5">Sekhemas, Sanctum, Soul Cores</div>
+            </button>
+
+            <button
+              onClick={() => onNavigate('map_tracker')}
+              className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
+            >
+              <Compass className="w-4 h-4 text-indigo-400 mb-1.5" />
+              <div className="font-poppins font-bold text-xs text-slate-100">Map &amp; Asset Trackers</div>
+              <div className="text-[11px] text-slate-500 font-mono mt-0.5">Daily Calendar, Client.txt &amp; Atlas</div>
             </button>
 
             <button
               onClick={() => onNavigate('vendor_recipes')}
               className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
             >
-              <Scroll className="w-4 h-4 text-purple-400 mb-1.5" />
-              <div className="font-poppins font-bold text-xs text-slate-100">Vendor Recipes</div>
-              <div className="text-[11px] text-slate-500 font-mono mt-0.5">Verified formulas &amp; recipes</div>
-            </button>
-
-            <button
-              onClick={() => onNavigate('tracker')}
-              className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/60 text-left transition-colors cursor-pointer"
-            >
-              <Award className="w-4 h-4 text-emerald-400 mb-1.5" />
-              <div className="font-poppins font-bold text-xs text-slate-100">Progression Checklist</div>
-              <div className="text-[11px] text-slate-500 font-mono mt-0.5">Acts to 4 Voidstones</div>
+              <Scroll className="w-4 h-4 text-rose-400 mb-1.5" />
+              <div className="font-poppins font-bold text-xs text-slate-100">Vendor &amp; Salvage</div>
+              <div className="text-[11px] text-slate-500 font-mono mt-0.5">Verified formulas &amp; reforging</div>
             </button>
           </div>
         )}
@@ -334,7 +391,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
           </h3>
           <p className="text-xs text-slate-300 leading-relaxed">
             Exile SSF evolves directly from player and league host feedback across PoE 1 and PoE 2. Visit the{' '}
-            <strong className="text-white">Feedback &amp; Needs</strong> board in the sidebar anytime to request new features, flag broken patch data, or upvote upcoming tools so we build what helps your sessions most.
+            <strong className="text-white">Changelog &amp; Feedback</strong> board under the top Directory menu anytime to request new features, flag broken patch data, or upvote upcoming tools so we build what helps your sessions most.
           </p>
         </div>
 

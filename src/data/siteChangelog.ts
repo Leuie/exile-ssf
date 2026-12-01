@@ -19,13 +19,28 @@ export interface SiteChangelogRelease {
 
 export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
+    id: 'rel-2026-12-01-sticky-top-navbar-inline-search',
+    version: 'v3.54.0',
+    title: 'Sticky Top Navigation Bar, Full-Width Layout, Icon-Only Inline Deep Search & Top-Right GGG Clocks',
+    dateEst: 'Dec 1, 2026 • 2:30 AM EST',
+    isMajor: true,
+    tier: 'major',
+    badge: 'Latest Release',
+    summary: 'Replaced the vertical left sidebar with a compact sticky top navigation bar so every page gets full horizontal width, added a clean icon-only inline deep search box, sorted Game Guides alphabetically, moved GGG & Local clocks to the top-right below the navbar, and streamlined the footer.',
+    changes: [
+      { tag: 'Improved', text: 'Compact Sticky Top Navigation Bar (h-14): moved navigation to the top with Exile SSF branding, PoE 1 / PoE 2 switcher, top-level Leagues / Armory / Builds links, clean Tools / Game Guides (A–Z) / Directory dropdowns, and a right-hand utility slot (Active Character, League badge, Notification Bell, and Account).' },
+      { tag: 'Added', text: 'Icon-Only Inline Deep Site Search: clicking the magnifying glass icon (or pressing Ctrl+K) opens a clean inline search box that searches across all pages, SSF builds, ascendancies, runes, soul cores, tattoos, budget anointments, vendor recipes, cheat sheets, and external tools.' },
+      { tag: 'Improved', text: 'Full-Width Viewport Layout: removed the vertical sidebar offset so Passive Trees, Character Armory, Asset/Map Trackers, and Private League rosters use the full screen width, with a clean mobile hamburger drawer that closes on route selection or Escape.' },
+      { tag: 'Improved', text: 'Moved live GGG (NZDT) & Local clocks to a compact top-right strip directly below the navigation bar, and streamlined the site footer to About and Privacy Policy.' }
+    ]
+  },
+  {
     id: 'rel-2026-12-01-phase4-ascendancy-mechanics-pob2',
     version: 'v3.53.0',
     title: 'Class & Ascendancy Explorer, Runes/Soul Cores/Sekhemas & Tattoos/Sanctum Helpers, PoE 2 PoB Armory Import & HideoutShowcase',
     dateEst: 'Dec 1, 2026 • 12:05 AM EST',
     isMajor: true,
     tier: 'major',
-    badge: 'Latest Release',
     summary: 'Shipped Phase 4 with verified official GGG artwork across the board: interactive PoE 1 & PoE 2 Ascendancy Explorer, Runes/Soul Cores/Sekhemas & Tattoos/Sanctum Helpers, PoE 2 Path of Building paste import in Character Armory, direct new-tab External Database links, and HideoutShowcase.com in Tools Directory.',
     changes: [
       { tag: 'Added', text: 'Class & Ascendancy Explorer (/ascendancy-picker): compare all 19 PoE 1 Ascendancies and 17 PoE 2 Ascendancies with official game artwork, SSF starter tier ratings, key nodes, and signature skills.' },
