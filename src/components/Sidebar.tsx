@@ -26,7 +26,10 @@ import {
   Clock,
   Sliders,
   Download,
-  WifiOff
+  WifiOff,
+  Droplets,
+  Scale,
+  NotebookPen
 } from "lucide-react";
 import { readActiveCharacter, type ActiveCharacterContext } from '../utils/activeCharacter';
 import { InboxBellDrawer } from './ui/InboxBellDrawer';
@@ -174,6 +177,9 @@ interface NavGroup {
         { id: 'builds', label: 'Builds Hub', icon: Flame, badge: 'All' },
         { id: 'armory', label: 'Character Armory', icon: Swords, badge: 'NEW' },
         { id: 'map_tracker', label: 'Map Tracker', icon: Compass, badge: 'NEW' },
+        { id: 'anoint_calculator', label: 'Oil Anoint Calc', icon: Droplets, badge: 'NEW' },
+        { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
+        { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
         { id: 'tool_setup', label: 'Tool Setup', icon: Sliders, badge: 'Sync' }
       ]
     },
@@ -225,6 +231,9 @@ interface NavGroup {
         { id: 'builds', label: 'Builds Hub', icon: Flame, badge: 'All' },
         { id: 'armory', label: 'Character Armory', icon: Swords, badge: 'NEW' },
         { id: 'map_tracker', label: 'Map Tracker', icon: Compass, badge: 'NEW' },
+        { id: 'anoint_calculator', label: 'Instill Calc', icon: Droplets, badge: 'NEW' },
+        { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
+        { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
         { id: 'tool_setup', label: 'Tool Setup', icon: Sliders, badge: 'Sync' }
       ]
     },

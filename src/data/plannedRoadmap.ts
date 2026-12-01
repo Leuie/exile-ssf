@@ -326,7 +326,8 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
     description:
       'A super simple tool where you type the name of any passive skill you want on your amulet and it tells you the exact 3 Blight Oils (PoE 1) or 3 Distilled Emotions (PoE 2) you need. You can also pick 3 oils or emotions to see what skill they make, and it checks your synced stash to show which ones you already own.',
     scope: 'PoE 1 & PoE 2',
-    status: 'planned'
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.50.0 (Nov 30, 2026)'
   },
   {
     id: 'rm-item-compare-upgrade',
@@ -335,7 +336,8 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
     description:
       'Copy any item you find in Path of Exile 1 or 2 and paste it into this page. It puts your new item side-by-side with the item you are already wearing and tells you in plain numbers if you gain or lose Life, Energy Shield, Resistances, Accuracy, Crit, or Damage so you know right away if it is an upgrade.',
     scope: 'PoE 1 & PoE 2',
-    status: 'planned'
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.50.0 (Nov 30, 2026)'
   },
   {
     id: 'rm-notes-whiteboard',
@@ -344,7 +346,8 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
     description:
       'Your own saved notebook and quick drawing board right inside the website. Write down crafting steps, boss reminders, or gear goals for each character or league, and your notes stay saved to your account across both PoE 1 and PoE 2.',
     scope: 'PoE 1 & PoE 2',
-    status: 'planned'
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.50.0 (Nov 30, 2026)'
   },
   {
     id: 'rm-crafting-sim-community',

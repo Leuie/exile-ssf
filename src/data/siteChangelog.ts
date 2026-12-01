@@ -19,13 +19,29 @@ export interface SiteChangelogRelease {
 
 export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
+    id: 'rel-2026-11-30-phase1-anoint-compare-notes',
+    version: 'v3.50.0',
+    title: 'Oil Anoint & Emotion Instill Calculator, Compare Item Upgrade Checker & Notes Whiteboard (PoE 1 & PoE 2)',
+    dateEst: 'Nov 30, 2026 • 10:10 PM EST',
+    isMajor: true,
+    tier: 'major',
+    badge: 'Latest Release',
+    summary: 'Shipped Phase 1 of our free PoE 1 & PoE 2 tool suite: look up every official Blight Oil and Distilled Emotion recipe, paste in-game items to see if they are an upgrade, and keep saved personal notes and sketches right inside Exile SSF.',
+    changes: [
+      { tag: 'Added', text: 'Oil Anoint & Emotion Instill Calculator (/anoint-calculator): pulls every official PoE 1 Blight Oil recipe and PoE 2 Distilled Emotion recipe, lets you search by skill or stat OR pick 3 ingredients to see the result, and checks what you own.' },
+      { tag: 'Added', text: 'Compare Item & Quick Upgrade Checker (/item-compare): copy any item with Ctrl+C and paste it to see exact Life, ES, Spirit, Resistance, Accuracy, Crit, and Weapon DPS differences—auto-matching your synced PoE 1 Armory slot or comparing side-by-side in PoE 2.' },
+      { tag: 'Added', text: 'Notes & Mini Whiteboard (/notes): save personal crafting plans and checklists to your account (kept separate for PoE 1 and PoE 2) plus a quick touch/mouse drawing board with PNG save.' },
+      { tag: 'Improved', text: 'Folded the built-in PoE 1 and PoE 2 tools grid directly into Tools Directory (/tools) and removed the extra PoE 2 Hub sidebar tab so both games share one clean layout.' }
+    ]
+  },
+  {
     id: 'rel-2026-11-30-phase0-nav-back-routes',
     version: 'v3.49.0',
     title: 'Back Button on Every Page, Unique Page Links, Moved Tools Directory & Linked PoE 1/2 Toggles',
     dateEst: 'Nov 30, 2026 • 9:55 PM EST',
     isMajor: true,
     tier: 'major',
-    badge: 'Latest Release',
+    badge: 'Navigation & Routing',
     summary: 'Made getting around Exile SSF much easier: every page now has a Back button to return where you came from, every sidebar page has its own clean web link you can bookmark or share, Tools Directory moved right under Patch Notes, and switching between PoE 1 and PoE 2 keeps you right on the page you are viewing.',
     changes: [
       { tag: 'Added', text: 'Back button on every sub-page: click Back at the top of any page to jump straight back to the previous page you were viewing.' },

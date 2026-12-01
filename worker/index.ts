@@ -7,6 +7,7 @@ import { handleAuthRoutes } from './routes/auth';
 import { handlePobResolveRoute } from './routes/pob';
 import { handleToolStateRoutes } from './routes/toolState';
 import { handleInboxRoutes } from './routes/messages';
+import { handleToolsRoutes } from './routes/tools';
 // Cloudflare Worker for Exile SSF
 // Primary atomic storage via Cloudflare D1 (EXILE_DB) with automatic KV migration and edge OpenGraph metadata
 
@@ -1468,6 +1469,10 @@ export default {
       // GET /api/pob/resolve (Extracted to worker/routes/pob.ts)
       const pobResolveRes = await handlePobResolveRoute(request, url, CORS_HEADERS);
       if (pobResolveRes) return pobResolveRes;
+
+      // GET /api/tools/* (Dual-Game Anoint/Instill Official Recipes)
+      const toolsRes = await handleToolsRoutes({ request, url, env, corsHeaders: CORS_HEADERS });
+      if (toolsRes) return toolsRes;
 
       // GET & POST /api/tool-state (Extracted to worker/routes/toolState.ts)
       const toolStateRes = await handleToolStateRoutes({
