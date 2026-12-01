@@ -68,6 +68,7 @@ const ItemCompareView = lazyWithRetry(() => import('./components/tools/ItemCompa
 const NotesWhiteboardView = lazyWithRetry(() => import('./components/tools/NotesWhiteboardView').then((m) => ({ default: m.NotesWhiteboardView })));
 const AscendancyPickerView = lazyWithRetry(() => import('./components/tools/AscendancyPickerView').then((m) => ({ default: m.AscendancyPickerView })));
 const MechanicHelpersView = lazyWithRetry(() => import('./components/tools/MechanicHelpersView').then((m) => ({ default: m.MechanicHelpersView })));
+const LevellingUniquesView = lazyWithRetry(() => import('./components/tools/LevellingUniquesView').then((m) => ({ default: m.LevellingUniquesView })));
 
 const PageLoader = (
   <div className="min-h-[40vh] flex items-center justify-center text-xs font-mono text-slate-400">
@@ -218,6 +219,9 @@ export const App: React.FC = () => {
     }
     if (path === '/ascendancy2' || hash === 'ascendancy2') {
       return 'ascendancy2';
+    }
+    if (path === '/levelling-uniques' || path === '/leveling-uniques' || hash === 'levelling-uniques') {
+      return 'levelling_uniques';
     }
     if (path === '/mechanics-helper' || path === '/runes' || path === '/tattoos' || hash === 'mechanics-helper') {
       return 'mechanics_helper';
@@ -549,7 +553,8 @@ export const App: React.FC = () => {
     single_league: 'Private League',
     patch_notes: 'Patch Notes',
     tools_directory: 'Tools Directory',
-    anoint_calculator: selectedGame === 'poe2' ? 'Emotion Instill Calculator' : 'Oil Anoint Calculator',
+    anoint_calculator: selectedGame === 'poe2' ? 'Distilled Emotions Calculator' : 'Anoint Calculator',
+    levelling_uniques: 'Levelling Uniques',
     item_compare: 'Compare Item & Upgrade',
     notes_whiteboard: 'Notes & Whiteboard',
     ascendancy1: 'PoE 1 Ascendancies',
@@ -592,6 +597,7 @@ export const App: React.FC = () => {
         patch_notes: '/patch-notes',
         tools_directory: '/tools',
         anoint_calculator: '/anoint-calculator',
+        levelling_uniques: '/levelling-uniques',
         item_compare: '/item-compare',
         notes_whiteboard: '/notes',
         ascendancy1: '/ascendancy1',
@@ -1216,6 +1222,13 @@ export const App: React.FC = () => {
             selectedGame={activeTab === 'ascendancy2' ? 'poe2' : activeTab === 'ascendancy1' ? 'poe1' : selectedGame}
             onSelectGame={handleSelectGame}
             onNavigate={handleSelectTab}
+            userAccount={userAccount}
+          />
+        )}
+        {activeTab === 'levelling_uniques' && (
+          <LevellingUniquesView
+            selectedGame={selectedGame}
+            onSelectGame={handleSelectGame}
             userAccount={userAccount}
           />
         )}

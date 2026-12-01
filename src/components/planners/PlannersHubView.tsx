@@ -75,16 +75,46 @@ interface PassiveTreePlanVersion {
   updatedAtIso: string;
 }
 
+type Poe2AtlasTreeKey =
+  | 'atlas'
+  | 'breach'
+  | 'delirium'
+  | 'ritual'
+  | 'expedition'
+  | 'abyss'
+  | 'temple'
+  | 'genesis'
+  | 'masters';
+
+interface Poe2AtlasSubTreeState {
+  points: number;
+  keyNotables: string;
+  notes: string;
+}
+
+const POE2_ATLAS_TREES: Array<{
+  key: Poe2AtlasTreeKey;
+  label: string;
+  maxPoints: number;
+  accent: string;
+  defaultNotables: string;
+}> = [
+  { key: 'atlas', label: 'Atlas', maxPoints: 40, accent: 'text-amber-300 border-amber-500/40 bg-amber-500/15', defaultNotables: 'Waystone Sustain, Local Knowledge, Deadly Evolution, Precursor Influence' },
+  { key: 'breach', label: 'Breach', maxPoints: 8, accent: 'text-purple-300 border-purple-500/40 bg-purple-500/15', defaultNotables: 'Crumbling Walls, Frantic Invasion, Grasping Hands, Rising Pyre' },
+  { key: 'delirium', label: 'Delirium', maxPoints: 8, accent: 'text-slate-200 border-slate-500/40 bg-slate-500/15', defaultNotables: 'Would You Like to See My Face?, Get Out of My Head, Mirrors of Delirium' },
+  { key: 'ritual', label: 'Ritual', maxPoints: 8, accent: 'text-rose-300 border-rose-500/40 bg-rose-500/15', defaultNotables: 'Spreading Darkness, Tempting Offers, Omen of Resurgence, Deferred Favours' },
+  { key: 'expedition', label: 'Expedition', maxPoints: 8, accent: 'text-sky-300 border-sky-500/40 bg-sky-500/15', defaultNotables: 'Extreme Archaeology, Detailed Records, Runic Monsters, Logbook Quantity' },
+  { key: 'abyss', label: 'Abyss', maxPoints: 8, accent: 'text-emerald-300 border-emerald-500/40 bg-emerald-500/15', defaultNotables: 'Abyssal Depths, Stygian Spires, Pit Fiends, Jewel & Socket Rewards' },
+  { key: 'temple', label: 'Temple', maxPoints: 8, accent: 'text-orange-300 border-orange-500/40 bg-orange-500/15', defaultNotables: 'Vaal Architects, Locus of Corruption, Double Corrupt Chambers, Soul Core Vaults' },
+  { key: 'genesis', label: 'Genesis Tree', maxPoints: 8, accent: 'text-pink-300 border-pink-500/40 bg-pink-500/15', defaultNotables: 'Genesis Roots, Ancient Bloom, Primordial Catalysts, Boss Fragments' },
+  { key: 'masters', label: 'Atlas Masters', maxPoints: 8, accent: 'text-yellow-300 border-yellow-500/40 bg-yellow-500/15', defaultNotables: 'Master Mission Chance, Pinnacle Boss Difficulty, Citadel Crisis Fragments' }
+];
+
 interface Poe2AtlasPlanVersion {
   id: string;
   name: string;
   versionLabel: string;
-  coreAtlasPoints: number;
-  breachPoints: number;
-  ritualPoints: number;
-  expeditionPoints: number;
-  deliriumPoints: number;
-  bossPoints: number;
+  trees: Record<Poe2AtlasTreeKey, Poe2AtlasSubTreeState>;
   tabletStrategy: string;
   notes: string;
   updatedAtIso: string;
@@ -144,19 +174,61 @@ function createStarterPassivePlan(game: 'poe1' | 'poe2'): PassiveTreePlanVersion
 
 const POE2_CLASSES = ['Monk', 'Sorceress', 'Witch', 'Ranger', 'Mercenary', 'Warrior', 'Huntress', 'Druid'] as const;
 
+function buildDefaultPoe2Trees(): Record<Poe2AtlasTreeKey, Poe2AtlasSubTreeState> {
+  return {
+    atlas: { points: 30, keyNotables: POE2_ATLAS_TREES[0].defaultNotables, notes: 'Prioritize Waystone drop chance and Quantity first.' },
+    breach: { points: 0, keyNotables: POE2_ATLAS_TREES[1].defaultNotables, notes: '' },
+    delirium: { points: 0, keyNotables: POE2_ATLAS_TREES[2].defaultNotables, notes: '' },
+    ritual: { points: 0, keyNotables: POE2_ATLAS_TREES[3].defaultNotables, notes: '' },
+    expedition: { points: 0, keyNotables: POE2_ATLAS_TREES[4].defaultNotables, notes: '' },
+    abyss: { points: 0, keyNotables: POE2_ATLAS_TREES[5].defaultNotables, notes: '' },
+    temple: { points: 0, keyNotables: POE2_ATLAS_TREES[6].defaultNotables, notes: '' },
+    genesis: { points: 0, keyNotables: POE2_ATLAS_TREES[7].defaultNotables, notes: '' },
+    masters: { points: 0, keyNotables: POE2_ATLAS_TREES[8].defaultNotables, notes: '' }
+  };
+}
+
+function normalizePoe2AtlasPlan(raw: any): Poe2AtlasPlanVersion {
+  const defaults = buildDefaultPoe2Trees();
+  const incoming = raw?.trees && typeof raw.trees === 'object' ? raw.trees : {};
+  const trees = { ...defaults };
+  for (const t of POE2_ATLAS_TREES) {
+    if (incoming[t.key]) {
+      trees[t.key] = {
+        points: Number(incoming[t.key].points) || 0,
+        keyNotables: String(incoming[t.key].keyNotables ?? defaults[t.key].keyNotables),
+        notes: String(incoming[t.key].notes ?? '')
+      };
+    }
+  }
+  // Migrate legacy flat fields if present
+  if (!raw?.trees) {
+    if (typeof raw?.coreAtlasPoints === 'number') trees.atlas.points = raw.coreAtlasPoints;
+    if (typeof raw?.breachPoints === 'number') trees.breach.points = raw.breachPoints;
+    if (typeof raw?.deliriumPoints === 'number') trees.delirium.points = raw.deliriumPoints;
+    if (typeof raw?.ritualPoints === 'number') trees.ritual.points = raw.ritualPoints;
+    if (typeof raw?.expeditionPoints === 'number') trees.expedition.points = raw.expeditionPoints;
+    if (typeof raw?.bossPoints === 'number') trees.masters.points = raw.bossPoints;
+  }
+  return {
+    id: String(raw?.id || makeId('p2atlas')),
+    name: String(raw?.name || 'SSF Waystone & Content Trees'),
+    versionLabel: String(raw?.versionLabel || ''),
+    trees,
+    tabletStrategy: String(raw?.tabletStrategy || ''),
+    notes: String(raw?.notes || ''),
+    updatedAtIso: String(raw?.updatedAtIso || new Date().toISOString())
+  };
+}
+
 function createStarterPoe2AtlasPlan(): Poe2AtlasPlanVersion {
   return {
     id: makeId('p2atlas'),
-    name: 'SSF Waystone & Tablet Strategy',
-    versionLabel: 'v1 • T1–T15 Sustain',
-    coreAtlasPoints: 30,
-    breachPoints: 4,
-    ritualPoints: 4,
-    expeditionPoints: 4,
-    deliriumPoints: 2,
-    bossPoints: 4,
+    name: 'SSF Waystone & Content Trees',
+    versionLabel: 'v1 • League Start',
+    trees: buildDefaultPoe2Trees(),
     tabletStrategy: 'Overlap 3 Precursor Towers with +Quantity of Waystones & +Rare Monsters before running Irradiated/Corrupted T15s.',
-    notes: 'Clone this version once you unlock 8/8 mechanic points for Citadel & Pinnacle bossing.',
+    notes: 'Clone this version once you unlock full 8/8 points across Breach, Delirium, Ritual, Expedition, Abyss, Temple, Genesis Tree, and Atlas Masters.',
     updatedAtIso: new Date().toISOString()
   };
 }
@@ -198,10 +270,11 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
 
   // ---------------- POE 2 ATLAS PLANNER STATE ----------------
   const [poe2AtlasPlans, setPoe2AtlasPlans] = useState<Poe2AtlasPlanVersion[]>(() => {
-    const local = readLocalArray<Poe2AtlasPlanVersion>(LOCAL_POE2_ATLAS_PLANS_KEY);
+    const local = readLocalArray<any>(LOCAL_POE2_ATLAS_PLANS_KEY).map(normalizePoe2AtlasPlan);
     return local.length > 0 ? local : [createStarterPoe2AtlasPlan()];
   });
   const [selectedPoe2AtlasId, setSelectedPoe2AtlasId] = useState<string>('');
+  const [selectedPoe2TreeKey, setSelectedPoe2TreeKey] = useState<Poe2AtlasTreeKey>('atlas');
 
   // Hydrate all 3 planner stores from D1 Cloud Sync when signed in
   useEffect(() => {
@@ -223,8 +296,9 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
         try { localStorage.setItem(LOCAL_PASSIVE_PLANS_KEY, JSON.stringify(pCloud)); } catch {}
       }
       if (Array.isArray(aCloud) && aCloud.length > 0) {
-        setPoe2AtlasPlans(aCloud);
-        try { localStorage.setItem(LOCAL_POE2_ATLAS_PLANS_KEY, JSON.stringify(aCloud)); } catch {}
+        const normalized = aCloud.map(normalizePoe2AtlasPlan);
+        setPoe2AtlasPlans(normalized);
+        try { localStorage.setItem(LOCAL_POE2_ATLAS_PLANS_KEY, JSON.stringify(normalized)); } catch {}
       }
       setCloudStatus('Cloud Synced');
     });
@@ -1243,33 +1317,113 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                       </label>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                      {(
-                        [
-                          { key: 'coreAtlasPoints', label: 'Core Atlas (/40)', max: 40 },
-                          { key: 'breachPoints', label: 'Breach (/8)', max: 8 },
-                          { key: 'ritualPoints', label: 'Ritual (/8)', max: 8 },
-                          { key: 'expeditionPoints', label: 'Expedition (/8)', max: 8 },
-                          { key: 'deliriumPoints', label: 'Delirium (/8)', max: 8 },
-                          { key: 'bossPoints', label: 'Map Bosses (/8)', max: 8 }
-                        ] as const
-                      ).map((field) => (
-                        <label key={field.key} className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1 block">
-                          <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">{field.label}</span>
-                          <input
-                            type="number"
-                            min={0}
-                            max={field.max}
-                            value={activePoe2Atlas[field.key]}
-                            onChange={(e) =>
-                              handleUpdatePoe2Atlas({
-                                [field.key]: Math.max(0, Math.min(field.max, Number(e.target.value) || 0))
-                              })
+                    {/* 9 PoE 2 Content Trees Selector + Active Tree Editor */}
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                      {/* Left: 9 Content Trees (Matches In-Game Order) */}
+                      <div className="md:col-span-5 rounded-xl border border-slate-800 bg-slate-950/90 p-2 space-y-1">
+                        {POE2_ATLAS_TREES.map((tree) => {
+                          const state = activePoe2Atlas.trees[tree.key];
+                          const isSel = selectedPoe2TreeKey === tree.key;
+                          return (
+                            <button
+                              key={tree.key}
+                              type="button"
+                              onClick={() => setSelectedPoe2TreeKey(tree.key)}
+                              className={`w-full px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                                isSel
+                                  ? 'bg-indigo-600/25 border-indigo-400/60 text-white shadow-sm'
+                                  : 'bg-slate-900/60 border-transparent text-slate-300 hover:bg-slate-900 hover:text-white'
+                              }`}
+                            >
+                              <span className="flex items-center gap-2.5 min-w-0">
+                                <span
+                                  className={`w-6 h-6 rounded-full border text-[10px] font-mono font-bold flex items-center justify-center shrink-0 ${tree.accent}`}
+                                >
+                                  {tree.label.slice(0, 1)}
+                                </span>
+                                <span className="text-xs font-bold truncate">{tree.label}</span>
+                              </span>
+                              <span className="text-[11px] font-mono font-bold text-amber-300 shrink-0">
+                                {state?.points ?? 0}/{tree.maxPoints}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Right: Selected Content Tree Editor */}
+                      {(() => {
+                        const meta = POE2_ATLAS_TREES.find((t) => t.key === selectedPoe2TreeKey) || POE2_ATLAS_TREES[0];
+                        const cur = activePoe2Atlas.trees[meta.key];
+                        const updateSubTree = (patch: Partial<Poe2AtlasSubTreeState>) => {
+                          handleUpdatePoe2Atlas({
+                            trees: {
+                              ...activePoe2Atlas.trees,
+                              [meta.key]: { ...cur, ...patch }
                             }
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-mono font-bold"
-                          />
-                        </label>
-                      ))}
+                          });
+                        };
+                        return (
+                          <div className="md:col-span-7 p-4 rounded-xl border border-slate-800 bg-slate-950/75 space-y-3.5 text-xs">
+                            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                              <div className="flex items-center gap-2">
+                                <span className={`w-7 h-7 rounded-full border text-xs font-mono font-bold flex items-center justify-center ${meta.accent}`}>
+                                  {meta.label.slice(0, 1)}
+                                </span>
+                                <div>
+                                  <h3 className="font-cinzel font-bold text-base text-white">{meta.label} Tree</h3>
+                                  <div className="text-[10px] font-mono text-slate-400">
+                                    Max {meta.maxPoints} Atlas Skill Points
+                                  </div>
+                                </div>
+                              </div>
+                              <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono font-bold text-amber-300">
+                                {cur.points} / {meta.maxPoints} pts
+                              </span>
+                            </div>
+
+                            <label className="space-y-1.5 block">
+                              <div className="flex items-center justify-between text-[10px] font-mono uppercase text-slate-400 font-bold">
+                                <span>Allocated Points</span>
+                                <span className="text-amber-300">{cur.points} / {meta.maxPoints}</span>
+                              </div>
+                              <input
+                                type="range"
+                                min={0}
+                                max={meta.maxPoints}
+                                value={cur.points}
+                                onChange={(e) => updateSubTree({ points: Number(e.target.value) })}
+                                className="w-full accent-amber-400 cursor-pointer"
+                              />
+                            </label>
+
+                            <label className="space-y-1 block">
+                              <span className="text-[10px] font-mono uppercase text-cyan-300 font-bold">
+                                Target Keystones &amp; Notables ({meta.label})
+                              </span>
+                              <textarea
+                                rows={3}
+                                value={cur.keyNotables}
+                                onChange={(e) => updateSubTree({ keyNotables: e.target.value })}
+                                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100"
+                              />
+                            </label>
+
+                            <label className="space-y-1 block">
+                              <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">
+                                {meta.label} Farming Strategy &amp; Notes
+                              </span>
+                              <textarea
+                                rows={3}
+                                value={cur.notes}
+                                onChange={(e) => updateSubTree({ notes: e.target.value })}
+                                placeholder={`Add your ${meta.label} SSF strategy, tablet combos, or boss unlocks...`}
+                                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 placeholder-slate-500"
+                              />
+                            </label>
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     <label className="space-y-1 block text-xs">

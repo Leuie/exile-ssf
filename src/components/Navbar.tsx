@@ -208,10 +208,11 @@ export const Navbar: React.FC<NavbarProps> = ({
       { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
       {
         id: 'anoint_calculator',
-        label: selectedGame === 'poe2' ? 'Instill Calculator' : 'Oil Anoint Calc',
+        label: selectedGame === 'poe2' ? 'Emotions Calculator' : 'Anoint Calculator',
         icon: Droplets,
         badge: 'NEW'
       },
+      { id: 'levelling_uniques', label: 'Levelling Uniques', icon: Sparkles, badge: 'NEW' },
       { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
       {
         id: 'mechanics_helper',

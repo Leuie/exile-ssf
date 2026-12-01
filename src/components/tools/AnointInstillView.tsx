@@ -424,7 +424,7 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
             )}
           </div>
           <h1 className="text-2xl sm:text-3xl font-cinzel font-bold text-white">
-            {selectedGame === 'poe2' ? 'Distilled Emotion Instill Calculator' : 'Blight Oil Anoint Calculator'}
+            {selectedGame === 'poe2' ? 'Distilled Emotions Calculator' : 'Anoint Calculator'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
             Type any passive skill or stat to see the exact 3 {ingredientLabel} you need, or click 3 {ingredientLabel} below to see what passive skill they make.
