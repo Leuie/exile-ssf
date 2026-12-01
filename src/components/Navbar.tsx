@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Users,
   Scroll,
@@ -34,13 +34,19 @@ import {
 import type { UserAccount } from '../types';
 import { readActiveCharacter, type ActiveCharacterContext } from '../utils/activeCharacter';
 import { InboxBellDrawer } from './ui/InboxBellDrawer';
+import { SSF_BUILDS } from '../data/builds';
+import { POE1_ASCENDANCIES, POE2_ASCENDANCIES } from '../data/ascendancyData';
+import { POE1_TATTOOS, POE2_RUNES_AND_SOUL_CORES } from '../data/mechanicHelpersData';
+import { POE1_BUDGET_PROGRESSION_ANOINTS, POE2_BUDGET_PROGRESSION_ANOINTS } from '../data/anointExtras';
+import { DIRECTORY_LINKS } from '../data/directoryData';
+import { VENDOR_RECIPES, KNOWLEDGE_ARTICLES } from '../data/knowledgeBase';
 
 export interface NavbarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   selectedGame: 'poe1' | 'poe2';
   setSelectedGame: (game: 'poe1' | 'poe2') => void;
-  openSearch: () => void;
+  openSearch?: () => void;
   openToolSetup?: () => void;
   userAccount?: UserAccount | null;
   onOpenAuthModal?: () => void;
@@ -54,6 +60,16 @@ interface NavItem {
   icon: any;
   badge?: string | null;
   externalUrl?: string;
+}
+
+interface DeepSearchHit {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  tabId?: string;
+  externalUrl?: string;
+  game?: 'poe1' | 'poe2';
 }
 
 const LEAGUE_INFO = {
@@ -95,7 +111,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveTab,
   selectedGame,
   setSelectedGame,
-  openSearch,
   openToolSetup,
   userAccount,
   onOpenAuthModal,
@@ -104,23 +119,20 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [openMenu, setOpenMenu] = useState<'tools' | 'guides' | 'more' | null>(null);
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+  const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeChar, setActiveChar] = useState<ActiveCharacterContext | null>(() => readActiveCharacter());
-  const [clockNow, setClockNow] = useState<Date>(() => new Date());
   const [isOffline, setIsOffline] = useState<boolean>(
     typeof navigator !== 'undefined' ? !navigator.onLine : false
   );
   const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<any>(null);
   const navRef = useRef<HTMLElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const onCharUpdate = () => setActiveChar(readActiveCharacter());
     window.addEventListener('exile-active-character-updated', onCharUpdate);
     return () => window.removeEventListener('exile-active-character-updated', onCharUpdate);
-  }, []);
-
-  useEffect(() => {
-    const t = setInterval(() => setClockNow(new Date()), 30000);
-    return () => clearInterval(t);
   }, []);
 
   useEffect(() => {
@@ -140,17 +152,23 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
   }, []);
 
-  // Close menus & mobile drawer on Escape or outside click
+  // Ctrl+K / Cmd+K opens inline search; Escape / outside click closes menus & search
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOpenMenu(null);
+        setSearchOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
         setOpenMenu(null);
         setMobileOpen(false);
+        setSearchOpen(false);
       }
     };
     const onPointerDown = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setOpenMenu(null);
+        setSearchOpen(false);
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -160,6 +178,14 @@ export const Navbar: React.FC<NavbarProps> = ({
       document.removeEventListener('mousedown', onPointerDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (searchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 20);
+    } else {
+      setSearchQuery('');
+    }
+  }, [searchOpen]);
 
   const handleInstallPwa = async () => {
     if (!deferredInstallPrompt) return;
@@ -191,41 +217,42 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'tool_setup', label: 'Tool Setup & Sync', icon: Sliders, badge: 'Sync' }
   ];
 
-  const progressionItems: NavItem[] = [
-    {
-      id: 'atlas',
-      label: selectedGame === 'poe2' ? 'Atlas & Waystones' : 'Atlas & Mapping',
-      icon: Compass
-    },
-    {
-      id: 'campaign',
-      label: selectedGame === 'poe2' ? 'Campaign (Acts 1–3)' : 'Acts 1 to 10',
-      icon: BookOpen
-    },
-    {
-      id: 'labyrinth',
-      label: selectedGame === 'poe2' ? 'Trials of Ascendancy' : "Lord's Labyrinth",
-      icon: Crown
-    }
-  ];
-
-  const mechanicsItems: NavItem[] = [
-    { id: 'crafting_bench', label: 'Crafting Bench & Stash', icon: Hammer },
-    { id: 'defenses', label: 'Defenses Masterclass', icon: ShieldCheck },
-    { id: 'offenses', label: 'Offenses Masterclass', icon: Swords },
-    { id: 'cheat_sheets', label: 'Mechanic Cheat Sheets', icon: Scroll },
-    {
-      id: 'regex_studio',
-      label: 'Regex Studio',
-      icon: Filter,
-      badge: selectedGame === 'poe2' ? 'poe2.re' : 'poe.re'
-    },
-    {
-      id: 'vendor_recipes',
-      label: selectedGame === 'poe2' ? 'Salvage & Reforging' : 'Vendor Formulas',
-      icon: Scroll
-    }
-  ];
+  // Game Guides items strictly sorted alphabetically
+  const gameGuideItems: NavItem[] = useMemo(() => {
+    const items: NavItem[] = [
+      {
+        id: 'campaign',
+        label: selectedGame === 'poe2' ? 'Acts 1–3 Campaign' : 'Acts 1–10 Campaign',
+        icon: BookOpen
+      },
+      {
+        id: 'atlas',
+        label: selectedGame === 'poe2' ? 'Atlas & Waystones' : 'Atlas & Mapping',
+        icon: Compass
+      },
+      { id: 'crafting_bench', label: 'Crafting Bench & Stash', icon: Hammer },
+      { id: 'defenses', label: 'Defenses Masterclass', icon: ShieldCheck },
+      {
+        id: 'labyrinth',
+        label: selectedGame === 'poe2' ? 'Trials of Ascendancy' : "Lord's Labyrinth",
+        icon: Crown
+      },
+      { id: 'cheat_sheets', label: 'Mechanic Cheat Sheets', icon: Scroll },
+      { id: 'offenses', label: 'Offenses Masterclass', icon: Swords },
+      {
+        id: 'regex_studio',
+        label: 'Regex Studio',
+        icon: Filter,
+        badge: selectedGame === 'poe2' ? 'poe2.re' : 'poe.re'
+      },
+      {
+        id: 'vendor_recipes',
+        label: selectedGame === 'poe2' ? 'Salvage & Reforging' : 'Vendor Formulas',
+        icon: Scroll
+      }
+    ];
+    return items.sort((a, b) => a.label.localeCompare(b.label));
+  }, [selectedGame]);
 
   const directoryAndNewsItems: NavItem[] = [
     { id: 'tools_directory', label: 'Tools Directory', icon: Link, badge: 'Library' },
@@ -261,6 +288,145 @@ export const Navbar: React.FC<NavbarProps> = ({
           { id: 'sabrewulf', label: 'Sabrewulf Bench', icon: Compass }
         ];
 
+  // Deep Site Search Index across all pages, builds, ascendancies, runes/tattoos, budget anoints, recipes & tools
+  const deepSearchIndex = useMemo<DeepSearchHit[]>(() => {
+    const hits: DeepSearchHit[] = [
+      { id: 'pg_home', title: 'Home Overview', subtitle: 'Main dashboard & SSF overview', category: 'Page', tabId: 'home' },
+      { id: 'pg_leagues', title: 'Private League Hub', subtitle: 'GSF rosters, wishlists, bounties & feed', category: 'Page', tabId: 'private_league_hub' },
+      { id: 'pg_armory', title: 'Character Armory', subtitle: 'Live gear paperdoll, EHP, passive tree & anoint finder', category: 'Page', tabId: 'armory' },
+      { id: 'pg_builds', title: 'Builds Hub', subtitle: 'SSF build guides & Path of Building analyzer', category: 'Page', tabId: 'builds' },
+      ...toolsItems.map((t) => ({
+        id: `pg_tool_${t.id}`,
+        title: t.label,
+        subtitle: 'Built-in Exile SSF tool',
+        category: 'Tool',
+        tabId: t.id
+      })),
+      ...gameGuideItems.map((g) => ({
+        id: `pg_guide_${g.id}`,
+        title: g.label,
+        subtitle: 'Game guide & mechanics reference',
+        category: 'Game Guide',
+        tabId: g.id
+      })),
+      ...directoryAndNewsItems.map((d) => ({
+        id: `pg_dir_${d.id}`,
+        title: d.label,
+        subtitle: 'Directory, news & roadmap',
+        category: 'Page',
+        tabId: d.id
+      })),
+      ...SSF_BUILDS.map((b) => ({
+        id: `bld_${b.id}`,
+        title: b.name,
+        subtitle: `${b.ascendancy} · ${b.playstyle}`,
+        category: 'Build Guide',
+        tabId: 'builds'
+      })),
+      ...POE1_ASCENDANCIES.map((a) => ({
+        id: `asc1_${a.id}`,
+        title: `${a.name} (${a.baseClass})`,
+        subtitle: a.headline,
+        category: 'PoE 1 Ascendancy',
+        tabId: 'ascendancy_picker',
+        game: 'poe1' as const
+      })),
+      ...POE2_ASCENDANCIES.map((a) => ({
+        id: `asc2_${a.id}`,
+        title: `${a.name} (${a.baseClass})`,
+        subtitle: a.headline,
+        category: 'PoE 2 Ascendancy',
+        tabId: 'ascendancy_picker',
+        game: 'poe2' as const
+      })),
+      ...POE2_RUNES_AND_SOUL_CORES.map((r) => ({
+        id: `rune_${r.id}`,
+        title: r.name,
+        subtitle: `Weapon: ${r.weaponEffect} | Armour: ${r.armourEffect}`,
+        category: r.kind,
+        tabId: 'mechanics_helper',
+        game: 'poe2' as const
+      })),
+      ...POE1_TATTOOS.map((t) => ({
+        id: `tat_${t.id}`,
+        title: t.name,
+        subtitle: `${t.attribute} Node · ${t.effect}`,
+        category: 'PoE 1 Tattoo',
+        tabId: 'mechanics_helper',
+        game: 'poe1' as const
+      })),
+      ...POE1_BUDGET_PROGRESSION_ANOINTS.map((a) => ({
+        id: `ba1_${a.name}`,
+        title: a.name,
+        subtitle: a.whyGood,
+        category: 'PoE 1 Anoint',
+        tabId: 'anoint_calculator',
+        game: 'poe1' as const
+      })),
+      ...POE2_BUDGET_PROGRESSION_ANOINTS.map((a) => ({
+        id: `ba2_${a.name}`,
+        title: a.name,
+        subtitle: a.whyGood,
+        category: 'PoE 2 Instill',
+        tabId: 'anoint_calculator',
+        game: 'poe2' as const
+      })),
+      ...VENDOR_RECIPES.map((v) => ({
+        id: `vr_${v.id}`,
+        title: v.title,
+        subtitle: v.reward,
+        category: 'Vendor Recipe',
+        tabId: 'vendor_recipes'
+      })),
+      ...KNOWLEDGE_ARTICLES.map((k) => ({
+        id: `ka_${k.id}`,
+        title: k.title,
+        subtitle: k.subtitle,
+        category: 'Cheat Sheet',
+        tabId: 'cheat_sheets'
+      })),
+      ...DIRECTORY_LINKS.map((l) => ({
+        id: `dir_${l.id}`,
+        title: l.title,
+        subtitle: l.description,
+        category: 'External Tool',
+        externalUrl: l.url
+      }))
+    ];
+    return hits;
+  }, [toolsItems, gameGuideItems]);
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return deepSearchIndex
+      .filter((hit) => {
+        const hay = `${hit.title} ${hit.subtitle} ${hit.category}`.toLowerCase();
+        return tokens.every((tok) => hay.includes(tok));
+      })
+      .slice(0, 12);
+  }, [deepSearchIndex, searchQuery]);
+
+  const handleSelectSearchHit = (hit: DeepSearchHit) => {
+    setSearchOpen(false);
+    setSearchQuery('');
+    if (hit.externalUrl) {
+      window.open(hit.externalUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (hit.game && hit.game !== selectedGame) {
+      setSelectedGame(hit.game);
+    }
+    if (hit.tabId === 'tool_setup') {
+      openToolSetup?.();
+      return;
+    }
+    if (hit.tabId) {
+      setActiveTab(hit.tabId);
+    }
+  };
+
   const handleNavClick = (item: NavItem) => {
     setOpenMenu(null);
     setMobileOpen(false);
@@ -282,16 +448,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const isToolsActive = toolsItems.some((i) => i.id === activeTab);
-  const isGuidesActive = [...progressionItems, ...mechanicsItems].some((i) => i.id === activeTab);
+  const isGuidesActive = gameGuideItems.some((i) => i.id === activeTab);
   const isMoreActive =
-    directoryAndNewsItems.some((i) => i.id === activeTab) ||
-    activeTab === 'sabrewulf' ||
-    activeTab === 'about' ||
-    activeTab === 'privacy';
+    directoryAndNewsItems.some((i) => i.id === activeTab) || activeTab === 'sabrewulf';
 
   const league = LEAGUE_INFO[selectedGame];
-  const gggClock = formatClock(clockNow, 'Pacific/Auckland');
-  const localClock = formatClock(clockNow);
 
   return (
     <header
@@ -395,7 +556,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setOpenMenu((m) => (m === 'tools' ? null : 'tools'))}
+                onClick={() => {
+                  setSearchOpen(false);
+                  setOpenMenu((m) => (m === 'tools' ? null : 'tools'));
+                }}
                 aria-expanded={openMenu === 'tools'}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                   isToolsActive || openMenu === 'tools'
@@ -441,11 +605,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
-            {/* GUIDES & MECHANICS DROPDOWN */}
+            {/* GAME GUIDES DROPDOWN (Sorted Alphabetically) */}
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setOpenMenu((m) => (m === 'guides' ? null : 'guides'))}
+                onClick={() => {
+                  setSearchOpen(false);
+                  setOpenMenu((m) => (m === 'guides' ? null : 'guides'));
+                }}
                 aria-expanded={openMenu === 'guides'}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                   isGuidesActive || openMenu === 'guides'
@@ -453,70 +620,51 @@ export const Navbar: React.FC<NavbarProps> = ({
                     : 'text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent'
                 }`}
               >
-                <span>Guides</span>
+                <span>Game Guides</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform ${openMenu === 'guides' ? 'rotate-180' : ''}`}
                 />
               </button>
               {openMenu === 'guides' && (
-                <div className="absolute left-0 top-full mt-2 w-[360px] rounded-2xl border border-slate-700/90 bg-[#0d1323] shadow-2xl p-3 grid grid-cols-2 gap-3 z-50">
-                  <div className="space-y-1">
-                    <div className="px-2 text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">
-                      Progression
-                    </div>
-                    {progressionItems.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => handleNavClick(item)}
-                          onMouseEnter={() => onPrefetchTab?.(item.id)}
-                          className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
-                            activeTab === item.id
-                              ? 'bg-indigo-600/25 text-white'
-                              : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
-                          }`}
-                        >
+                <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl border border-slate-700/90 bg-[#0d1323] shadow-2xl p-2 space-y-0.5 z-50">
+                  {gameGuideItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleNavClick(item)}
+                        onMouseEnter={() => onPrefetchTab?.(item.id)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
+                          activeTab === item.id
+                            ? 'bg-indigo-600/25 text-white border border-indigo-400/40'
+                            : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 truncate">
                           <Icon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                           <span className="truncate">{item.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="space-y-1">
-                    <div className="px-2 text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">
-                      Mechanics
-                    </div>
-                    {mechanicsItems.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => handleNavClick(item)}
-                          onMouseEnter={() => onPrefetchTab?.(item.id)}
-                          className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
-                            activeTab === item.id
-                              ? 'bg-indigo-600/25 text-white'
-                              : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
-                          }`}
-                        >
-                          <Icon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                          <span className="truncate">{item.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                        </span>
+                        {item.badge && (
+                          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
+                            {item.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
-            {/* DIRECTORY & MORE DROPDOWN */}
+            {/* DIRECTORY DROPDOWN (Clean — no time, About, or Privacy) */}
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setOpenMenu((m) => (m === 'more' ? null : 'more'))}
+                onClick={() => {
+                  setSearchOpen(false);
+                  setOpenMenu((m) => (m === 'more' ? null : 'more'));
+                }}
                 aria-expanded={openMenu === 'more'}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                   isMoreActive || openMenu === 'more'
@@ -530,7 +678,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 />
               </button>
               {openMenu === 'more' && (
-                <div className="absolute left-0 top-full mt-2 w-72 rounded-2xl border border-slate-700/90 bg-[#0d1323] shadow-2xl p-2.5 space-y-2 z-50">
+                <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl border border-slate-700/90 bg-[#0d1323] shadow-2xl p-2 space-y-2 z-50">
                   <div className="space-y-0.5">
                     {directoryAndNewsItems.map((item) => {
                       const Icon = item.icon;
@@ -584,32 +732,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                         </button>
                       );
                     })}
-                  </div>
-
-                  <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 px-2 text-[10px] font-mono text-slate-400">
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-indigo-400" />
-                      <span>GGG {gggClock.timeStr} · {localClock.timeStr}</span>
-                    </span>
-                  </div>
-
-                  <div className="pt-1 border-t border-slate-800 flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleTabDirect('about')}
-                      className="flex-1 py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-semibold text-rose-300 inline-flex items-center justify-center gap-1 cursor-pointer"
-                    >
-                      <Heart className="w-3 h-3 fill-rose-500/40 text-rose-400" />
-                      <span>About</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleTabDirect('privacy')}
-                      className="flex-1 py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-semibold text-slate-300 inline-flex items-center justify-center gap-1 cursor-pointer"
-                    >
-                      <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                      <span>Privacy</span>
-                    </button>
                   </div>
                 </div>
               )}
@@ -667,19 +789,89 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {/* Quick Finder Search Trigger */}
-          <button
-            type="button"
-            onClick={openSearch}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-300 hover:text-white cursor-pointer transition-colors"
-            title="Quick Finder (Ctrl+K)"
-          >
-            <Search className="w-3.5 h-3.5 text-slate-400" />
-            <span className="hidden lg:inline text-[11px]">Search</span>
-            <kbd className="hidden lg:inline px-1 py-0.5 rounded bg-slate-950 border border-slate-700 text-[9px] font-mono text-slate-400">
-              Ctrl K
-            </kbd>
-          </button>
+          {/* Icon-Only Deep Site Search Trigger (matches Notification Bell) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setOpenMenu(null);
+                setSearchOpen((v) => !v);
+              }}
+              aria-label="Search site"
+              aria-expanded={searchOpen}
+              className={`p-1.5 rounded-lg border transition-colors cursor-pointer flex items-center justify-center ${
+                searchOpen
+                  ? 'bg-indigo-600/25 border-indigo-400/60 text-white'
+                  : 'bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-slate-300 hover:text-white'
+              }`}
+              title="Search site (Ctrl+K)"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+
+            {/* Clean Inline Deep Search Box */}
+            {searchOpen && (
+              <div className="absolute right-0 top-full mt-2 w-[310px] sm:w-[420px] rounded-2xl border border-slate-700/90 bg-[#0d1323] shadow-2xl p-2.5 z-50 space-y-2">
+                <div className="relative flex items-center">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && searchResults.length > 0) {
+                        e.preventDefault();
+                        handleSelectSearchHit(searchResults[0]);
+                      }
+                    }}
+                    placeholder="Search pages, builds, ascendancies, runes, tattoos, recipes..."
+                    className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 text-slate-400 hover:text-white cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {searchQuery.trim().length > 0 && (
+                  <div className="max-h-80 overflow-y-auto space-y-1">
+                    {searchResults.length === 0 ? (
+                      <div className="px-3 py-4 text-center text-xs text-slate-500">
+                        No matches for &quot;{searchQuery}&quot;
+                      </div>
+                    ) : (
+                      searchResults.map((hit) => (
+                        <button
+                          key={hit.id}
+                          type="button"
+                          onClick={() => handleSelectSearchHit(hit)}
+                          className="w-full px-3 py-2 rounded-xl hover:bg-slate-800/90 text-left flex items-start justify-between gap-2 cursor-pointer transition-colors"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-slate-100 truncate flex items-center gap-1.5">
+                              <span className="truncate">{hit.title}</span>
+                              {hit.externalUrl && <ExternalLink className="w-3 h-3 text-slate-400 shrink-0" />}
+                            </div>
+                            <div className="text-[11px] text-slate-400 truncate">{hit.subtitle}</div>
+                          </div>
+                          <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300 shrink-0 mt-0.5">
+                            {hit.category}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
           {/* Notification Bell */}
           {userAccount && (
@@ -727,7 +919,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* MOBILE SLIDE-DOWN DRAWER (< md) */}
       {mobileOpen && (
         <div className="md:hidden border-t border-slate-800 bg-[#0b101d] max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-4 py-4 space-y-4 shadow-2xl">
-          {/* Active Character & League Context */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
             <a
               href={league.url}
@@ -738,9 +929,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>{league.shortName}</span>
               <ExternalLink className="w-3 h-3" />
             </a>
-            <span className="text-[10px] font-mono text-slate-400">
-              GGG {gggClock.timeStr} · Local {localClock.timeStr}
-            </span>
           </div>
 
           {selectedGame === 'poe1' && activeChar && (
@@ -785,7 +973,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile Groups */}
           {[
             { title: 'Tools', items: toolsItems },
-            { title: 'Progression & Mechanics', items: [...progressionItems, ...mechanicsItems] },
+            { title: 'Game Guides', items: gameGuideItems },
             { title: 'Directory & News', items: directoryAndNewsItems },
             { title: 'External Databases (New Tab)', items: externalDbItems }
           ].map((grp) => (
@@ -818,37 +1006,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
           ))}
-
-          <div className="pt-2 border-t border-slate-800 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleTabDirect('about')}
-              className="flex-1 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-rose-300 inline-flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Heart className="w-3.5 h-3.5 fill-rose-500/40 text-rose-400" />
-              <span>About</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTabDirect('privacy')}
-              className="flex-1 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 inline-flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Privacy Policy</span>
-            </button>
-          </div>
         </div>
       )}
     </header>
   );
 };
 
-export interface SiteFooterProps {
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
-}
-
-export const SiteFooter: React.FC<SiteFooterProps> = ({ activeTab, setActiveTab }) => {
+export const TopClockStrip: React.FC = () => {
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
@@ -860,72 +1024,56 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ activeTab, setActiveTab 
   const localClock = formatClock(now);
 
   return (
-    <footer className="w-full border-t border-slate-800/80 bg-[#0a0f1c]/80 mt-auto">
-      <div className="max-w-[1700px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-        {/* Dual Clocks (GGG NZDT + Local) */}
-        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 font-mono text-[11px]">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300">
-            <Clock className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-            <span className="text-slate-500">GGG ({gggClock.tzAbbr}):</span>
-            <strong className="text-amber-200">{gggClock.timeStr}</strong>
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300">
-            <span className="text-slate-500">Local ({localClock.tzAbbr}):</span>
-            <strong className="text-slate-100">{localClock.timeStr}</strong>
-          </span>
-        </div>
+    <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 pt-2 flex justify-end">
+      <div className="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 border border-slate-800/90 font-mono text-[11px] text-slate-300">
+        <Clock className="w-3 h-3 text-indigo-400 shrink-0" />
+        <span>
+          <span className="text-slate-500">GGG ({gggClock.tzAbbr}):</span>{' '}
+          <strong className="text-amber-200">{gggClock.timeStr}</strong>
+        </span>
+        <span className="text-slate-700">|</span>
+        <span>
+          <span className="text-slate-500">Local ({localClock.tzAbbr}):</span>{' '}
+          <strong className="text-slate-100">{localClock.timeStr}</strong>
+        </span>
+      </div>
+    </div>
+  );
+};
 
-        {/* Footer Pages (retained from bottom of sidebar) */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('about')}
-            className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-              activeTab === 'about'
-                ? 'bg-rose-500/20 border-rose-500/50 text-rose-200'
-                : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white hover:border-rose-500/40'
-            }`}
-          >
-            <Heart className="w-3.5 h-3.5 fill-rose-500/40 text-rose-400" />
-            <span>About</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('privacy')}
-            className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-              activeTab === 'privacy'
-                ? 'bg-indigo-600/25 border-indigo-400/50 text-white'
-                : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white hover:border-slate-600'
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Privacy Policy</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('feedback')}
-            className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-              activeTab === 'feedback'
-                ? 'bg-indigo-600/25 border-indigo-400/50 text-white'
-                : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white hover:border-slate-600'
-            }`}
-          >
-            <MessageSquarePlus className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Changelog &amp; Feedback</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('tools_directory')}
-            className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-              activeTab === 'tools_directory'
-                ? 'bg-indigo-600/25 border-indigo-400/50 text-white'
-                : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white hover:border-slate-600'
-            }`}
-          >
-            <Link className="w-3.5 h-3.5 text-purple-400" />
-            <span>Tools Directory</span>
-          </button>
-        </div>
+export interface SiteFooterProps {
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
+}
+
+export const SiteFooter: React.FC<SiteFooterProps> = ({ activeTab, setActiveTab }) => {
+  return (
+    <footer className="w-full border-t border-slate-800/80 bg-[#0a0f1c]/80 mt-auto">
+      <div className="max-w-[1700px] mx-auto px-4 sm:px-6 py-4 flex items-center justify-center sm:justify-end gap-2 text-xs text-slate-400">
+        <button
+          type="button"
+          onClick={() => setActiveTab('about')}
+          className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+            activeTab === 'about'
+              ? 'bg-rose-500/20 border-rose-500/50 text-rose-200'
+              : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white hover:border-rose-500/40'
+          }`}
+        >
+          <Heart className="w-3.5 h-3.5 fill-rose-500/40 text-rose-400" />
+          <span>About</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('privacy')}
+          className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+            activeTab === 'privacy'
+              ? 'bg-indigo-600/25 border-indigo-400/50 text-white'
+              : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white hover:border-slate-600'
+          }`}
+        >
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+          <span>Privacy Policy</span>
+        </button>
       </div>
     </footer>
   );

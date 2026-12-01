@@ -1,7 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { readLiveFarmingSession, LIVE_SESSION_EVENT, type LiveFarmingSession } from './utils/activeSession';
-import { Navbar, SiteFooter } from './components/Navbar';
+import { Navbar, TopClockStrip, SiteFooter } from './components/Navbar';
 import { SiteNoticeBanner } from './components/SiteNoticeBanner';
 import { RouteErrorBoundary } from './components/ui/RouteErrorBoundary';
 import { AdminInlineBar } from './components/ui/AdminInlineBar';
@@ -791,17 +791,7 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
-  // Global Ctrl+K keyboard shortcut
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        e.preventDefault();
-        setIsSearchOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  // Global Ctrl+K inline site search shortcut is handled directly inside Navbar.tsx
 
   if (currentRoute === 'login') {
     return (
@@ -917,6 +907,7 @@ export const App: React.FC = () => {
       {/* Full-Width Main Content Area beneath sticky top header */}
       <div className="flex-1 min-w-0 flex flex-col w-full">
         <SiteNoticeBanner />
+        <TopClockStrip />
         {showPurgeNotice && (
           <div className="w-full bg-indigo-950/95 border-b border-indigo-500/45 px-4 py-2.5 text-xs text-indigo-100">
             <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
