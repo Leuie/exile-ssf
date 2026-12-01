@@ -20,12 +20,18 @@ const COLOR_BADGE: Record<string, string> = {
 
 let cachedPoe1Gems: Poe1GemEntry[] | null = null;
 
-export const Poe1GemBrowser: React.FC<{ onAppendGem?: (gemName: string) => void }> = ({ onAppendGem }) => {
+export const Poe1GemBrowser: React.FC<{
+  onAppendGem?: (gemName: string) => void;
+  gemGroups?: Array<{ id: string; label: string; kind: 'active' | 'reservation' }>;
+  activeStageLabel?: string;
+  onAddGemToStageGroup?: (gemName: string, targetGroupId: string, isReservation: boolean) => void;
+}> = ({ onAppendGem, gemGroups = [], activeStageLabel, onAddGemToStageGroup }) => {
   const [gems, setGems] = useState<Poe1GemEntry[]>(cachedPoe1Gems || []);
   const [loading, setLoading] = useState<boolean>(!cachedPoe1Gems);
   const [search, setSearch] = useState<string>('');
   const [typeFilter, setTypeFilter] = useState<'all' | 'active' | 'support' | 'vaal' | 'awakened' | 'transfigured'>('all');
   const [colorFilter, setColorFilter] = useState<'ALL' | 'STR' | 'DEX' | 'INT'>('ALL');
+  const [targetGroupId, setTargetGroupId] = useState<string>('__new_active__');
 
   useEffect(() => {
     if (cachedPoe1Gems) return;
@@ -81,9 +87,29 @@ export const Poe1GemBrowser: React.FC<{ onAppendGem?: (gemName: string) => void 
             PoE 1 Official Skill, Support &amp; Transfigured Gem Browser
           </h3>
         </div>
-        <span className="text-[11px] font-mono text-slate-400">
-          {gems.length} Official Client Gems (3.30)
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {onAddGemToStageGroup && (
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <span className="text-slate-400 font-mono">Add to {activeStageLabel || 'Stage'}:</span>
+              <select
+                value={targetGroupId}
+                onChange={(e) => setTargetGroupId(e.target.value)}
+                className="px-2 py-1 rounded-lg bg-slate-950 border border-indigo-500/40 text-indigo-200 text-[11px] font-semibold"
+              >
+                {gemGroups.map((grp) => (
+                  <option key={grp.id} value={grp.id}>
+                    {grp.label} ({grp.kind === 'reservation' ? 'Aura' : 'Active'})
+                  </option>
+                ))}
+                <option value="__new_active__">+ New Active Group</option>
+                <option value="__new_reservation__">+ New Aura Group</option>
+              </select>
+            </div>
+          )}
+          <span className="text-[11px] font-mono text-slate-400">
+            {gems.length} Official Client Gems (3.30)
+          </span>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -146,15 +172,29 @@ export const Poe1GemBrowser: React.FC<{ onAppendGem?: (gemName: string) => void 
                 <span className="text-slate-500">Lv {g.minLevel}</span>
               </div>
             </div>
-            {onAppendGem && (
+            {(onAddGemToStageGroup || onAppendGem) && (
               <button
                 type="button"
-                onClick={() => onAppendGem(g.name)}
+                onClick={() => {
+                  if (onAddGemToStageGroup) {
+                    const effectiveTarget =
+                      targetGroupId !== '__new_active__' &&
+                      targetGroupId !== '__new_reservation__' &&
+                      gemGroups.some((grp) => grp.id === targetGroupId)
+                        ? targetGroupId
+                        : targetGroupId === '__new_reservation__'
+                        ? '__new_reservation__'
+                        : '__new_active__';
+                    onAddGemToStageGroup(g.name, effectiveTarget, effectiveTarget === '__new_reservation__');
+                  } else if (onAppendGem) {
+                    onAppendGem(g.name);
+                  }
+                }}
                 className="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-200 text-[10px] font-bold inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
-                title="Add to Link Setup"
+                title={onAddGemToStageGroup ? `Add ${g.name} to selected Skill Group` : 'Add to Link Setup'}
               >
                 <Plus className="w-3 h-3" />
-                <span>Link</span>
+                <span>Add</span>
               </button>
             )}
           </div>

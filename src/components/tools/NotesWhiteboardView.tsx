@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import type { UserAccount } from '../../types';
 import { fetchUserToolState, saveUserToolState } from '../../services/cloudSync';
+import { loadPoe2GameData } from '../../utils/poe2GameData';
+import { buildPoeWikiUrl } from '../assets/assetEngine';
 
 type NoteFolder = 'General' | 'Crafting' | 'Bossing' | 'Gear Goals';
 
@@ -58,6 +60,33 @@ export const NotesWhiteboardView: React.FC<NotesWhiteboardViewProps> = ({
   const [hasUnsaved, setHasUnsaved] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
   const [saveNotice, setSaveNotice] = useState<string>('');
+  const [refDraft, setRefDraft] = useState<string>('');
+  const [refSuggestions, setRefSuggestions] = useState<string[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (selectedGame === 'poe2') {
+      loadPoe2GameData().then((d) => {
+        if (cancelled || !d) return;
+        const names = [
+          ...(d.gems || []).map((g) => g.name),
+          ...(d.emotionRecipes || []).map((r) => r.name)
+        ];
+        setRefSuggestions(Array.from(new Set(names)).sort());
+      });
+    } else {
+      fetch('/data/poe1-gems.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (cancelled || !Array.isArray(d?.gems)) return;
+          setRefSuggestions(d.gems.map((g: any) => g.name).filter(Boolean));
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedGame]);
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
   const [folderFilter, setFolderFilter] = useState<'All' | NoteFolder>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -557,6 +586,48 @@ export const NotesWhiteboardView: React.FC<NotesWhiteboardViewProps> = ({
                     <span>{saveNotice}</span>
                   </div>
                 )}
+
+                {/* Quick Insert Official Gem / Notable Wiki Reference */}
+                <div className="flex items-center gap-2 text-xs">
+                  <input
+                    type="text"
+                    list={`notes-ref-list-${selectedGame}`}
+                    value={refDraft}
+                    onChange={(e) => setRefDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && refDraft.trim()) {
+                        e.preventDefault();
+                        const name = refDraft.trim();
+                        const link = `[${name}](${buildPoeWikiUrl(name, selectedGame)})`;
+                        setDraftBody((prev) => (prev ? `${prev}\n- ${link}` : `- ${link}`));
+                        setHasUnsaved(true);
+                        setRefDraft('');
+                      }
+                    }}
+                    placeholder={`Quick-insert ${selectedGame === 'poe2' ? 'PoE 2 Gem or Notable' : 'PoE 1 Gem'} wiki link...`}
+                    className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-200 placeholder-slate-500"
+                  />
+                  <datalist id={`notes-ref-list-${selectedGame}`}>
+                    {refSuggestions.map((s) => (
+                      <option key={s} value={s} />
+                    ))}
+                  </datalist>
+                  <button
+                    type="button"
+                    disabled={!refDraft.trim()}
+                    onClick={() => {
+                      const name = refDraft.trim();
+                      if (!name) return;
+                      const link = `[${name}](${buildPoeWikiUrl(name, selectedGame)})`;
+                      setDraftBody((prev) => (prev ? `${prev}\n- ${link}` : `- ${link}`));
+                      setHasUnsaved(true);
+                      setRefDraft('');
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 text-indigo-200 text-[11px] font-bold cursor-pointer disabled:opacity-40 shrink-0"
+                  >
+                    + Insert Link
+                  </button>
+                </div>
 
                 <textarea
                   rows={16}

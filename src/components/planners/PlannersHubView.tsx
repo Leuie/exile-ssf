@@ -71,6 +71,10 @@ function resolveDefaultBuildArt(game: 'poe1' | 'poe2', className: string, ascend
   const byClass = clsLower ? list.find((a) => a.baseClass.toLowerCase() === clsLower) : undefined;
   return byClass?.artworkUrl || list[0]?.artworkUrl || '';
 }
+import {
+  encodeBuildToShareHash,
+  decodeBuildFromShareHash
+} from '../../utils/exileSynergyBus';
 import type { CharacterGearSnapshot } from '../profile/CharacterPaperdollView';
 
 export type PlannerMode = 'build' | 'passive' | 'atlas';
@@ -319,6 +323,7 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
   const [importFeedback, setImportFeedback] = useState<string | null>(null);
   const [showArtEditor, setShowArtEditor] = useState<boolean>(false);
   const [showBuildImportDrawer, setShowBuildImportDrawer] = useState<boolean>(false);
+  const [sharedPreviewBuild, setSharedPreviewBuild] = useState<BuildPlanVersion | null>(null);
 
   useEffect(() => {
     setMode(initialMode);
@@ -348,6 +353,29 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
     return local.length > 0 ? local : [createStarterPoe2AtlasPlan()];
   });
   const [selectedPoe2AtlasId, setSelectedPoe2AtlasId] = useState<string>('');
+
+  // Detect #share-build=... URL hash on mount and listen for cross-tool build updates (e.g. Anoint Calculator -> Amulet)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const decoded = decodeBuildFromShareHash(window.location.hash);
+    if (decoded) {
+      const preview: BuildPlanVersion = {
+        ...createStarterBuildPlan(decoded.game === 'poe2' ? 'poe2' : 'poe1'),
+        ...decoded,
+        id: 'shared-preview'
+      };
+      setSharedPreviewBuild(preview);
+      if (decoded.game === 'poe1' || decoded.game === 'poe2') {
+        onSelectGame?.(decoded.game);
+      }
+    }
+    const onExternalUpdate = () => {
+      const local = readLocalArray<BuildPlanVersion>(LOCAL_BUILD_PLANS_KEY);
+      if (local.length > 0) setBuildPlans(local);
+    };
+    window.addEventListener('exile-build-plans-updated', onExternalUpdate);
+    return () => window.removeEventListener('exile-build-plans-updated', onExternalUpdate);
+  }, []);
 
   // Hydrate all 3 planner stores from D1 Cloud Sync when signed in
   useEffect(() => {
@@ -602,6 +630,262 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
     } catch (e: any) {
       setImportFeedback(e?.message || 'Could not read build file.');
     }
+  };
+
+  const handleImportArmoryIntoBuild = async () => {
+    const handle = userAccount?.displayName?.trim();
+    if (!handle) {
+      setImportFeedback('Sign in to import your synced PoE 1 Character Armory character.');
+      return;
+    }
+    setImporting(true);
+    setImportFeedback(null);
+    try {
+      const raw = await fetchUserToolState<Record<string, any>>(handle, 'character_gear_snapshots');
+      if (!raw || typeof raw !== 'object') {
+        throw new Error('No synced Armory snapshots found yet.');
+      }
+      const list: CharacterGearSnapshot[] = [];
+      for (const [k, v] of Object.entries(raw)) {
+        if (k !== '__lastSelectedChar' && v && typeof v === 'object' && v.character) {
+          list.push(v as CharacterGearSnapshot);
+        }
+      }
+      list.sort((a, b) => new Date(b.syncedAtIso || 0).getTime() - new Date(a.syncedAtIso || 0).getTime());
+      const snap = list[0];
+      if (!snap) throw new Error('No Armory character snapshot available.');
+
+      const invMap: Record<string, PlannedPaperdollSlotKey> = {
+        Weapon: 'Weapon',
+        Offhand: 'Offhand',
+        Weapon2: 'Weapon2',
+        Offhand2: 'Offhand2',
+        Helm: 'Helm',
+        Amulet: 'Amulet',
+        BodyArmour: 'BodyArmour',
+        Ring: 'Ring1',
+        Ring2: 'Ring2',
+        Gloves: 'Gloves',
+        Belt: 'Belt',
+        Boots: 'Boots'
+      };
+      const frameToRarity = (ft: number): PlannedItemSlot['rarity'] =>
+        ft === 3 ? 'Unique' : ft === 1 ? 'Magic' : ft === 0 ? 'Normal' : 'Rare';
+
+      const paperdoll: Partial<Record<PlannedPaperdollSlotKey, PlannedItemSlot>> = {};
+      const flasks: typeof snap.equipped = [];
+      const gemGroups: PlannedGemGroup[] = [];
+
+      for (const it of snap.equipped || []) {
+        if (it.inventoryId === 'Flask') {
+          flasks.push(it);
+        } else {
+          const slotKey = invMap[it.inventoryId];
+          if (slotKey) {
+            paperdoll[slotKey] = {
+              name: it.name || it.baseType || '',
+              baseType: it.baseType || '',
+              rarity: frameToRarity(it.frameType),
+              mods: [
+                ...(it.enchantMods || []),
+                ...(it.implicitMods || []),
+                ...(it.fracturedMods || []),
+                ...(it.explicitMods || []),
+                ...(it.craftedMods || [])
+              ]
+                .filter(Boolean)
+                .join('\n'),
+              notes: `Synced iLvl ${it.ilvl || 0} from Armory`
+            };
+          }
+        }
+        if (Array.isArray(it.socketedGems) && it.socketedGems.length > 0) {
+          const names = it.socketedGems.map((g) => g.name).filter(Boolean);
+          if (names.length > 0) {
+            gemGroups.push({
+              id: makeId('arm-grp'),
+              label: `${it.inventoryId} (${names.length}G)`,
+              slot: it.inventoryId,
+              kind: names.some((n) => /determination|grace|hatred|wrath|anger|zealotry|purity|herald|malevolence|discipline|pride|precision|vitality|clarity|tempest shield|skitterbots|flesh and stone|blood and sand/i.test(n))
+                ? 'reservation'
+                : 'active',
+              reservationCost: 0,
+              gems: names,
+              notes: ''
+            });
+          }
+        }
+      }
+
+      flasks.slice(0, 5).forEach((fl, idx) => {
+        const fk = `Flask${idx + 1}` as PlannedPaperdollSlotKey;
+        paperdoll[fk] = {
+          name: fl.name || fl.baseType || '',
+          baseType: fl.baseType || '',
+          rarity: frameToRarity(fl.frameType),
+          mods: [...(fl.implicitMods || []), ...(fl.explicitMods || [])].filter(Boolean).join('\n'),
+          notes: ''
+        };
+      });
+
+      if (snap.jewels?.cluster?.length) {
+        paperdoll.ClusterJewels = {
+          name: `${snap.jewels.cluster.length} Cluster Jewels`,
+          baseType: 'Cluster Jewel',
+          rarity: 'Rare',
+          mods: snap.jewels.cluster.map((j) => j.name || j.baseType).join('\n'),
+          notes: ''
+        };
+      }
+      if (snap.jewels?.base?.length) {
+        paperdoll.BaseJewels = {
+          name: `${snap.jewels.base.length} Base Jewels`,
+          baseType: 'Base Jewel',
+          rarity: 'Rare',
+          mods: snap.jewels.base.map((j) => j.name || j.baseType).join('\n'),
+          notes: ''
+        };
+      }
+      if (snap.jewels?.abyss?.length) {
+        paperdoll.AbyssJewels = {
+          name: `${snap.jewels.abyss.length} Abyss Jewels`,
+          baseType: 'Abyss Jewel',
+          rarity: 'Rare',
+          mods: snap.jewels.abyss.map((j) => j.name || j.baseType).join('\n'),
+          notes: ''
+        };
+      }
+
+      const stageLoadout: BuildStageLoadout = {
+        ...createEmptyStageLoadout('poe1'),
+        paperdoll,
+        gemGroups,
+        ascendancyNodes: (snap.passives?.ascendancyNodes || []).map((n) => ({
+          id: `arm-asc-${n.id}`,
+          name: n.name,
+          stats: (n.stats || []).slice(0, 2).join(' • ')
+        })),
+        keystones: (snap.passives?.keystones || []).map((n) => ({
+          id: `arm-ks-${n.id}`,
+          name: n.name,
+          stats: (n.stats || []).slice(0, 2).join(' • ')
+        })),
+        masteries: (snap.passives?.masteries || []).map((m) => ({
+          id: `arm-mst-${m.id}`,
+          category: m.name,
+          effect: (m.effectStats || []).join(' • ')
+        })),
+        vitals: {
+          level: snap.character.level || 90,
+          life: Math.round(snap.estimatedVitals?.flatLife || 0),
+          energyShield: Math.round(snap.gearStats?.energyShield || snap.estimatedVitals?.flatEs || 0),
+          armour: Math.round(snap.gearStats?.armour || 0),
+          evasion: Math.round(snap.gearStats?.evasion || 0),
+          spiritOrMana: Math.round(snap.gearStats?.flatMana || 0),
+          fireRes: Math.round(snap.estimatedVitals?.fireRes ?? 75),
+          coldRes: Math.round(snap.estimatedVitals?.coldRes ?? 75),
+          lightRes: Math.round(snap.estimatedVitals?.lightningRes ?? 75),
+          chaosRes: Math.round(snap.estimatedVitals?.chaosRes ?? 0),
+          suppressOrBlock: snap.estimatedVitals?.suppress ? `${snap.estimatedVitals.suppress}% Suppress` : '',
+          dps: ''
+        },
+        allocatedHashes: [...(snap.passives?.allocatedHashes || [])],
+        stageNotes: `Imported from Armory snapshot of ${snap.character.name} (${snap.character.league}).`
+      };
+
+      const matchedAsc = POE1_ASCENDANCIES.find(
+        (a) => a.name.toLowerCase() === (snap.character.className || '').toLowerCase()
+      );
+      const imported: BuildPlanVersion = {
+        id: makeId('build'),
+        game: 'poe1',
+        name: `${snap.character.name} (${snap.character.className})`,
+        versionLabel: `v1 • Lv ${snap.character.level} Armory`,
+        className: matchedAsc?.baseClass || snap.character.className || 'Witch',
+        ascendancy: matchedAsc?.name || snap.character.className || '',
+        mainSkill: gemGroups[0]?.gems?.[0] || 'Armory Character',
+        linkSetup: gemGroups[0]?.gems?.join(' + ') || '',
+        keyUniques: (snap.equipped || [])
+          .filter((i) => i.frameType === 3)
+          .map((i) => i.name)
+          .filter(Boolean)
+          .slice(0, 6)
+          .join(', '),
+        defensesPlan: `Armour ${Math.round(snap.gearStats?.armour || 0).toLocaleString()} | Evasion ${Math.round(snap.gearStats?.evasion || 0).toLocaleString()} | ES ${Math.round(snap.gearStats?.energyShield || 0).toLocaleString()}`,
+        offensesPlan: `Imported ${snap.passives?.allocatedCount || 0} passives & ${gemGroups.length} skill groups from Armory.`,
+        pobUrl: '',
+        notes: `Imported from Character Armory on ${new Date().toLocaleDateString()}.`,
+        paperdoll,
+        gemGroups,
+        activeStageId: 'endgame',
+        loadouts: { endgame: stageLoadout },
+        updatedAtIso: new Date().toISOString()
+      };
+
+      persistBuilds([imported, ...buildPlans]);
+      setSelectedBuildId(imported.id);
+      setShowBuildImportDrawer(false);
+      setImportFeedback(
+        `Imported "${snap.character.name}" from Armory (${Object.keys(paperdoll).length} gear/flask/jewel slots, ${gemGroups.length} gem groups, ${stageLoadout.allocatedHashes.length} passives)!`
+      );
+    } catch (e: any) {
+      setImportFeedback(e?.message || 'Could not import Armory snapshot.');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleCopyBuildShareLink = async () => {
+    if (!activeBuild || typeof window === 'undefined') return;
+    try {
+      const hash = encodeBuildToShareHash(activeBuild);
+      const routePath = activeBuild.game === 'poe2' ? '/build-planner2' : '/build-planner1';
+      const url = `${window.location.origin}${routePath}${hash}`;
+      await navigator.clipboard.writeText(url);
+      setImportFeedback(`Copied shareable link for "${activeBuild.name}"! Anyone opening it can inspect all 8 stages and save a copy.`);
+    } catch {
+      setImportFeedback('Could not copy shareable build link.');
+    }
+  };
+
+  const handleAddGemFromBrowserToStage = (
+    gemName: string,
+    targetGroupId: string,
+    isReservation: boolean,
+    spiritCost = 0
+  ) => {
+    if (!activeBuild) return;
+    const resolvedLoadouts = getResolvedBuildLoadouts(activeBuild);
+    const stageId = activeBuild.activeStageId || 'endgame';
+    const currentStage = normalizeStageLoadout(resolvedLoadouts[stageId], activeBuild.game);
+    let nextGroups: PlannedGemGroup[];
+
+    if (targetGroupId === '__new_active__' || targetGroupId === '__new_reservation__') {
+      const kind = targetGroupId === '__new_reservation__' || isReservation ? 'reservation' : 'active';
+      nextGroups = [
+        ...currentStage.gemGroups,
+        {
+          id: makeId('grp'),
+          label: kind === 'reservation' ? (activeBuild.game === 'poe2' ? `${gemName} (Spirit)` : `${gemName} (Aura)`) : `${gemName} Setup`,
+          kind,
+          reservationCost: kind === 'reservation' ? spiritCost || (activeBuild.game === 'poe2' ? 30 : 50) : 0,
+          gems: [gemName],
+          notes: ''
+        }
+      ];
+    } else {
+      nextGroups = currentStage.gemGroups.map((g) =>
+        g.id === targetGroupId ? { ...g, gems: [...g.gems, gemName] } : g
+      );
+    }
+
+    const nextStage: BuildStageLoadout = { ...currentStage, gemGroups: nextGroups };
+    handleUpdateBuild({
+      activeStageId: stageId,
+      loadouts: { ...resolvedLoadouts, [stageId]: nextStage },
+      ...(stageId === 'endgame' ? { gemGroups: nextGroups } : {})
+    });
+    setImportFeedback(`Added "${gemName}" to ${getStagesForGame(activeBuild.game).find((s) => s.id === stageId)?.label || stageId} skill group!`);
   };
 
   // ---------------- PASSIVE TREE PLANNER ACTIONS ----------------
@@ -975,14 +1259,25 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                 </button>
 
                 {activeBuild && (
-                  <button
-                    type="button"
-                    onClick={handleCloneBuildVersion}
-                    className="px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Save as New Version</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleCloneBuildVersion}
+                      className="px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Save as New Version</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyBuildShareLink}
+                      className="px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-400/45 text-cyan-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      title="Copy a compressed read-only share link for this build and all 8 progression stages"
+                    >
+                      <Link2 className="w-3.5 h-3.5" />
+                      <span>Share Link</span>
+                    </button>
+                  </>
                 )}
 
                 <button
@@ -995,12 +1290,62 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                   }`}
                 >
                   <Upload className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>Import PoB / Code</span>
+                  <span>Import PoB / Armory</span>
                 </button>
               </div>
             </div>
 
-            {/* Collapsible Horizontal PoB / pobb.in Import Drawer */}
+            {/* Shared Read-Only Build Link Banner */}
+            {sharedPreviewBuild && (
+              <div className="p-3.5 rounded-xl bg-cyan-950/35 border border-cyan-500/45 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="space-y-0.5">
+                  <div className="font-bold text-cyan-200 flex items-center gap-1.5">
+                    <Share2 className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>Shared Build Received: {sharedPreviewBuild.name} ({sharedPreviewBuild.ascendancy || sharedPreviewBuild.className})</span>
+                  </div>
+                  <div className="text-[11px] text-slate-300">
+                    Save a copy into your local &amp; cloud Build Planner to inspect and edit all progression stages.
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const saved: BuildPlanVersion = {
+                        ...sharedPreviewBuild,
+                        id: makeId('build'),
+                        versionLabel: sharedPreviewBuild.versionLabel || 'v1 • Shared Copy',
+                        updatedAtIso: new Date().toISOString()
+                      };
+                      persistBuilds([saved, ...buildPlans]);
+                      setSelectedBuildId(saved.id);
+                      setSharedPreviewBuild(null);
+                      try {
+                        window.history.replaceState(null, '', window.location.pathname);
+                      } catch {}
+                      setImportFeedback(`Saved shared build "${saved.name}" to your Build Planner!`);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
+                  >
+                    Save Copy to My Builds
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSharedPreviewBuild(null);
+                      try {
+                        window.history.replaceState(null, '', window.location.pathname);
+                      } catch {}
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white text-xs cursor-pointer"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Collapsible Horizontal PoB / pobb.in / Armory Import Drawer */}
             {showBuildImportDrawer && (
               <div className="pt-3 border-t border-slate-800/90 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                 <input
@@ -1023,8 +1368,20 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                   className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   {importing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                  <span>{importing ? 'Importing...' : 'Import as New Build Version'}</span>
+                  <span>{importing ? 'Importing...' : 'Import PoB'}</span>
                 </button>
+                {selectedGame === 'poe1' && (
+                  <button
+                    type="button"
+                    disabled={importing}
+                    onClick={handleImportArmoryIntoBuild}
+                    className="px-4 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/45 text-emerald-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+                    title="Import your latest synced PoE 1 Character Armory snapshot (gear, flasks, jewels, gems, passives, keystones, masteries)"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Import From Armory</span>
+                  </button>
+                )}
               </div>
             )}
 
@@ -1341,26 +1698,46 @@ export const PlannersHubView: React.FC<PlannersHubViewProps> = ({
                 </button>
               </div>
             )}
-            {selectedGame === 'poe2' ? (
-              <div className="mt-5">
-                <Poe2SpiritGemPlanner />
-              </div>
-            ) : (
-              <div className="mt-5">
-                <Poe1GemBrowser
-                  onAppendGem={
-                    activeBuild
-                      ? (gemName) =>
-                          handleUpdateBuild({
-                            linkSetup: activeBuild.linkSetup
-                              ? `${activeBuild.linkSetup} + ${gemName}`
-                              : gemName
-                          })
-                      : undefined
-                  }
-                />
-              </div>
-            )}
+            {(() => {
+              const activeStageId = activeBuild?.activeStageId || 'endgame';
+              const activeStageLabel =
+                getStagesForGame(selectedGame).find((s) => s.id === activeStageId)?.label || 'Endgame';
+              const activeStageGroups = activeBuild
+                ? normalizeStageLoadout(getResolvedBuildLoadouts(activeBuild)[activeStageId], selectedGame).gemGroups
+                : [];
+              return selectedGame === 'poe2' ? (
+                <div className="mt-5">
+                  <Poe2SpiritGemPlanner
+                    gemGroups={activeStageGroups}
+                    activeStageLabel={activeStageLabel}
+                    onAddGemToStageGroup={activeBuild ? handleAddGemFromBrowserToStage : undefined}
+                  />
+                </div>
+              ) : (
+                <div className="mt-5">
+                  <Poe1GemBrowser
+                    gemGroups={activeStageGroups}
+                    activeStageLabel={activeStageLabel}
+                    onAddGemToStageGroup={
+                      activeBuild
+                        ? (gemName, targetGroupId, isRes) =>
+                            handleAddGemFromBrowserToStage(gemName, targetGroupId, isRes)
+                        : undefined
+                    }
+                    onAppendGem={
+                      activeBuild
+                        ? (gemName) =>
+                            handleUpdateBuild({
+                              linkSetup: activeBuild.linkSetup
+                                ? `${activeBuild.linkSetup} + ${gemName}`
+                                : gemName
+                            })
+                        : undefined
+                    }
+                  />
+                </div>
+              );
+            })()}
           </section>
         </div>
       )}

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { deflate } from 'pako';
 import {
   Shield,
@@ -20,12 +20,20 @@ import {
   Copy,
   ChevronDown,
   ChevronUp,
-  RotateCcw
+  RotateCcw,
+  Scale,
+  BookmarkPlus
 } from 'lucide-react';
 import { KNOWN_AURA_NAMES, type parsePoBXml } from '../../utils/pobDecoder';
 import { parsePoeClipboardTooltip } from '../../utils/poeItemParser';
 import { POE1_ASCENDANCIES, POE2_ASCENDANCIES } from '../../data/ascendancyData';
-import { OfficialPassiveTreeCanvas } from '../profile/OfficialPassiveTreeCanvas';
+import { POE1_LEVELLING_UNIQUES, POE2_LEVELLING_UNIQUES, type UniqueSlot } from '../../data/levellingUniquesData';
+import { loadPoe2GameData } from '../../utils/poe2GameData';
+import { addFarmingGoal, sendPlannedItemToCompare } from '../../utils/exileSynergyBus';
+import {
+  OfficialPassiveTreeCanvas,
+  loadOfficialSkillTreeGraph
+} from '../profile/OfficialPassiveTreeCanvas';
 import { Poe2PassiveTreeCanvas } from '../profile/Poe2PassiveTreeCanvas';
 
 export type PlannedPaperdollSlotKey =
@@ -542,6 +550,24 @@ export function extractPaperdollAndGemsFromPob(parsed: ReturnType<typeof parsePo
   return { paperdoll, gemGroups, keystones, vitals };
 }
 
+const SLOT_TO_UNIQUE_SLOTS: Partial<Record<PlannedPaperdollSlotKey, UniqueSlot[]>> = {
+  Weapon: ['Axe', 'Bow', 'Mace', 'Sceptre', 'Staff', 'Sword', 'Claw', 'Wand'],
+  Weapon2: ['Axe', 'Bow', 'Mace', 'Sceptre', 'Staff', 'Sword', 'Claw', 'Wand'],
+  Offhand: ['Shield', 'Quiver', 'Wand', 'Sword', 'Axe', 'Claw', 'Mace', 'Sceptre'],
+  Offhand2: ['Shield', 'Quiver', 'Wand', 'Sword', 'Axe', 'Claw', 'Mace', 'Sceptre'],
+  Helm: ['Helmet'],
+  BodyArmour: ['Body Armour'],
+  Gloves: ['Gloves'],
+  Boots: ['Boots'],
+  Amulet: ['Amulet'],
+  Ring1: ['Ring'],
+  Ring2: ['Ring'],
+  Belt: ['Belt'],
+  ClusterJewels: ['Jewel'],
+  BaseJewels: ['Jewel'],
+  AbyssJewels: ['Jewel']
+};
+
 interface BuildPaperdollEditorProps {
   game: 'poe1' | 'poe2';
   buildName: string;
@@ -593,8 +619,167 @@ export const BuildPaperdollEditor: React.FC<BuildPaperdollEditorProps> = ({
   const [ksDraftStats, setKsDraftStats] = useState('');
   const [masteryDraftCat, setMasteryDraftCat] = useState('');
   const [masteryDraftEffect, setMasteryDraftEffect] = useState('');
+  const [goalFeedback, setGoalFeedback] = useState<string | null>(null);
+  const [allGemNames, setAllGemNames] = useState<string[]>([]);
+  const [allKeystoneNames, setAllKeystoneNames] = useState<string[]>([]);
+  const [treeNodeIndex, setTreeNodeIndex] = useState<
+    Map<number, { name: string; kind: number; stats: string[]; ascName: string }>
+  >(new Map());
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Load shared gem & passive tree dictionaries for autocomplete & tree-to-card auto-sync
+  useEffect(() => {
+    let cancelled = false;
+    if (game === 'poe1') {
+      fetch('/data/poe1-gems.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!cancelled && Array.isArray(d?.gems)) {
+            setAllGemNames(d.gems.map((g: any) => g.name).filter(Boolean));
+          }
+        })
+        .catch(() => {});
+      loadOfficialSkillTreeGraph()
+        .then((g) => {
+          if (cancelled || !g?.nodes) return;
+          const idx = new Map<number, { name: string; kind: number; stats: string[]; ascName: string }>();
+          const ksNames: string[] = [];
+          for (const t of g.nodes) {
+            const [id, , , kind, name, stats] = t;
+            const ascName = String((t as any)[7] || '');
+            idx.set(id, { name: name || '', kind: Number(kind) || 0, stats: Array.isArray(stats) ? stats : [], ascName });
+            if (kind === 2 && name) ksNames.push(name);
+          }
+          setTreeNodeIndex(idx);
+          setAllKeystoneNames(Array.from(new Set(ksNames)).sort());
+        })
+        .catch(() => {});
+    } else {
+      loadPoe2GameData()
+        .then((d) => {
+          if (!cancelled && d?.gems) {
+            setAllGemNames(d.gems.map((g) => g.name).filter(Boolean));
+          }
+        })
+        .catch(() => {});
+      fetch('/data/poe2-passivetree.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (cancelled || !Array.isArray(d?.nodes)) return;
+          const idx = new Map<number, { name: string; kind: number; stats: string[]; ascName: string }>();
+          const ksNames: string[] = [];
+          for (const t of d.nodes) {
+            const id = Number(t[0]);
+            const kind = Number(t[3]);
+            const name = String(t[4] || '');
+            const stats = Array.isArray(t[5]) ? t[5] : [];
+            const ascName = String(t[10] || '');
+            idx.set(id, { name, kind, stats, ascName });
+            if (kind === 2 && name) ksNames.push(name);
+          }
+          setTreeNodeIndex(idx);
+          setAllKeystoneNames(Array.from(new Set(ksNames)).sort());
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [game]);
+
+  const slotLevellingUniques = useMemo(() => {
+    const allowedSlots = SLOT_TO_UNIQUE_SLOTS[selectedSlot];
+    if (!allowedSlots) return [];
+    const pool = game === 'poe2' ? POE2_LEVELLING_UNIQUES : POE1_LEVELLING_UNIQUES;
+    return pool
+      .filter((u) => allowedSlots.includes(u.slot))
+      .sort((a, b) => a.reqLevel - b.reqLevel || a.name.localeCompare(b.name));
+  }, [game, selectedSlot]);
+
+  const handleTreeHashesChange = (nextHashes: number[]) => {
+    // Auto-sync any newly allocated Keystones (kind === 2) & Ascendancy Notables (ascName && kind === 1) into cards
+    let nextKeystones = currentLoadout.keystones;
+    let nextAsc = currentLoadout.ascendancyNodes;
+    if (treeNodeIndex.size > 0) {
+      const ksSet = new Set(nextKeystones.map((k) => k.name.toLowerCase()));
+      const ascSet = new Set(nextAsc.map((a) => a.name.toLowerCase()));
+      const addedKs: PlannedPassiveEntry[] = [];
+      const addedAsc: PlannedPassiveEntry[] = [];
+      for (const h of nextHashes) {
+        const meta = treeNodeIndex.get(h);
+        if (!meta || !meta.name) continue;
+        if (meta.kind === 2 && !ksSet.has(meta.name.toLowerCase())) {
+          ksSet.add(meta.name.toLowerCase());
+          addedKs.push({
+            id: `tree-ks-${h}`,
+            name: meta.name,
+            stats: meta.stats.slice(0, 2).join(' • ')
+          });
+        } else if (meta.ascName && meta.kind === 1 && !ascSet.has(meta.name.toLowerCase())) {
+          ascSet.add(meta.name.toLowerCase());
+          addedAsc.push({
+            id: `tree-asc-${h}`,
+            name: meta.name,
+            stats: meta.stats.slice(0, 2).join(' • ')
+          });
+        }
+      }
+      if (addedKs.length > 0) nextKeystones = [...nextKeystones, ...addedKs];
+      if (addedAsc.length > 0) nextAsc = [...nextAsc, ...addedAsc];
+    }
+    patchLoadout({
+      allocatedHashes: nextHashes,
+      keystones: nextKeystones,
+      ascendancyNodes: nextAsc
+    });
+  };
+
+  const handleComparePlannedSlot = () => {
+    const slotLabel =
+      game === 'poe2' && PAPERDOLL_SLOT_META[selectedSlot].poe2Label
+        ? PAPERDOLL_SLOT_META[selectedSlot].poe2Label!
+        : PAPERDOLL_SLOT_META[selectedSlot].label;
+    const lines = [
+      `Rarity: ${activeItem.rarity}`,
+      activeItem.name.trim() || activeItem.baseType.trim() || `Planned ${slotLabel}`,
+      ...(activeItem.baseType.trim() && activeItem.baseType.trim() !== activeItem.name.trim()
+        ? [activeItem.baseType.trim()]
+        : []),
+      '--------',
+      ...(activeItem.mods
+        ? activeItem.mods
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean)
+        : [])
+    ];
+    sendPlannedItemToCompare({
+      game,
+      slotLabel,
+      buildName,
+      stageLabel: activeStageMeta.label,
+      itemText: lines.join('\n')
+    });
+  };
+
+  const handlePinSlotGoal = () => {
+    const title = activeItem.name.trim() || activeItem.baseType.trim();
+    if (!title) return;
+    const slotLabel =
+      game === 'poe2' && PAPERDOLL_SLOT_META[selectedSlot].poe2Label
+        ? PAPERDOLL_SLOT_META[selectedSlot].poe2Label!
+        : PAPERDOLL_SLOT_META[selectedSlot].label;
+    const res = addFarmingGoal({
+      game,
+      kind: activeItem.rarity === 'Unique' ? 'unique' : 'gear',
+      title,
+      subtitle: `${slotLabel} • ${activeStageMeta.label} (${buildName})${activeItem.notes ? ` — ${activeItem.notes}` : ''}`,
+      source: 'Build Planner'
+    });
+    setGoalFeedback(res.added ? `Pinned "${title}" to Active SSF Goals!` : `"${title}" is already in Active SSF Goals.`);
+    setTimeout(() => setGoalFeedback(null), 2800);
+  };
 
   const { paperdoll, gemGroups, ascendancyNodes, keystones, masteries, vitals, allocatedHashes, stageNotes } =
     currentLoadout;
@@ -1085,7 +1270,29 @@ export const BuildPaperdollEditor: React.FC<BuildPaperdollEditorProps> = ({
                     : PAPERDOLL_SLOT_META[selectedSlot].label}
                 </h4>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(activeItem.name.trim() || activeItem.baseType.trim()) && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleComparePlannedSlot}
+                      className="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-[10px] font-bold text-indigo-200 inline-flex items-center gap-1 cursor-pointer"
+                      title="Open Item Compare with this planned item preloaded so you can test a new drop"
+                    >
+                      <Scale className="w-2.5 h-2.5" />
+                      <span>Compare Drop</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handlePinSlotGoal}
+                      className="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-[10px] font-bold text-emerald-200 inline-flex items-center gap-1 cursor-pointer"
+                      title="Pin this planned item to your Active SSF Farming Goals"
+                    >
+                      <BookmarkPlus className="w-2.5 h-2.5" />
+                      <span>Pin Goal</span>
+                    </button>
+                  </>
+                )}
                 {activeItem.rarity === 'Unique' && activeItem.name.trim() && (
                   <a
                     href={`${wikiBase}${encodeURIComponent(activeItem.name.trim().replace(/ /g, '_'))}`}
@@ -1109,6 +1316,45 @@ export const BuildPaperdollEditor: React.FC<BuildPaperdollEditorProps> = ({
                 )}
               </div>
             </div>
+
+            {goalFeedback && (
+              <div className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-mono text-emerald-200">
+                {goalFeedback}
+              </div>
+            )}
+
+            {/* Quick-Pick from Official Levelling Uniques Database for this Slot */}
+            {slotLevellingUniques.length > 0 && (
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-mono uppercase text-orange-300 font-bold shrink-0">
+                  Unique Picker:
+                </span>
+                <select
+                  value=""
+                  onChange={(e) => {
+                    const pickedU = slotLevellingUniques.find((u) => u.id === e.target.value);
+                    if (!pickedU) return;
+                    updateSlot({
+                      name: pickedU.name,
+                      baseType: pickedU.baseType,
+                      rarity: 'Unique',
+                      mods: pickedU.keyStats.split(/,\s*/).join('\n'),
+                      notes: `Req Lv ${pickedU.reqLevel} — ${pickedU.whyKeep}`
+                    });
+                  }}
+                  className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-900 border border-orange-500/35 text-[11px] text-orange-200 cursor-pointer"
+                >
+                  <option value="">
+                    Pick from {slotLevellingUniques.length} {game === 'poe2' ? 'PoE 2' : 'PoE 1'} Levelling Uniques...
+                  </option>
+                  {slotLevellingUniques.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      Lv {u.reqLevel} — {u.name} ({u.baseType})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-2">
               <label className="space-y-1 block">
@@ -1383,21 +1629,19 @@ export const BuildPaperdollEditor: React.FC<BuildPaperdollEditorProps> = ({
                   className="w-full h-[460px]"
                   interactive
                   selectedClass={className || 'Witch'}
-                  onAllocatedChange={(nextHashes) => patchLoadout({ allocatedHashes: nextHashes })}
+                  onAllocatedChange={handleTreeHashesChange}
                   onToggleNode={(nodeId) => {
                     const exists = allocatedHashes.includes(nodeId);
-                    patchLoadout({
-                      allocatedHashes: exists
-                        ? allocatedHashes.filter((h) => h !== nodeId)
-                        : [...allocatedHashes, nodeId]
-                    });
+                    handleTreeHashesChange(
+                      exists ? allocatedHashes.filter((h) => h !== nodeId) : [...allocatedHashes, nodeId]
+                    );
                   }}
                 />
               ) : (
                 <Poe2PassiveTreeCanvas
                   selectedClass={className || 'Sorceress'}
                   allocatedHashes={allocatedHashes}
-                  onAllocatedChange={(nextHashes) => patchLoadout({ allocatedHashes: nextHashes })}
+                  onAllocatedChange={handleTreeHashesChange}
                 />
               )}
             </div>
@@ -1570,6 +1814,7 @@ export const BuildPaperdollEditor: React.FC<BuildPaperdollEditorProps> = ({
                 <div className="grid grid-cols-12 gap-1.5">
                   <input
                     type="text"
+                    list={`planned-keystone-list-${game}`}
                     value={ksDraftName}
                     onChange={(e) => setKsDraftName(e.target.value)}
                     onKeyDown={(e) => {
@@ -1581,6 +1826,11 @@ export const BuildPaperdollEditor: React.FC<BuildPaperdollEditorProps> = ({
                     placeholder="Keystone name..."
                     className="col-span-5 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-100"
                   />
+                  <datalist id={`planned-keystone-list-${game}`}>
+                    {allKeystoneNames.map((k) => (
+                      <option key={k} value={k} />
+                    ))}
+                  </datalist>
                   <input
                     type="text"
                     value={ksDraftStats}
@@ -1823,10 +2073,11 @@ export const BuildPaperdollEditor: React.FC<BuildPaperdollEditorProps> = ({
                         ))}
                       </div>
 
-                      {/* Add Gem input */}
+                      {/* Add Gem input (with full official gem autocomplete) */}
                       <div className="flex items-center gap-1.5">
                         <input
                           type="text"
+                          list={`planned-gem-list-${game}`}
                           value={draft}
                           onChange={(e) => setNewGemDrafts((prev) => ({ ...prev, [grp.id]: e.target.value }))}
                           onKeyDown={(e) => {
@@ -1876,6 +2127,12 @@ export const BuildPaperdollEditor: React.FC<BuildPaperdollEditorProps> = ({
                 })}
               </div>
             )}
+
+            <datalist id={`planned-gem-list-${game}`}>
+              {allGemNames.map((gn) => (
+                <option key={gn} value={gn} />
+              ))}
+            </datalist>
 
             {/* Stage-Specific Transition Notes */}
             <div className="pt-2 border-t border-slate-800/80">

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Target,
   Users,
@@ -24,11 +24,18 @@ import {
   NotebookPen,
   Crown,
   UserCircle2,
-  CheckCircle2
+  CheckCircle2,
+  Trash2
 } from 'lucide-react';
 import type { UserAccount } from '../types';
 import { downloadStarterSheetTemplate } from '../utils/spreadsheetEngine';
 import { readActiveCharacter } from '../utils/activeCharacter';
+import {
+  readFarmingGoals,
+  toggleFarmingGoalDone,
+  removeFarmingGoal,
+  type SsfFarmingGoal
+} from '../utils/exileSynergyBus';
 
 interface HomeViewProps {
   onNavigate?: (tab: string) => void;
@@ -43,6 +50,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenProfile,
   selectedGame = 'poe1'
 }) => {
+  const [farmingGoals, setFarmingGoals] = useState<SsfFarmingGoal[]>(() => readFarmingGoals());
+
+  useEffect(() => {
+    const sync = () => setFarmingGoals(readFarmingGoals());
+    window.addEventListener('exile-farming-goals-updated', sync);
+    return () => window.removeEventListener('exile-farming-goals-updated', sync);
+  }, []);
+
   const quickResume = useMemo(() => {
     if (!userAccount?.displayName || typeof window === 'undefined') return null;
     const activeChar = readActiveCharacter();
@@ -200,6 +215,72 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* ACTIVE SSF FARMING GOALS STRIP (Pinned from Build Planner, Anoint Calculator & Levelling Uniques) */}
+      {farmingGoals.length > 0 && (
+        <section
+          aria-label="Active SSF Farming Goals"
+          className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-[#0c161d] via-[#0e1726] to-[#0c161d] p-4 sm:p-5 shadow-xl space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Target className="w-4 h-4 text-emerald-400" />
+              <span className="text-xs font-mono uppercase tracking-wider font-bold text-emerald-300">
+                Active SSF Farming Goals ({farmingGoals.filter((g) => !g.done).length} remaining)
+              </span>
+            </div>
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('build_planner')}
+                className="text-[11px] font-mono text-amber-300 hover:text-amber-200 underline underline-offset-2 cursor-pointer"
+              >
+                Open Build Planner
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {farmingGoals.slice(0, 9).map((goal) => (
+              <div
+                key={goal.id}
+                className={`p-3 rounded-xl border flex items-start justify-between gap-2 transition-colors ${
+                  goal.done
+                    ? 'bg-emerald-950/20 border-emerald-500/35 opacity-70'
+                    : 'bg-slate-950/80 border-slate-800 hover:border-emerald-500/40'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setFarmingGoals(toggleFarmingGoalDone(goal.id))}
+                  className="flex items-start gap-2 text-left min-w-0 flex-1 cursor-pointer"
+                >
+                  <CheckCircle2
+                    className={`w-4 h-4 shrink-0 mt-0.5 ${
+                      goal.done ? 'text-emerald-400' : 'text-slate-600'
+                    }`}
+                  />
+                  <div className="min-w-0">
+                    <div className={`text-xs font-bold truncate ${goal.done ? 'line-through text-slate-400' : 'text-white'}`}>
+                      {goal.title}
+                    </div>
+                    <div className="text-[10px] font-mono text-slate-400 truncate">
+                      {goal.game === 'poe2' ? 'PoE 2' : 'PoE 1'} • {goal.subtitle}
+                    </div>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFarmingGoals(removeFarmingGoal(goal.id))}
+                  className="text-slate-500 hover:text-rose-400 p-1 cursor-pointer shrink-0"
+                  title="Remove goal"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* SIGNED-IN QUICK RESUME BAR */}
       {quickResume && userAccount?.displayName && onNavigate && (

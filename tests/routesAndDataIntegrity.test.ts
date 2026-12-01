@@ -16,6 +16,7 @@ import { POE1_LEVELLING_UNIQUES, POE2_LEVELLING_UNIQUES } from '../src/data/leve
 import { POE2_ALL_RUNES } from '../src/data/poe2RunesComplete.ts';
 import { POE1_RUNEGRAFTS } from '../src/data/poe1RunegraftsComplete.ts';
 import { POE1_ASCENDANCIES, POE2_ASCENDANCIES } from '../src/data/ascendancyData.ts';
+import { encodeBuildToShareHash, decodeBuildFromShareHash } from '../src/utils/exileSynergyBus.ts';
 
 function assertUniqueIdsAndValidUrls(
   label: string,
@@ -273,11 +274,39 @@ describe('Data Integrity — Levelling Uniques, Runes, Runegrafts & Ascendancies
     assert.ok(fs.existsSync(gdPath), 'public/data/poe2-game-data.json must exist');
     const gd = JSON.parse(fs.readFileSync(gdPath, 'utf8'));
     assert.ok(gd.emotionRecipes.length >= 800, `Expected >= 800 emotion recipes, got ${gd.emotionRecipes.length}`);
+    const recipesWithIcons = gd.emotionRecipes.filter((r: any) => typeof r.icon === 'string' && r.icon.startsWith('/assets/poe2-passive/'));
+    assert.ok(recipesWithIcons.length >= 850, `Expected >= 850 emotion recipes with local WebP notable artwork, got ${recipesWithIcons.length}`);
     assert.ok(gd.gems.length >= 1000, `Expected >= 1000 PoE 2 gems, got ${gd.gems.length}`);
     assert.ok(gd.ultimatumModifiers.length >= 100, `Expected >= 100 Trial of Chaos modifiers, got ${gd.ultimatumModifiers.length}`);
     assert.ok(gd.omens.length >= 40, `Expected >= 40 Ritual Omens, got ${gd.omens.length}`);
     assert.ok(gd.endgameBiomes.length >= 10, `Expected >= 10 Endgame Biomes, got ${gd.endgameBiomes.length}`);
     assert.ok(gd.precursorTablets.length >= 6, `Expected >= 6 Precursor Tablets, got ${gd.precursorTablets.length}`);
     assert.ok(Object.keys(gd.campaignZonesByAct).length >= 5, 'Expected >= 5 PoE 2 Campaign Acts');
+  });
+
+  it('round-trips Build Planner share links cleanly while stripping huge base64 images', () => {
+    const sample = {
+      name: 'Spark Archmage SSF',
+      game: 'poe2',
+      className: 'Sorceress',
+      ascendancy: 'Stormweaver',
+      customAvatarUrl: 'data:image/png;base64,HUGE_INLINE_DATA',
+      customBannerUrl: 'https://i.imgur.com/abc1234.png',
+      activeStageId: 'midgame',
+      loadouts: {
+        midgame: {
+          paperdoll: { Weapon: { name: 'Spark Wand', baseType: 'Attuned Wand', rarity: 'Rare', mods: '+4 Lightning', notes: '' } },
+          gemGroups: [{ id: 'g1', label: 'Main', kind: 'active', gems: ['Spark', 'Arcane Tempo'], notes: '' }]
+        }
+      }
+    };
+    const hash = encodeBuildToShareHash(sample);
+    assert.ok(hash.startsWith('#share-build='), 'Share hash must start with #share-build=');
+    const decoded = decodeBuildFromShareHash(hash);
+    assert.ok(decoded, 'Decoded shared build should not be null');
+    assert.equal(decoded?.name, 'Spark Archmage SSF');
+    assert.equal(decoded?.customAvatarUrl, '', 'Inline data: URLs should be stripped from share links');
+    assert.equal(decoded?.customBannerUrl, 'https://i.imgur.com/abc1234.png', 'External image URLs should be preserved');
+    assert.equal(decoded?.loadouts?.midgame?.paperdoll?.Weapon?.name, 'Spark Wand');
   });
 });

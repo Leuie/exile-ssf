@@ -16,6 +16,7 @@ import {
 import type { UserAccount } from '../../types';
 import { fetchUserToolState, saveUserToolState } from '../../services/cloudSync';
 import { buildPoeWikiUrl } from '../assets/assetEngine';
+import { addFarmingGoal } from '../../utils/exileSynergyBus';
 import {
   ALL_UNIQUE_SLOTS,
   POE1_LEVELLING_UNIQUES,
@@ -383,15 +384,33 @@ export const LevellingUniquesView: React.FC<LevellingUniquesViewProps> = ({
                 <p className="text-xs text-slate-300 leading-relaxed">{item.whyKeep}</p>
               </div>
 
-              <div className="flex flex-wrap gap-1 pt-2 border-t border-slate-800/80">
-                {item.archetypes.map((arch) => (
-                  <span
-                    key={arch}
-                    className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-slate-300"
-                  >
-                    {arch}
-                  </span>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                <div className="flex flex-wrap gap-1">
+                  {item.archetypes.map((arch) => (
+                    <span
+                      key={arch}
+                      className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-slate-300"
+                    >
+                      {arch}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    addFarmingGoal({
+                      game: selectedGame,
+                      kind: 'unique',
+                      title: item.name,
+                      subtitle: `Lv ${item.reqLevel} ${item.slot} (${item.baseType})`,
+                      source: 'Levelling Uniques'
+                    })
+                  }
+                  className="px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/40 text-[10px] font-bold text-emerald-200 cursor-pointer shrink-0"
+                  title="Pin to Active SSF Farming Goals"
+                >
+                  + Pin Goal
+                </button>
               </div>
             </article>
           );

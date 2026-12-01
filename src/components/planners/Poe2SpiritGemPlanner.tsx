@@ -16,7 +16,16 @@ const COLOR_BADGE: Record<string, string> = {
   Generic: 'bg-slate-800 border-slate-700 text-slate-300'
 };
 
-export const Poe2SpiritGemPlanner: React.FC = () => {
+export const Poe2SpiritGemPlanner: React.FC<{
+  gemGroups?: Array<{ id: string; label: string; kind: 'active' | 'reservation' }>;
+  activeStageLabel?: string;
+  onAddGemToStageGroup?: (
+    gemName: string,
+    targetGroupId: string,
+    isReservation: boolean,
+    spiritCost?: number
+  ) => void;
+}> = ({ gemGroups = [], activeStageLabel, onAddGemToStageGroup }) => {
   const [data, setData] = useState<Poe2GameDataPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [totalSpirit, setTotalSpirit] = useState<number>(100);
@@ -25,6 +34,7 @@ export const Poe2SpiritGemPlanner: React.FC = () => {
   const [gemFilter, setGemFilter] = useState<'all' | 'spirit' | 'active' | 'support'>('spirit');
   const [colorFilter, setColorFilter] = useState<'ALL' | 'STR' | 'DEX' | 'INT'>('ALL');
   const [selectedSpiritSkill, setSelectedSpiritSkill] = useState<string>('');
+  const [targetGroupId, setTargetGroupId] = useState<string>('__auto__');
 
   useEffect(() => {
     let cancelled = false;
@@ -309,6 +319,24 @@ export const Poe2SpiritGemPlanner: React.FC = () => {
             />
           </div>
 
+          {onAddGemToStageGroup && (
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <span className="text-slate-400 font-mono">Add to {activeStageLabel || 'Stage'}:</span>
+              <select
+                value={targetGroupId}
+                onChange={(e) => setTargetGroupId(e.target.value)}
+                className="px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/40 text-cyan-200 text-[11px] font-semibold"
+              >
+                <option value="__auto__">Auto (New Spirit / Active Group)</option>
+                {gemGroups.map((grp) => (
+                  <option key={grp.id} value={grp.id}>
+                    {grp.label} ({grp.kind === 'reservation' ? 'Spirit' : 'Active'})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
             {(['spirit', 'active', 'support', 'all'] as const).map((f) => (
               <button
@@ -356,15 +384,38 @@ export const Poe2SpiritGemPlanner: React.FC = () => {
                   </span>
                 </div>
               </div>
-              {!g.isSupport && g.spiritCost > 0 && (
-                <button
-                  type="button"
-                  onClick={() => handleAddSpiritSlot(g.name)}
-                  className="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-[10px] font-bold shrink-0 cursor-pointer"
-                >
-                  + Reserve
-                </button>
-              )}
+              <div className="flex items-center gap-1 shrink-0">
+                {!g.isSupport && g.spiritCost > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => handleAddSpiritSlot(g.name)}
+                    className="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-[10px] font-bold cursor-pointer"
+                    title="Test in Spirit Budget Calculator above"
+                  >
+                    + Reserve
+                  </button>
+                )}
+                {onAddGemToStageGroup && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const isRes = !g.isSupport && g.spiritCost > 0;
+                      const effectiveTarget =
+                        targetGroupId !== '__auto__' && gemGroups.some((grp) => grp.id === targetGroupId)
+                          ? targetGroupId
+                          : isRes
+                          ? '__new_reservation__'
+                          : '__new_active__';
+                      onAddGemToStageGroup(g.name, effectiveTarget, isRes, g.spiritCost || 0);
+                    }}
+                    className="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-200 text-[10px] font-bold inline-flex items-center gap-0.5 cursor-pointer"
+                    title={`Add ${g.name} to Character Inventory Skill Group`}
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Build</span>
+                  </button>
+                )}
+              </div>
             </div>
           ))}
         </div>

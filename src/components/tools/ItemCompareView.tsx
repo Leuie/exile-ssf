@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Scale,
   ArrowUpRight,
@@ -16,6 +16,7 @@ import {
   compareItemStats,
   type ExtractedItemStats
 } from '../../utils/itemCompareEngine';
+import { consumeItemComparePreload } from '../../utils/exileSynergyBus';
 
 interface ItemCompareViewProps {
   selectedGame: 'poe1' | 'poe2';
@@ -47,6 +48,18 @@ export const ItemCompareView: React.FC<ItemCompareViewProps> = ({
   const [currentRaw, setCurrentRaw] = useState<string>('');
   const [candidateRaw, setCandidateRaw] = useState<string>('');
   const [useArmoryAutoMatch, setUseArmoryAutoMatch] = useState<boolean>(true);
+  const [preloadNotice, setPreloadNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const pre = consumeItemComparePreload(selectedGame);
+    if (pre) {
+      setCurrentRaw(pre.itemText);
+      setUseArmoryAutoMatch(false);
+      setPreloadNotice(
+        `Loaded planned ${pre.slotLabel} from "${pre.buildName}" (${pre.stageLabel}). Paste your new drop in Item B to check if it is an upgrade.`
+      );
+    }
+  }, [selectedGame]);
 
   const syncedSnap = useMemo(
     () => (selectedGame === 'poe1' ? readLatestSyncedPoe1Snapshot() : null),
@@ -99,6 +112,22 @@ export const ItemCompareView: React.FC<ItemCompareViewProps> = ({
 
   return (
     <div className="w-full space-y-5 pb-16 font-sans text-slate-200">
+      {preloadNotice && (
+        <div className="p-3.5 rounded-xl border border-indigo-500/40 bg-indigo-950/25 text-xs text-indigo-200 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>{preloadNotice}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setPreloadNotice(null)}
+            className="text-[11px] font-mono text-slate-400 hover:text-white cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="p-5 sm:p-6 rounded-2xl border border-slate-800 bg-gradient-to-r from-[#0e1320] via-indigo-950/30 to-[#0e1320] shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5">

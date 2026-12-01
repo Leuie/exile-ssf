@@ -27,6 +27,7 @@ import {
 } from '../profile/OfficialPassiveTreeCanvas';
 import { BestAnointFinderPanel } from './BestAnointFinderPanel';
 import { loadPoe2GameData } from '../../utils/poe2GameData';
+import { addFarmingGoal, sendAnointToBuildPlanner } from '../../utils/exileSynergyBus';
 
 interface AnointRecipeEntry {
   id: number;
@@ -255,6 +256,12 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
   const [subTab, setSubTab] = useState<'amulets' | 'finder' | 'budget' | 'rings' | 'maps'>('amulets');
   const [towerFilter, setTowerFilter] = useState<string>('All');
   const [treeGraph, setTreeGraph] = useState<SkillTreeGraphData | null>(null);
+  const [synergyNotice, setSynergyNotice] = useState<string | null>(null);
+
+  const flashSynergyNotice = (msg: string) => {
+    setSynergyNotice(msg);
+    setTimeout(() => setSynergyNotice(null), 3200);
+  };
 
   useEffect(() => {
     if (selectedGame !== 'poe1' || treeGraph) return;
@@ -742,6 +749,13 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
         </div>
       )}
 
+      {synergyNotice && (
+        <div className="px-4 py-2.5 rounded-xl border border-emerald-500/40 bg-emerald-950/25 text-xs font-mono text-emerald-200 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>{synergyNotice}</span>
+        </div>
+      )}
+
       {!loading && !errorMsg && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {filteredRecipes.map((r) => {
@@ -797,16 +811,59 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
-                  {r.recipe.map((ing, idx) => (
-                    <span
-                      key={`${ing}-${idx}`}
-                      className={`px-2 py-0.5 rounded-lg border text-[10px] font-mono font-bold inline-flex items-center gap-1 ${badgeColorFor(ing)}`}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                  <div className="flex flex-wrap gap-1.5">
+                    {r.recipe.map((ing, idx) => (
+                      <span
+                        key={`${ing}-${idx}`}
+                        className={`px-2 py-0.5 rounded-lg border text-[10px] font-mono font-bold inline-flex items-center gap-1 ${badgeColorFor(ing)}`}
+                      >
+                        <img src={iconUrlFor(ing)} alt={ing} className="w-4 h-4 object-contain shrink-0" loading="lazy" />
+                        <span>{ing}</span>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const res = sendAnointToBuildPlanner({
+                          game: selectedGame,
+                          notableName: r.name,
+                          stats: r.stats,
+                          recipe: r.recipe
+                        });
+                        flashSynergyNotice(
+                          res.ok
+                            ? `Sent "${r.name}" to ${res.buildName} (${res.stageLabel}) Amulet & Anoints!`
+                            : `Open Build Planner (${selectedGame === 'poe2' ? 'PoE 2' : 'PoE 1'}) once to create a build first.`
+                        );
+                      }}
+                      className="px-2 py-0.5 rounded-md bg-indigo-500/15 hover:bg-indigo-500/30 border border-indigo-400/40 text-[10px] font-bold text-indigo-200 cursor-pointer"
+                      title="Attach Allocates notable to your active Build Planner Amulet"
                     >
-                      <img src={iconUrlFor(ing)} alt={ing} className="w-4 h-4 object-contain shrink-0" loading="lazy" />
-                      <span>{ing}</span>
-                    </span>
-                  ))}
+                      Send to Build
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const res = addFarmingGoal({
+                          game: selectedGame,
+                          kind: 'anoint',
+                          title: `Anoint: ${r.name}`,
+                          subtitle: r.recipe.join(' + '),
+                          source: 'Anoint Calculator'
+                        });
+                        flashSynergyNotice(
+                          res.added ? `Pinned "${r.name}" to Active SSF Goals!` : `"${r.name}" is already pinned.`
+                        );
+                      }}
+                      className="px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/40 text-[10px] font-bold text-emerald-200 cursor-pointer"
+                      title="Pin this anoint recipe to Active SSF Farming Goals"
+                    >
+                      Pin Goal
+                    </button>
+                  </div>
                 </div>
               </div>
             );
