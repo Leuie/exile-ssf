@@ -412,27 +412,205 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     wikiSlug: 'Path_of_Exile_2'
   },
 
-  // ---- COLUMN 2: 0.1 – 0.5 (EARLY ACCESS ERAS) ----
+  // ---- COLUMN 2: 0.1 – 0.5.5 (EARLY ACCESS ERAS) ----
+  {
+    id: 'poe2-055-forbidden-rites',
+    game: 'poe2',
+    eraGroup: '0.1 – 0.5.5 (Early Access Eras)',
+    patch: '0.5.5',
+    name: 'Forbidden Rites (Event League)',
+    dateRange: 'Sep 4, 2026 – Present',
+    status: 'Current',
+    shortDesc: 'Forbidden Rites event league (8 challenges), Trial of Chaos Rework, Runes of Aldur Core & Expedition Tablets',
+    overview:
+      'Path of Exile 2: 0.5.5 introduced the Forbidden Rites event league with 8 exclusive challenges alongside a major Trial of Chaos overhaul, bringing Runes of Aldur to Core, Faster Fortress Completion, New Wildwood Encounters, New Endgame Soul Cores, Abyssal Ravines, Expedition Precursor Tablets, and the Duelist 1.0 Deep Dive.',
+    keyRewards: [
+      'Forbidden Rites Event League & 8 Exclusive Challenges',
+      'Major Trial of Chaos Rework & New Endgame Soul Cores',
+      'Runes of Aldur Going Core + Expedition Precursor Tablets',
+      'New Wildwood Encounters & Abyssal Ravines'
+    ],
+    ssfTips:
+      'Use the new Expedition Precursor Tablets on overlapping Towers to farm targeted Rog/Tujen-style gear upgrades alongside the reworked Trial of Chaos Soul Cores.',
+    endgameBoss: 'Reworked Trialmaster & Abyssal Ravine Commanders',
+    relatedTab: { tabId: 'runes_sekhemas', label: 'Trial of Chaos & Soul Cores' },
+    wikiSlug: 'Path_of_Exile_2',
+    announcementUrl: 'https://www.pathofexile.com/forum/view-thread/3999858',
+    heroBannerUrl: 'https://web.poecdn.com/public/news/2026-08-27/EN055LivestreamHeader.jpg',
+    showcaseSections: [
+      {
+        id: 'fr-event-overview',
+        badge: '0.5.5 Event League • Sep 4, 2026',
+        title: 'Forbidden Rites Event & 8 Key Overhauls',
+        subtitle: 'New Campaign Mechanic, Trial of Chaos Rework & Endgame Additions',
+        description:
+          'Running alongside the Return of the Ancients / Runes of Aldur league, Forbidden Rites adds 8 fresh league challenges and ships eight major quality-of-life and endgame upgrades ahead of 1.0 Conquerors of Wraeclast.',
+        imageUrl: 'https://web.poecdn.com/public/news/2026-08-27/055Infographic.png',
+        highlights: [
+          {
+            title: 'Forbidden Rites in the Campaign',
+            tag: 'Event Mechanic',
+            desc: 'New Forbidden Rites encounters woven directly through campaign progression with 8 exclusive event challenges.'
+          },
+          {
+            title: 'Trial of Chaos Rework & New Soul Cores',
+            tag: 'Overhaul',
+            desc: 'Major rework to the Trial of Chaos Ascendancy/endgame loop paired with brand-new endgame Soul Cores.'
+          },
+          {
+            title: 'Runes of Aldur to Core & Faster Fortresses',
+            tag: 'Endgame',
+            desc: 'Kalguuran Runecrafting joins the permanent core game alongside streamlined, faster Precursor Fortress completion.'
+          },
+          {
+            title: 'Wildwood, Abyssal Ravines & Expedition Tablets',
+            tag: 'Atlas Juicing',
+            desc: 'Adds new Wildwood encounters, Abyssal Ravines, and dedicated Expedition Precursor Tablets.'
+          }
+        ]
+      }
+    ]
+  },
   {
     id: 'poe2-05-ancients',
     game: 'poe2',
-    eraGroup: '0.1 – 0.5 (Early Access Eras)',
+    eraGroup: '0.1 – 0.5.5 (Early Access Eras)',
     patch: '0.5',
     name: 'Return of the Ancients',
     dateRange: 'May 29, 2026 – Present',
     status: 'Current',
-    shortDesc: 'Acts 4–5 expansion, 8 Atlas Sub-Trees, Emotions & Tablets',
+    shortDesc: '6 Endgame Storylines, Runes of Aldur, Martial Artist & Spirit Walker, Genesis Tree & Reshaped Atlas',
     overview:
-      'Current Path of Exile 2 Early Access milestone expanding the campaign through Act 5, refining all 8 Atlas Sub-Trees (Breach, Delirium, Ritual, Expedition, Abyss, Temple, Genesis, Masters), and updating Distilled Emotion recipes.',
-    keyRewards: ['8 Atlas Sub-Tree Specializations', '875 Distilled Emotion Instills', 'Precursor Tablet Overlaps'],
-    ssfTips: 'Use the interactive PoE 2 Atlas Tree Planner and Distilled Emotions Calculator to map out Waystone sustain before juicing T15s.',
+      'Path of Exile 2: Return of the Ancients reshaped the entire Endgame Atlas with six new storylines (Origins of Divinity, Runes of Aldur, The Raven & the Hare, Waking the Dreamer, Rite of the Nameless), the First Edict Pinnacle Boss, Masters of the Atlas (Jado, Hilda, Doryani), two new Ascendancies (Martial Artist & Spirit Walker), Verisium Runecrafting, Genesis Tree crafting, 30+ new maps, 40+ Uniques, and the first 8 PoE 2 Challenges.',
+    keyRewards: [
+      'Reshaped Atlas Tree & Masters (Jado, Hilda, Doryani)',
+      'Runes of Aldur: Verisium, Runic Ward & 100+ New Runes',
+      'Genesis Tree Jewelry Crafting & Jewel Distilled Emotions',
+      'Martial Artist (Monk) & Spirit Walker (Huntress) Ascendancies'
+    ],
+    ssfTips:
+      'Use Distilled Emotions not only for Amulet instills but also to craft targeted modifiers like Crit Chance and Movement Speed onto Jewels, and fertilise the Genesis Tree with Hiveblood for endgame jewelry bases.',
+    endgameBoss: 'The First Edict, Tangmazu & 5 Kalguuran Bosses',
     relatedTab: { tabId: 'atlas_planner', label: 'PoE 2 Atlas Planner' },
-    wikiSlug: 'Path_of_Exile_2'
+    wikiSlug: 'Return_of_the_Ancients',
+    announcementUrl: 'https://pathofexile2.com/ancients',
+    heroBannerUrl:
+      'https://pathofexile2.com/protected/image/poe2/announcements/return-of-the-ancients/precursor/precursor-bg.webp?key=Wh_Gq72gBYf7VsqlUmcohA',
+    showcaseSections: [
+      {
+        id: 'ancients-divinity',
+        badge: 'Atlas Overhaul & New Ascendancies',
+        title: 'The Origins of Divinity & Reshaped Atlas Tree',
+        subtitle: 'Precursor Fortresses, Atlas Masters, Martial Artist & Spirit Walker',
+        description:
+          'Guided by Doryani, unseal ancient Precursor fortresses to confront the First Edict Pinnacle Boss, specialize maps via Masters of the Atlas (Jado, Hilda, Doryani), and try two brand-new Ascendancy classes.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/return-of-the-ancients/Panel1.webp?key=CDoQ0nZhr7HuqLLHXMfk7w',
+        highlights: [
+          {
+            title: 'Reshaped Atlas & Masters of the Atlas',
+            tag: 'Endgame Core',
+            desc: 'Multi-choice and mechanic-combining Atlas nodes plus Jado (artefacts), Hilda (monsters), and Doryani (cleansing) missions.'
+          },
+          {
+            title: 'The First Edict',
+            tag: 'Pinnacle Boss',
+            desc: 'A formidable Precursor Pinnacle Boss awaiting at the heart of unsealed fortresses.'
+          },
+          {
+            title: 'The Martial Artist (Monk)',
+            tag: 'New Ascendancy',
+            desc: 'Body-rune-empowered illusion master summoning illusory bells and excelling at unarmed combat.'
+          },
+          {
+            title: 'The Spirit Walker (Huntress)',
+            tag: 'New Ascendancy',
+            desc: 'Aligns with Stag, Owl, or Bear spirits to bind wild beasts or summon a spectral companion.'
+          }
+        ]
+      },
+      {
+        id: 'ancients-aldur',
+        badge: 'Challenge League',
+        title: 'Runes of Aldur — Kalguuran Runecrafting',
+        subtitle: 'Ezomyte Remnants, Verisium, Runic Ward & 5 Kalguuran Bosses',
+        description:
+          'Aid Farrow and the Kingsmarch crew to inscribe Ezomyte Remnants, forge gear with Verisium, unlock Runic Ward defence, experiment with 100+ new runes, and sail uncharted seas on updated Expedition Logbooks.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/return-of-the-ancients/Panel22.webp?key=ygGKpmbI46kRx19yTdxCSA',
+        highlights: [
+          {
+            title: 'Verisium & Runic Ward',
+            tag: 'Crafting & Defense',
+            desc: 'Forge items with Verisium, runeforge low-level Uniques, and build around the new Runic Ward defence layer.'
+          },
+          {
+            title: 'Colourless Kalguuran Skills',
+            tag: 'Zero Attribute Req',
+            desc: 'Cast skills like Triskellion Cascade and Frostflame Nova costing Runic Ward with no attribute or weapon restrictions.'
+          },
+          {
+            title: 'Uncharted Seas & 5 Kalguuran Bosses',
+            tag: 'Expedition',
+            desc: 'Sail Logbooks to rune dungeons and battle fallen Kalguurans at a pure Verisium meteor crater.'
+          }
+        ]
+      },
+      {
+        id: 'ancients-delirium-breach-ritual',
+        badge: 'Endgame Pillar Storylines',
+        title: 'The Raven & the Hare, Waking the Dreamer & Rite of the Nameless',
+        subtitle: 'Tangmazu, Genesis Tree Crafting & Escalating Wildwood Rituals',
+        description:
+          'Three flagship endgame storylines overhaul Delirium, Breach, and Ritual with deeper progression, deterministic crafting, and pinnacle bosses.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/return-of-the-ancients/Panel13.webp?key=RQOCnRXlekd3KYOT4-Y0BQ',
+        highlights: [
+          {
+            title: 'The Raven & the Hare (Delirium)',
+            tag: 'Tangmazu / Jewels',
+            desc: 'Consume Strange Fruit to descend into Grand Mirrors and face Tangmazu; Distilled Emotions now also craft mods onto Jewels.'
+          },
+          {
+            title: 'Waking the Dreamer (Breach & Genesis Tree)',
+            tag: 'Hiveborn',
+            desc: 'Stabilise extended Breaches, purge Skyhives, and fertilise the Genesis Tree with Hiveblood to grow exclusive jewelry bases.'
+          },
+          {
+            title: 'The Rite of the Nameless (Ritual)',
+            tag: 'King in the Mists',
+            desc: 'Chain multi-map escalating Wildwood Rituals to assemble effigy fragments and confront the darkness.'
+          }
+        ]
+      },
+      {
+        id: 'ancients-more',
+        badge: '30+ Maps, 40+ Uniques & QoL',
+        title: 'Challenges, In-Client Build Planner & Fragment Stash Tab',
+        subtitle: 'Massive Endgame Expansion & Quality-of-Life Suite',
+        description:
+          'Added over 30 new Atlas maps, 40+ new/revised Uniques, the first 8 PoE 2 Challenges (Knight of Aldur Armour Set), Atlas Search, Market Price Checker, and Fragment Stash Tab.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/return-of-the-ancients/Panel31.webp?key=KTk_1MWNbvM824OgeatwWA',
+        highlights: [
+          {
+            title: '30+ New Maps & 40+ Uniques',
+            tag: 'Content',
+            desc: 'Over 30 fresh Atlas biomes and bosses alongside 30+ brand-new and a dozen reworked Unique items.'
+          },
+          {
+            title: 'Atlas Search & Fragment Stash Tab',
+            tag: 'Quality of Life',
+            desc: 'Instant Atlas search, market price checker, campaign directional cues, and a dedicated Fragment Stash Tab.'
+          }
+        ]
+      }
+    ]
   },
   {
     id: 'poe2-04-vaal',
     game: 'poe2',
-    eraGroup: '0.1 – 0.5 (Early Access Eras)',
+    eraGroup: '0.1 – 0.5.5 (Early Access Eras)',
     patch: '0.4',
     name: 'The Last of the Druids',
     dateRange: 'Dec 12, 2025 – May 2026',
@@ -644,39 +822,330 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
   {
     id: 'poe2-03-edict',
     game: 'poe2',
-    eraGroup: '0.1 – 0.5 (Early Access Eras)',
+    eraGroup: '0.1 – 0.5.5 (Early Access Eras)',
     patch: '0.3',
     name: 'The Third Edict',
     dateRange: 'Aug 29, 2025 – Dec 2025',
     status: 'Core',
-    shortDesc: 'Support gem & crafting overhaul, Abyss & Waystone balance',
+    shortDesc: 'Act 4 (Ngamakanui), 3 Interludes, Rise of the Abyssal, Sprint & Support Gem Overhaul',
     overview:
-      'Major balance and crafting pass introducing expanded Support Gem interactions, Reforging Bench recipes, Abyssal endgame encounters, and smoother Waystone tier progression.',
-    keyRewards: ['Reforging 3-to-1 Upgrades', 'Expanded Support Gems', 'New Endgame Uniques'],
-    ssfTips: 'Remember the Salvage Bench & Reforging Bench in town—salvage quality/socketed drops for Artificer’s Orbs and Whetstones.',
-    relatedTab: { tabId: 'vendor_recipes', label: 'Salvage & Reforging' },
-    wikiSlug: 'Path_of_Exile_2'
+      'Path of Exile 2: The Third Edict expanded the campaign with Act 4 across eight non-linear Karui islands of Ngamakanui, replaced Cruel difficulty with three Interlude mini-acts, launched PoE 2’s first full challenge league (Rise of the Abyssal & Well of Souls Desecrated crafting), reworked Support Gems with unlimited copies and upgradeable tiers, added Sprint, Asynchronous Trade, Greater/Perfect crafting currencies, Hinekora’s Lock, and 40 Lineage Support Gems.',
+    keyRewards: [
+      'Act 4 Ngamakanui & 3 Interlude Mini-Acts (No More Cruel Replay)',
+      'Well of Souls Desecrated Modifiers & Vessel of Kulemak',
+      '40 Endgame Lineage Support Gems & Unlimited Support Copies',
+      'Greater/Perfect Currencies, Reworked Essences & Hinekora’s Lock'
+    ],
+    ssfTips:
+      'Use the Well of Souls in Act 2 to unveil Desecrated modifiers on endgame bases and Waystones, and save Greater/Perfect Exalts & Chaos Orbs for high-iLvl Karui bases.',
+    endgameBoss: 'Vessel of Kulemak (Abyss Pinnacle)',
+    relatedTab: { tabId: 'atlas_planner', label: 'Plan Abyss Atlas Tree' },
+    wikiSlug: 'The_Third_Edict',
+    announcementUrl: 'https://pathofexile2.com/edict',
+    heroBannerUrl:
+      'https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/altbanner_1_1x.webp?v=1754879054001&key=KI5vz_aItyDdizH83ri4Vw',
+    logoUrl:
+      'https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/logo.webp?key=7LSz6-CAvORPPJ35ez8Kkg',
+    showcaseSections: [
+      {
+        id: 'edict-act4',
+        badge: 'Campaign Expansion',
+        title: 'Act 4: Ngamakanui & Three Interlude Mini-Acts',
+        subtitle: 'Eight Non-Linear Karui Islands — Goodbye Cruel Difficulty',
+        description:
+          'Sail from Kingsmarch across the Karui archipelago of Ngamakanui in any order to recover the instrument of the Third Edict, then progress to level 65 via three temporary Interlude side-stories (19 areas, 12 new bosses) instead of replaying the campaign.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/Panel1.png?key=OIomWnA4u4f71zzHBzAd5A',
+        highlights: [
+          {
+            title: 'Eight Non-Linear Islands',
+            tag: 'Act 4',
+            desc: 'Explore Whakapanu Island, the volcanic Isle of Kin, and six more Karui islands in any order with 12+ new bosses like Diamora and Lord of Kin.'
+          },
+          {
+            title: 'The Curse of Holten',
+            tag: 'Interlude I',
+            desc: 'Return to Ogham to help Renly rebuild the village and purge corruption blocking his path.'
+          },
+          {
+            title: 'The Stolen Barya',
+            tag: 'Interlude II',
+            desc: 'Return to the Vastiri Desert to aid Asala in fulfilling her sacred duty.'
+          },
+          {
+            title: 'Doryani’s Contingency',
+            tag: 'Interlude III',
+            desc: 'Ascend a great mountain to seek lost Vaal descendants and uncover the hidden vault.'
+          }
+        ]
+      },
+      {
+        id: 'edict-abyssal',
+        badge: 'First Full PoE 2 League',
+        title: 'Rise of the Abyssal & The Well of Souls',
+        subtitle: 'Seal Fissures, Unveil Desecrated Mods & Challenge Vessel of Kulemak',
+        description:
+          'Necromantic Abyssals erupt from fissures across Wraeclast. Slaying monsters drained by fissures spawns empowered Abyssals guarding Abyssal Troves and underground Abyssal Depths.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/Panel7.png?key=R3bG9ELQRlsLPVrAiVdN9w',
+        highlights: [
+          {
+            title: 'Seal the Abyss',
+            tag: 'League Loop',
+            desc: 'Close ground fissures for Abyssal Troves and underground portals that scale in size, difficulty, and rewards.'
+          },
+          {
+            title: 'Well of Souls (Desecrated Crafting)',
+            tag: 'Act 2 Bench',
+            desc: 'Imbue gear or Waystones with ancient bones, then visit the Well of Souls to reveal and pick 1 of 3 Desecrated modifiers.'
+          },
+          {
+            title: 'Abyssal Depths & Ancient Spire',
+            tag: 'Bosses',
+            desc: 'Destroy Ancient Spires defended by Abyssal commanders to claim a Finger of the Lich.'
+          },
+          {
+            title: 'Vessel of Kulemak',
+            tag: 'Pinnacle Boss',
+            desc: 'New Abyssal pinnacle encounter dropping league-exclusive Uniques.'
+          }
+        ]
+      },
+      {
+        id: 'edict-supports-sprint',
+        badge: 'Core System Overhaul',
+        title: 'New Support Gem System, Sprint & 150 Passive Clusters',
+        subtitle: 'Unlimited Support Copies, Upgradeable Tiers & Faster Traversal',
+        description:
+          'Support Gems were completely overhauled alongside class-wide balance, 150 new passive tree clusters, and a universal Sprint mechanic.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/Panel10.png?key=uJI6fx7TQtYaySCIMHiAjg',
+        highlights: [
+          {
+            title: 'Unlimited Copies & Upgradeable Tiers',
+            tag: 'Support Gems',
+            desc: 'Socket the same Support Gem across multiple skills and upgrade individual supports through higher tiers as you progress.'
+          },
+          {
+            title: 'Universal Sprint',
+            tag: 'Movement',
+            desc: 'Hold Dodge Roll to transition seamlessly into an unlimited-duration sprint for fast traversal between packs.'
+          }
+        ]
+      },
+      {
+        id: 'edict-crafting',
+        badge: 'Deterministic Crafting',
+        title: 'Greater/Perfect Currencies, Essences & Hinekora’s Lock',
+        subtitle: 'Massive SSF & Endgame Crafting Upgrade',
+        description:
+          'Introduced tiered crafting orbs with guaranteed minimum mod levels, Exceptional bases, reworked Essences, refined Ritual Omens, and Hinekora’s Lock.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/Panel12_1.png?key=yqIJoFSqAiZ_t_MR1FgBDQ',
+        highlights: [
+          {
+            title: 'Greater & Perfect Currency Orbs',
+            tag: 'Min Mod Tiers',
+            desc: 'Higher-tier Transmutation, Augmentation, Regal, Exalt, and Chaos Orbs guarantee stronger modifier floors.'
+          },
+          {
+            title: 'Reworked & Perfect Essences',
+            tag: 'Targeted Mods',
+            desc: 'Essences upgrade Magic items to Rare with a guaranteed mod; Perfect Essences replace a random mod with a specific target mod.'
+          },
+          {
+            title: 'Hinekora’s Lock & New Omens',
+            tag: 'Foresight',
+            desc: 'Preview your exact next crafting outcome with Hinekora’s Lock and target prefixes/suffixes with upgraded Ritual Omens.'
+          },
+          {
+            title: 'Asynchronous Trade',
+            tag: 'Trade QoL',
+            desc: 'Buy items from other players directly without needing the seller online.'
+          }
+        ]
+      },
+      {
+        id: 'edict-endgame',
+        badge: 'Endgame Expansion',
+        title: '25 New Maps, Uber Encounters & 40 Lineage Supports',
+        subtitle: 'Sandstorm, Maelstrom & Vaal Vault Atlas Bosses',
+        description:
+          'Expanded the Endgame Atlas with 25 new maps drawn from Act 4 and the Interludes, new Atlas boss encounters, and 40 Unique-tier Lineage Support Gems.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/Panel14.png?key=f8efw-3UC1jQZIPJKH62HA',
+        highlights: [
+          {
+            title: '25 New Endgame Maps',
+            tag: 'Atlas',
+            desc: 'Features Act 4 islands and Interlude biomes, monster families, and bosses.'
+          },
+          {
+            title: 'Sandstorm, Maelstrom & Vaal Vault',
+            tag: 'Uber Encounters',
+            desc: 'Atlas encounters housing Uber versions of the Act 4 and Interlude final bosses with exclusive drop pools.'
+          },
+          {
+            title: '40 Lineage Support Gems',
+            tag: 'Endgame Chase',
+            desc: 'Powerful unique-like Support Gems earned from endgame bosses and maps to unlock build-defining scaling.'
+          }
+        ]
+      }
+    ]
   },
   {
     id: 'poe2-02-hunt',
     game: 'poe2',
-    eraGroup: '0.1 – 0.5 (Early Access Eras)',
+    eraGroup: '0.1 – 0.5.5 (Early Access Eras)',
     patch: '0.2',
     name: 'Dawn of the Hunt',
     dateRange: 'Apr 4, 2025 – Aug 2025',
     status: 'Core',
-    shortDesc: 'Huntress class, Spears/Bucklers, Azmerian Wisps & Rogue Exiles',
+    shortDesc: 'Huntress class (Amazon & Ritualist), 5 new Ascendancies, Azmerian Wisps, Rogue Exiles & Corrupted Nexus',
     overview:
-      'Added the Huntress class (Amazon & Ritualist ascendancies), Spear & Buckler combat, Azmerian Wisps that possess rare monsters, and dangerous Rogue Exiles in maps.',
-    keyRewards: ['Azmerian Wisp-Possessed Loot', 'Rogue Exile Uniques', 'Spear & Buckler Bases'],
-    ssfTips: 'Follow Azmerian Wisps into Rare monsters whenever safe—they dramatically boost currency and rune drops.',
-    relatedTab: { tabId: 'ascendancy2', label: 'PoE 2 Ascendancies' },
-    wikiSlug: 'Dawn_of_the_Hunt'
+      'Path of Exile 2’s first major Early Access content update introduced the spear-and-buckler Huntress class, five new Ascendancy classes (Amazon, Ritualist, Smith of Kitava, Tactician, Lich), Raise Spectre & Summon Rhoa, 100+ Support Gems and Unique Items, 12 Azmerian Wisp types, Rogue Exiles, Unique Strongboxes, 7 new Endgame Maps, Corrupted Nexus cleansing, and Tower/Tablet overlaps.',
+    keyRewards: [
+      'Huntress Class + 5 New Ascendancies',
+      '100+ Support Gems, 100+ Uniques & First Unique Charms',
+      'Azmerian Wisps, Rogue Exile Uniques & Unique Strongboxes',
+      'Corrupted Nexus Cleansing, 3-Tablet Towers & Corrupted Essences'
+    ],
+    ssfTips:
+      'Follow Azmerian Wisps into Rare monsters whenever safe, Vaal-corrupt Essence encounters for Greater/Hysteria/Horror/Delirium/Insanity Essences, and stack up to 3 Tablets per Tower.',
+    endgameBoss: 'Corrupted Nexus Amalgamations',
+    relatedTab: { tabId: 'ascendancy2', label: 'Explore PoE 2 Ascendancies' },
+    wikiSlug: 'Dawn_of_the_Hunt',
+    announcementUrl: 'https://pathofexile2.com/hunt',
+    heroBannerUrl:
+      'https://web.poecdn.com/protected/image/poe2/announcements/dawn-of-the-hunt/banner.webp?v=1742355632282&key=Kub94PMojRR14enrDQ4fUQ',
+    logoUrl:
+      'https://web.poecdn.com/protected/image/poe2/announcements/dawn-of-the-hunt/logo.webp?key=I-bauHZodR6kzQX9UZbfOQ',
+    showcaseSections: [
+      {
+        id: 'hunt-huntress',
+        badge: 'New Class • DEX',
+        title: 'The Huntress & 20 New Spear/Buckler Skills',
+        subtitle: 'Hit-and-Run Melee/Ranged Hybrid + Buckler Parries',
+        description:
+          'An exiled Azmeri warrior wielding a Spear and Buckler, seamlessly weaving melee dashes, ranged spear throws, buckler parries, and beast-taming elemental fury—paired with two Ascendancies: Amazon and Ritualist.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/dawn-of-the-hunt/panels/huntress.webp?key=oDZ-rOl5zgNaFVBzL5siQw',
+        highlights: [
+          {
+            title: 'The Amazon',
+            tag: 'Huntress Ascendancy',
+            desc: 'Elite guard to the Azmeri Elders mastering precision strikes, crit scaling, and combat perfection.'
+          },
+          {
+            title: 'The Ritualist',
+            tag: 'Huntress Ascendancy',
+            desc: 'Embraces darker Azmeri traditions through ritualistic sacrifice and blood-infused power.'
+          },
+          {
+            title: 'Raise Spectre & Summon Rhoa',
+            tag: 'New Skills',
+            desc: 'Trap almost any monster’s soul as a Spirit-cost Spectre, or mount a Rhoa minion to fire arrows/spears at full movement speed.'
+          },
+          {
+            title: '100+ Supports & 100+ Uniques',
+            tag: 'Build Variety',
+            desc: 'Adds over 100 new Support Gems, Unique Spears & Bucklers, and the very first Unique Charms.'
+          }
+        ]
+      },
+      {
+        id: 'hunt-ascendancies',
+        badge: 'Three Bonus Ascendancies',
+        title: 'Smith of Kitava, Tactician & Lich',
+        subtitle: 'New Specializations for Warrior, Mercenary & Witch',
+        description:
+          'Expanded three existing classes with brand-new Ascendancy options ranging from custom forged weapons to phylactery chaos mastery.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/dawn-of-the-hunt/panels/smith-of-kitava.webp?key=ORsJDbsuXL0hdlCQXC5TTQ',
+        highlights: [
+          {
+            title: 'Smith of Kitava (Warrior)',
+            tag: 'Forged Gear',
+            desc: 'Master blacksmiths channeling Kitava’s power to forge custom weapon and armour properties.'
+          },
+          {
+            title: 'The Tactician (Mercenary)',
+            tag: 'Command / Pin',
+            desc: 'Blackguard Elite commander empowering allies, pinning foes, and directing artillery support.'
+          },
+          {
+            title: 'The Lich (Witch)',
+            tag: 'Chaos / Curses',
+            desc: 'Sockets a Jewel as her Phylactery, sacrificing part of her soul for overwhelming Chaos and Curse scaling.'
+          }
+        ]
+      },
+      {
+        id: 'hunt-wisps-exiles',
+        badge: 'New Map Encounters',
+        title: 'Azmerian Wisps, Rogue Exiles & Unique Strongboxes',
+        subtitle: '12 Wisp Spirits, Smart PvP-Style Exiles & Escalating Strongboxes',
+        description:
+          'Maps come alive with fleeing Azmeri spirits that empower rare monsters, Dodge-Rolling Rogue Exiles who drop every piece of gear they wear, and 4 new Unique Strongboxes.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/dawn-of-the-hunt/panels/azmerian.webp?key=DyMoDj61xlELmTj0XxG8zg',
+        highlights: [
+          {
+            title: '12 Azmerian Wisp Types',
+            tag: 'Possession Loot',
+            desc: 'Chase fleeing spirits to infuse packs and possess Rares/Uniques for new abilities and upgraded currency/rune drops.'
+          },
+          {
+            title: 'Rogue Exiles',
+            tag: 'Full Gear Drops',
+            desc: 'Hostile exiles using player skills, Dodge Roll, and Uniques—slaying them drops every item they equipped.'
+          },
+          {
+            title: 'The Ogham’s Legacy & Ixchel’s Torment',
+            tag: 'Unique Strongboxes',
+            desc: 'Revive escalating Rare monsters for stacked loot, or claim a specifically Corrupted Unique from Vaal-guarded chests.'
+          }
+        ]
+      },
+      {
+        id: 'hunt-corruption-endgame',
+        badge: 'Endgame Overhaul',
+        title: 'Cleanse the Corruption, 7 New Maps & 3-Tablet Towers',
+        subtitle: 'Corrupted Nexus Bosses, Corrupted Essences & Fractured Lake',
+        description:
+          'Rebalanced Atlas Towers so fewer Towers pack triple the punch (up to 3 Tablets each with double radius), added Corrupted Nexus zones to cleanse, Corrupted Essences, and 7 signature Unique Endgame Maps.',
+        imageUrl:
+          'https://web.poecdn.com/protected/image/poe2/announcements/dawn-of-the-hunt/panels/corruption.webp?key=_Wlg-BMBi0h9Am3nYg5SUw',
+        highlights: [
+          {
+            title: 'Corrupted Nexus Cleansing',
+            tag: 'Atlas Progression',
+            desc: 'Defeat Corruption Amalgamation bosses inside a Corrupted Nexus to cleanse surrounding maps with fresh monsters, bosses, and rewards.'
+          },
+          {
+            title: 'Fractured Lake, Ezomyte Megaliths & Silent Cave',
+            tag: '7 New Maps',
+            desc: 'Mirrored Rare fights ending in a reflecting Mirror craft, 10-wave boss gauntlets, and Greater Essence crystal caverns.'
+          },
+          {
+            title: 'Corrupted Essences',
+            tag: 'Vaal Crafting',
+            desc: 'Vaal-corrupt Essence monoliths to upgrade into Greater Essences or exclusive Hysteria, Delirium, Horror, and Insanity Essences.'
+          },
+          {
+            title: '3-Tablet Precursor Towers',
+            tag: 'Juicing',
+            desc: 'Drastically reduced Tower tedium while doubling Tablet area and allowing up to 3 Tablets per Tower.'
+          }
+        ]
+      }
+    ]
   },
   {
     id: 'poe2-01-launch',
     game: 'poe2',
-    eraGroup: '0.1 – 0.5 (Early Access Eras)',
+    eraGroup: '0.1 – 0.5.5 (Early Access Eras)',
     patch: '0.1',
     name: 'Early Access Launch',
     dateRange: 'Dec 6, 2024 – Apr 2025',

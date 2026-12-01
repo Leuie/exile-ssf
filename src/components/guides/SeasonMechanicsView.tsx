@@ -10,7 +10,11 @@ import {
   Layers,
   ShieldCheck,
   History,
-  Calendar
+  Calendar,
+  Sliders,
+  RotateCcw,
+  Copy,
+  CheckCircle2
 } from 'lucide-react';
 import {
   getGroupedSeasonMechanics,
@@ -18,6 +22,39 @@ import {
   type SeasonMechanicEntry,
   type SeasonStatus
 } from '../../data/seasonMechanicsData';
+
+interface ArtworkTransformOverride {
+  url?: string;
+  posX: number; // 0..100
+  posY: number; // 0..100
+  scale: number; // 100..160
+  layout?: 'left' | 'right' | 'top';
+}
+
+type SeasonArtworkOverridesMap = Record<string, ArtworkTransformOverride>;
+
+const ARTWORK_OVERRIDES_STORAGE_KEY = 'exile_ssf_season_artwork_overrides_v1';
+
+function normalizeArtworkUrl(raw?: string): string {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('data:image/')) return trimmed;
+  const imgurPage = trimmed.match(/^https?:\/\/(?:www\.)?imgur\.com\/([a-zA-Z0-9]{5,12})(?:\/)?$/i);
+  if (imgurPage) return `https://i.imgur.com/${imgurPage[1]}.png`;
+  const imgurDirect = trimmed.match(/^https?:\/\/i\.imgur\.com\/([a-zA-Z0-9]{5,12})$/i);
+  if (imgurDirect) return `https://i.imgur.com/${imgurDirect[1]}.png`;
+  return trimmed;
+}
+
+function readArtworkOverrides(): SeasonArtworkOverridesMap {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(ARTWORK_OVERRIDES_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
 
 interface SeasonMechanicsViewProps {
   selectedGame: 'poe1' | 'poe2';
@@ -54,6 +91,52 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
   const [selectedId, setSelectedId] = useState<string>(() => readSeasonIdFromUrl() || allEntries[0]?.id || '');
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'All' | SeasonStatus>('All');
+  const [editArtworkMode, setEditArtworkMode] = useState<boolean>(false);
+  const [artworkOverrides, setArtworkOverrides] = useState<SeasonArtworkOverridesMap>(() => readArtworkOverrides());
+  const [copiedOverrides, setCopiedOverrides] = useState<boolean>(false);
+
+  const getOverride = (key: string, defaultLayout: 'left' | 'right' | 'top' = 'left'): ArtworkTransformOverride => {
+    const existing = artworkOverrides[key];
+    return {
+      url: existing?.url,
+      posX: typeof existing?.posX === 'number' ? existing.posX : 50,
+      posY: typeof existing?.posY === 'number' ? existing.posY : 50,
+      scale: typeof existing?.scale === 'number' ? existing.scale : 101,
+      layout: existing?.layout || defaultLayout
+    };
+  };
+
+  const updateOverride = (key: string, patch: Partial<ArtworkTransformOverride>, defaultLayout: 'left' | 'right' | 'top' = 'left') => {
+    setArtworkOverrides((prev) => {
+      const cur = prev[key] || { posX: 50, posY: 50, scale: 101, layout: defaultLayout };
+      const next = { ...prev, [key]: { ...cur, ...patch } };
+      try {
+        localStorage.setItem(ARTWORK_OVERRIDES_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const resetOverride = (key: string) => {
+    setArtworkOverrides((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      try {
+        localStorage.setItem(ARTWORK_OVERRIDES_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const handleUploadArtworkFile = (key: string, file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        updateOverride(key, { url: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   useEffect(() => {
     const urlId = readSeasonIdFromUrl();
@@ -167,15 +250,24 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
       </header>
 
       {/* Selected Season Deep-Dive Spotlight */}
-      {selectedEntry && (
+      {selectedEntry && (() => {
+        const heroKey = `${selectedEntry.id}::hero`;
+        const heroOv = getOverride(heroKey);
+        const effectiveHeroUrl = normalizeArtworkUrl(heroOv.url) || selectedEntry.heroBannerUrl || '';
+
+        return (
         <section className="rounded-2xl border border-amber-500/35 bg-[#0a0f1c] overflow-hidden shadow-2xl">
-          {/* Cinematic Hero Banner when heroBannerUrl is provided */}
-          {selectedEntry.heroBannerUrl ? (
+          {/* Cinematic Hero Banner when heroBannerUrl (or custom override) is present */}
+          {effectiveHeroUrl ? (
             <div className="relative min-h-[280px] sm:min-h-[340px] w-full flex items-end overflow-hidden border-b border-amber-500/25">
               <img
-                src={selectedEntry.heroBannerUrl}
+                src={effectiveHeroUrl}
                 alt={selectedEntry.name}
-                className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
+                style={{
+                  objectPosition: `${heroOv.posX}% ${heroOv.posY}%`,
+                  transform: `scale(${heroOv.scale / 100})`
+                }}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-150"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0a0f1c] via-[#0a0f1c]/70 to-black/25" />
               <div className="absolute inset-0 bg-gradient-to-r from-[#0a0f1c]/85 via-transparent to-[#0a0f1c]/55" />
@@ -244,6 +336,19 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setEditArtworkMode((v) => !v)}
+                    className={`px-3 py-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer backdrop-blur-sm transition-colors ${
+                      editArtworkMode
+                        ? 'bg-indigo-600 border-indigo-400 text-white'
+                        : 'bg-slate-950/85 hover:bg-slate-900 border-slate-700 text-slate-200'
+                    }`}
+                    title="Reposition, zoom, swap sides, or replace hero & section artwork"
+                  >
+                    <Sliders className="w-3.5 h-3.5" />
+                    <span>{editArtworkMode ? 'Done Editing Art' : 'Edit Artwork'}</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -289,6 +394,113 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
                   <span>{selectedEntry.announcementUrl ? 'Official Announcement' : 'Official Wiki'}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
+                <button
+                  type="button"
+                  onClick={() => setEditArtworkMode((v) => !v)}
+                  className={`px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                    editArtworkMode
+                      ? 'bg-indigo-600 border-indigo-400 text-white'
+                      : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
+                  }`}
+                >
+                  <Sliders className="w-3.5 h-3.5" />
+                  <span>{editArtworkMode ? 'Done Editing Art' : 'Edit Artwork'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Live Hero Banner Position / Zoom / URL Editor */}
+          {editArtworkMode && (
+            <div className="px-5 sm:px-6 py-4 bg-slate-950 border-b border-indigo-500/35 space-y-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-[11px] font-bold uppercase text-indigo-300 flex items-center gap-1.5">
+                  <Sliders className="w-3.5 h-3.5" />
+                  <span>Hero Banner Position, Zoom &amp; Artwork Editor ({selectedEntry.name})</span>
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(JSON.stringify(artworkOverrides, null, 2)).catch(() => {});
+                      setCopiedOverrides(true);
+                      setTimeout(() => setCopiedOverrides(false), 2200);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-sky-300 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    {copiedOverrides ? <CheckCircle2 className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedOverrides ? 'Copied Layout JSON!' : 'Copy Layout JSON'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => resetOverride(heroKey)}
+                    className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/50 border border-slate-700 text-[11px] text-rose-300 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Reset Hero</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                <label className="md:col-span-3 space-y-1 block">
+                  <span className="text-[10px] font-mono text-slate-400">Horizontal Focus (X: {heroOv.posX}%)</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={heroOv.posX}
+                    onChange={(e) => updateOverride(heroKey, { posX: Number(e.target.value) })}
+                    className="w-full accent-amber-400 cursor-pointer"
+                  />
+                </label>
+                <label className="md:col-span-3 space-y-1 block">
+                  <span className="text-[10px] font-mono text-slate-400">Vertical Focus (Y: {heroOv.posY}%)</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={heroOv.posY}
+                    onChange={(e) => updateOverride(heroKey, { posY: Number(e.target.value) })}
+                    className="w-full accent-amber-400 cursor-pointer"
+                  />
+                </label>
+                <label className="md:col-span-2 space-y-1 block">
+                  <span className="text-[10px] font-mono text-slate-400">Zoom ({heroOv.scale}%)</span>
+                  <input
+                    type="range"
+                    min={100}
+                    max={160}
+                    value={heroOv.scale}
+                    onChange={(e) => updateOverride(heroKey, { scale: Number(e.target.value) })}
+                    className="w-full accent-indigo-400 cursor-pointer"
+                  />
+                </label>
+                <div className="md:col-span-4 space-y-1">
+                  <span className="text-[10px] font-mono text-slate-400 block">Custom Hero Image URL (Imgur / Direct / Upload)</span>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={heroOv.url || ''}
+                      onChange={(e) => updateOverride(heroKey, { url: e.target.value })}
+                      placeholder="Paste image URL or leave blank for official art"
+                      className="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-100"
+                    />
+                    <label className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200 cursor-pointer shrink-0">
+                      Upload
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleUploadArtworkFile(heroKey, f);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -366,33 +578,47 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
                 </div>
 
                 <div className="space-y-5">
-                  {selectedEntry.showcaseSections.map((sec, idx) => (
+                  {selectedEntry.showcaseSections.map((sec, idx) => {
+                    const secKey = `${selectedEntry.id}::${sec.id}`;
+                    const defaultLayout: 'left' | 'right' = idx % 2 === 1 ? 'right' : 'left';
+                    const ov = getOverride(secKey, defaultLayout);
+                    const effectiveSecUrl = normalizeArtworkUrl(ov.url) || sec.imageUrl || '';
+                    const isTopLayout = ov.layout === 'top';
+                    const isRightLayout = ov.layout === 'right';
+
+                    return (
                     <div
                       key={sec.id}
                       className="rounded-2xl border border-slate-800/95 bg-slate-950/75 overflow-hidden shadow-lg"
                     >
                       <div
                         className={`grid grid-cols-1 ${
-                          sec.imageUrl ? 'lg:grid-cols-12' : ''
+                          effectiveSecUrl && !isTopLayout ? 'lg:grid-cols-12' : ''
                         } items-stretch`}
                       >
-                        {sec.imageUrl && (
+                        {effectiveSecUrl && (
                           <div
-                            className={`lg:col-span-5 relative min-h-[210px] sm:min-h-[250px] overflow-hidden bg-slate-950 ${
-                              idx % 2 === 1 ? 'lg:order-2' : ''
-                            }`}
+                            className={`${
+                              isTopLayout
+                                ? 'w-full h-[220px] sm:h-[280px] border-b border-slate-800'
+                                : `lg:col-span-5 min-h-[210px] sm:min-h-[250px] ${isRightLayout ? 'lg:order-2' : ''}`
+                            } relative overflow-hidden bg-slate-950`}
                           >
                             <img
-                              src={sec.imageUrl}
+                              src={effectiveSecUrl}
                               alt={sec.title}
                               loading="lazy"
-                              className="w-full h-full object-cover object-center"
+                              style={{
+                                objectPosition: `${ov.posX}% ${ov.posY}%`,
+                                transform: `scale(${ov.scale / 100})`
+                              }}
+                              className="w-full h-full object-cover transition-transform duration-150"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent lg:bg-none" />
                           </div>
                         )}
 
-                        <div className={`${sec.imageUrl ? 'lg:col-span-7' : ''} p-4 sm:p-5 space-y-3.5 flex flex-col justify-center`}>
+                        <div className={`${effectiveSecUrl && !isTopLayout ? 'lg:col-span-7' : ''} p-4 sm:p-5 space-y-3.5 flex flex-col justify-center`}>
                           <div className="space-y-1">
                             <span className="inline-block px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-mono uppercase tracking-wider font-bold text-amber-300">
                               {sec.badge}
@@ -433,14 +659,101 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
                           )}
                         </div>
                       </div>
+
+                      {/* Inline Section Artwork Reposition / Swap / Replace Bar */}
+                      {editArtworkMode && (
+                        <div className="px-4 py-3 bg-slate-900/95 border-t border-indigo-500/30 grid grid-cols-1 md:grid-cols-12 gap-3 items-center text-[11px]">
+                          <div className="md:col-span-2 flex items-center gap-1">
+                            {(['left', 'right', 'top'] as const).map((pos) => (
+                              <button
+                                key={pos}
+                                type="button"
+                                onClick={() => updateOverride(secKey, { layout: pos }, defaultLayout)}
+                                className={`flex-1 py-1 rounded border text-[10px] font-mono font-bold uppercase cursor-pointer ${
+                                  ov.layout === pos
+                                    ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                                }`}
+                              >
+                                {pos}
+                              </button>
+                            ))}
+                          </div>
+                          <label className="md:col-span-2 space-y-0.5 block">
+                            <span className="text-[9px] font-mono text-slate-400">X: {ov.posX}%</span>
+                            <input
+                              type="range"
+                              min={0}
+                              max={100}
+                              value={ov.posX}
+                              onChange={(e) => updateOverride(secKey, { posX: Number(e.target.value) }, defaultLayout)}
+                              className="w-full accent-amber-400 cursor-pointer"
+                            />
+                          </label>
+                          <label className="md:col-span-2 space-y-0.5 block">
+                            <span className="text-[9px] font-mono text-slate-400">Y: {ov.posY}%</span>
+                            <input
+                              type="range"
+                              min={0}
+                              max={100}
+                              value={ov.posY}
+                              onChange={(e) => updateOverride(secKey, { posY: Number(e.target.value) }, defaultLayout)}
+                              className="w-full accent-amber-400 cursor-pointer"
+                            />
+                          </label>
+                          <label className="md:col-span-2 space-y-0.5 block">
+                            <span className="text-[9px] font-mono text-slate-400">Zoom: {ov.scale}%</span>
+                            <input
+                              type="range"
+                              min={100}
+                              max={160}
+                              value={ov.scale}
+                              onChange={(e) => updateOverride(secKey, { scale: Number(e.target.value) }, defaultLayout)}
+                              className="w-full accent-indigo-400 cursor-pointer"
+                            />
+                          </label>
+                          <div className="md:col-span-4 flex items-center gap-1.5">
+                            <input
+                              type="text"
+                              value={ov.url || ''}
+                              onChange={(e) => updateOverride(secKey, { url: e.target.value }, defaultLayout)}
+                              placeholder="Replace image URL (Imgur / direct)..."
+                              className="flex-1 min-w-0 px-2 py-1 rounded bg-slate-950 border border-slate-700 text-[10px] text-slate-100"
+                            />
+                            <label className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200 cursor-pointer shrink-0">
+                              Up
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  if (f) handleUploadArtworkFile(secKey, f);
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => resetOverride(secKey)}
+                              className="p-1 rounded bg-slate-950 hover:bg-rose-950/60 border border-slate-700 text-rose-300 cursor-pointer shrink-0"
+                              title="Reset section artwork"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
           </div>
         </section>
-      )}
+        );
+      })()}
 
       {/* Search & Status Filter Strip */}
       <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
