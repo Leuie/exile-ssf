@@ -30,6 +30,7 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
 }
 
 const HomeView = lazyWithRetry(() => import('./components/HomeView').then((m) => ({ default: m.HomeView })));
+const OldHomeView = lazyWithRetry(() => import('./components/OldHomeView').then((m) => ({ default: m.OldHomeView })));
 const VendorRecipesView = lazyWithRetry(() => import('./components/VendorRecipesView').then((m) => ({ default: m.VendorRecipesView })));
 const AtlasView = lazyWithRetry(() => import('./components/AtlasView').then((m) => ({ default: m.AtlasView })));
 const DefenseMechanicsView = lazyWithRetry(() => import('./components/DefenseMechanicsView').then((m) => ({ default: m.DefenseMechanicsView })));
@@ -265,6 +266,9 @@ export const App: React.FC = () => {
     }
     if (path === '/sabrewulf' || hash === 'sabrewulf') {
       return 'sabrewulf';
+    }
+    if (path === '/oldhome' || hash === 'oldhome') {
+      return 'oldhome';
     }
     if (path === '/privacy' || path === '/privacy-policy' || hash === 'privacy') {
       return 'privacy';
@@ -526,6 +530,7 @@ export const App: React.FC = () => {
 
   const TAB_LABELS: Record<string, string> = {
     home: 'Home Overview',
+    oldhome: 'Legacy Home',
     manifesto: 'Home Overview',
     private_league_hub: 'Private League Hub',
     single_league: 'Private League',
@@ -593,6 +598,7 @@ export const App: React.FC = () => {
         sabrewulf: '/sabrewulf',
         about: '/about',
         privacy: '/privacy',
+        oldhome: '/oldhome',
         home: '/',
         manifesto: '/'
       };
@@ -1047,7 +1053,14 @@ export const App: React.FC = () => {
         />
         <RouteErrorBoundary routeKey={`${selectedGame}:${activeTab}:${armoryHandle}:${armoryCharName}`}>
         <Suspense fallback={PageLoader}>
-        {(activeTab === 'home' || activeTab === 'manifesto') && <HomeView onNavigate={handleSelectTab} />}
+        {(activeTab === 'home' || activeTab === 'manifesto') && (
+          <HomeView
+            onNavigate={handleSelectTab}
+            userAccount={userAccount}
+            onOpenProfile={handleOpenProfile}
+          />
+        )}
+        {activeTab === 'oldhome' && <OldHomeView onNavigate={handleSelectTab} />}
         {activeTab === 'patch_notes' && <PatchNotesView initialGame={selectedGame} />}
         {activeTab === 'regex_studio' && <PoERegexStudioView selectedGame={selectedGame} userAccount={userAccount} />}
         {activeTab === 'asset_tracker' && (

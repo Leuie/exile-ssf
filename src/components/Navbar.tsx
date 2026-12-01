@@ -234,42 +234,62 @@ export const Navbar: React.FC<NavbarProps> = ({
     [coreToolsItems, trackerItems]
   );
 
-  // Game Guides items strictly sorted alphabetically
-  const gameGuideItems: NavItem[] = useMemo(() => {
-    const items: NavItem[] = [
-      {
-        id: 'campaign',
-        label: selectedGame === 'poe2' ? 'Acts 1–3 Campaign' : 'Acts 1–10 Campaign',
-        icon: BookOpen
-      },
-      {
-        id: 'atlas',
-        label: selectedGame === 'poe2' ? 'Atlas & Waystones' : 'Atlas & Mapping',
-        icon: Compass
-      },
-      { id: 'crafting_bench', label: 'Crafting Bench & Stash', icon: Hammer },
-      { id: 'defenses', label: 'Defenses Masterclass', icon: ShieldCheck },
-      {
-        id: 'labyrinth',
-        label: selectedGame === 'poe2' ? 'Trials of Ascendancy' : "Lord's Labyrinth",
-        icon: Crown
-      },
-      { id: 'cheat_sheets', label: 'Mechanic Cheat Sheets', icon: Scroll },
-      { id: 'offenses', label: 'Offenses Masterclass', icon: Swords },
-      {
-        id: 'regex_studio',
-        label: 'Regex Studio',
-        icon: Filter,
-        badge: selectedGame === 'poe2' ? 'poe2.re' : 'poe.re'
-      },
-      {
-        id: 'vendor_recipes',
-        label: selectedGame === 'poe2' ? 'Salvage & Reforging' : 'Vendor Formulas',
-        icon: Scroll
-      }
-    ];
-    return items.sort((a, b) => a.label.localeCompare(b.label));
-  }, [selectedGame]);
+  // Game Guides grouped into Campaign, Endgame, and Miscellaneous (each sorted strictly alphabetically)
+  const gameGuideCampaignItems: NavItem[] = useMemo(
+    () =>
+      [
+        {
+          id: 'campaign',
+          label: selectedGame === 'poe2' ? 'Acts 1–3 Campaign' : 'Acts 1–10 Campaign',
+          icon: BookOpen
+        },
+        {
+          id: 'labyrinth',
+          label: selectedGame === 'poe2' ? 'Trials of Ascendancy' : "Lord's Labyrinth",
+          icon: Crown
+        }
+      ].sort((a, b) => a.label.localeCompare(b.label)),
+    [selectedGame]
+  );
+
+  const gameGuideEndgameItems: NavItem[] = useMemo(
+    () =>
+      [
+        {
+          id: 'atlas',
+          label: selectedGame === 'poe2' ? 'Atlas & Waystones' : 'Atlas & Mapping',
+          icon: Compass
+        }
+      ].sort((a, b) => a.label.localeCompare(b.label)),
+    [selectedGame]
+  );
+
+  const gameGuideMiscItems: NavItem[] = useMemo(
+    () =>
+      [
+        { id: 'crafting_bench', label: 'Crafting Bench & Stash', icon: Hammer },
+        { id: 'defenses', label: 'Defenses Masterclass', icon: ShieldCheck },
+        { id: 'cheat_sheets', label: 'Mechanic Cheat Sheets', icon: Scroll },
+        { id: 'offenses', label: 'Offenses Masterclass', icon: Swords },
+        {
+          id: 'regex_studio',
+          label: 'Regex Studio',
+          icon: Filter,
+          badge: selectedGame === 'poe2' ? 'poe2.re' : 'poe.re'
+        },
+        {
+          id: 'vendor_recipes',
+          label: selectedGame === 'poe2' ? 'Salvage & Reforging' : 'Vendor Formulas',
+          icon: Scroll
+        }
+      ].sort((a, b) => a.label.localeCompare(b.label)),
+    [selectedGame]
+  );
+
+  const gameGuideItems: NavItem[] = useMemo(
+    () => [...gameGuideCampaignItems, ...gameGuideEndgameItems, ...gameGuideMiscItems],
+    [gameGuideCampaignItems, gameGuideEndgameItems, gameGuideMiscItems]
+  );
 
   const directoryAndNewsItems: NavItem[] = [
     { id: 'tools_directory', label: 'Tools Directory', icon: Link, badge: 'Library' },
@@ -678,33 +698,47 @@ export const Navbar: React.FC<NavbarProps> = ({
                 />
               </button>
               {openMenu === 'guides' && (
-                <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl border border-slate-700/90 bg-[#0d1323] shadow-2xl p-2 space-y-0.5 z-50">
-                  {gameGuideItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleNavClick(item)}
-                        onMouseEnter={() => onPrefetchTab?.(item.id)}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
-                          activeTab === item.id
-                            ? 'bg-indigo-600/25 text-white border border-indigo-400/40'
-                            : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5 truncate">
-                          <Icon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                          <span className="truncate">{item.label}</span>
-                        </span>
-                        {item.badge && (
-                          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
-                            {item.badge}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl border border-slate-700/90 bg-[#0d1323] shadow-2xl p-2 space-y-2 z-50">
+                  {[
+                    { heading: 'Campaign', items: gameGuideCampaignItems },
+                    { heading: 'Endgame', items: gameGuideEndgameItems },
+                    { heading: 'Miscellaneous', items: gameGuideMiscItems }
+                  ].map((section, sIdx) => (
+                    <div
+                      key={section.heading}
+                      className={sIdx > 0 ? 'pt-2 border-t border-slate-800 space-y-0.5' : 'space-y-0.5'}
+                    >
+                      <div className="px-3 pb-1 text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold">
+                        {section.heading}
+                      </div>
+                      {section.items.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleNavClick(item)}
+                            onMouseEnter={() => onPrefetchTab?.(item.id)}
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
+                              activeTab === item.id
+                                ? 'bg-indigo-600/25 text-white border border-indigo-400/40'
+                                : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2.5 truncate">
+                              <Icon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                              <span className="truncate">{item.label}</span>
+                            </span>
+                            {item.badge && (
+                              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
+                                {item.badge}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -1014,7 +1048,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           {[
             { title: 'Tools', items: coreToolsItems },
             { title: 'Trackers', items: trackerItems },
-            { title: 'Game Guides', items: gameGuideItems },
+            { title: 'Game Guides — Campaign', items: gameGuideCampaignItems },
+            { title: 'Game Guides — Endgame', items: gameGuideEndgameItems },
+            { title: 'Game Guides — Miscellaneous', items: gameGuideMiscItems },
             { title: 'Directory & News', items: directoryAndNewsItems },
             { title: 'External Databases (New Tab)', items: externalDbItems }
           ].map((grp) => (
