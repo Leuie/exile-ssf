@@ -62,11 +62,12 @@ function normalizeIngredient(raw: string, game: 'poe1' | 'poe2'): string {
       .trim();
   }
   if (POE2_EMOTION_LABEL_MAP[trimmed]) return POE2_EMOTION_LABEL_MAP[trimmed];
-  return trimmed
+  const spaced = trimmed
     .replace(/^Distilled/i, 'Distilled ')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/\s+/g, ' ')
     .trim();
+  return /^distilled\s+/i.test(spaced) ? spaced : `Distilled ${spaced}`;
 }
 
 function extractRecipesFromTreeJson(rawTree: any, game: 'poe1' | 'poe2'): AnointRecipeEntry[] {

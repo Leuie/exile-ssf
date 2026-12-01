@@ -123,7 +123,15 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
         setErrorMsg(json?.error || `Could not load ${game === 'poe2' ? 'PoE 2' : 'PoE 1'} recipes.`);
         setRecipes([]);
       } else {
-        setRecipes(json.recipes);
+        const normalized = (json.recipes as AnointRecipeEntry[]).map((r) => ({
+          ...r,
+          recipe: (r.recipe || []).map((ing) =>
+            game === 'poe2' && !/^distilled\s+/i.test(String(ing).trim())
+              ? `Distilled ${String(ing).trim()}`
+              : String(ing).trim()
+          )
+        }));
+        setRecipes(normalized);
         setSourceLabel(String(json.source || ''));
       }
     } catch {
@@ -201,15 +209,26 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
       .slice(0, 60);
   }, [recipes, query, picked, onlyCraftable, poe2Owned, poe1OilStock]);
 
+  const normalizeIngName = (raw: string): string => {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return '';
+    if (selectedGame === 'poe2' && !/^distilled\s+/i.test(trimmed)) {
+      return `Distilled ${trimmed}`;
+    }
+    return trimmed;
+  };
+
   const badgeColorFor = (name: string): string => {
-    const found = palette.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    const norm = normalizeIngName(name);
+    const found = palette.find((p) => p.name.toLowerCase() === norm.toLowerCase());
     return found?.color || 'border-slate-700 bg-slate-900 text-slate-200';
   };
 
   const iconUrlFor = (name: string): string => {
-    const found = palette.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    const norm = normalizeIngName(name);
+    const found = palette.find((p) => p.name.toLowerCase() === norm.toLowerCase());
     if (found?.icon) return found.icon;
-    const compact = name.replace(/\s+/g, '');
+    const compact = norm.replace(/\s+/g, '');
     return selectedGame === 'poe2'
       ? `https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/${compact}.webp`
       : `https://web.poecdn.com/image/Art/2DItems/Currency/Oils/${compact}.png`;
