@@ -906,6 +906,7 @@ export const App: React.FC = () => {
             selectedGame={selectedGame}
             onSelectGame={handleSelectGame}
             onNavigateTab={handleSelectTab}
+            userAccount={userAccount}
           />
         )}
         {activeTab === 'regex_studio' && <PoERegexStudioView selectedGame={selectedGame} userAccount={userAccount} />}

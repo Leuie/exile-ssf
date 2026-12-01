@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Sparkles,
   Search,
@@ -13,9 +13,17 @@ import {
   Calendar,
   Sliders,
   RotateCcw,
-  Copy,
-  CheckCircle2
+  Save,
+  Move,
+  CheckCircle2,
+  Maximize2
 } from 'lucide-react';
+import type { UserAccount } from '../../types';
+import {
+  fetchSiteOverrides,
+  saveSiteOverride,
+  subscribeSiteOverrides
+} from '../../services/siteOverrides';
 import {
   getGroupedSeasonMechanics,
   getSeasonMechanicsForGame,
@@ -27,13 +35,14 @@ interface ArtworkTransformOverride {
   url?: string;
   posX: number; // 0..100
   posY: number; // 0..100
-  scale: number; // 100..160
+  scale: number; // 80..220
+  heightPx?: number; // 160..640
   layout?: 'left' | 'right' | 'top';
 }
 
 type SeasonArtworkOverridesMap = Record<string, ArtworkTransformOverride>;
 
-const ARTWORK_OVERRIDES_STORAGE_KEY = 'exile_ssf_season_artwork_overrides_v1';
+const LOCAL_DRAFT_STORAGE_KEY = 'exile_ssf_season_artwork_overrides_v1';
 
 function normalizeArtworkUrl(raw?: string): string {
   const trimmed = String(raw || '').trim();
@@ -46,10 +55,14 @@ function normalizeArtworkUrl(raw?: string): string {
   return trimmed;
 }
 
-function readArtworkOverrides(): SeasonArtworkOverridesMap {
+function clamp(val: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, val));
+}
+
+function readLocalDraftOverrides(): SeasonArtworkOverridesMap {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = localStorage.getItem(ARTWORK_OVERRIDES_STORAGE_KEY);
+    const raw = localStorage.getItem(LOCAL_DRAFT_STORAGE_KEY);
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
@@ -60,6 +73,7 @@ interface SeasonMechanicsViewProps {
   selectedGame: 'poe1' | 'poe2';
   onSelectGame?: (game: 'poe1' | 'poe2') => void;
   onNavigateTab?: (tabId: string) => void;
+  userAccount?: UserAccount | null;
 }
 
 const STATUS_BADGE: Record<SeasonStatus, string> = {
@@ -80,11 +94,176 @@ function readSeasonIdFromUrl(): string {
   }
 }
 
+/**
+ * Direct mouse-driven interactive image canvas for Admin Edit Mode:
+ * - Click & drag anywhere on the image to pan (reposition X/Y focal point)
+ * - Scroll mouse wheel over the image to zoom in/out
+ * - Drag the bottom-right corner handle to resize frame height & zoom with the mouse
+ * Non-admins see a pure static image with zero controls.
+ */
+const EditableArtworkFrame: React.FC<{
+  src: string;
+  alt: string;
+  override: ArtworkTransformOverride;
+  editable: boolean;
+  defaultHeightPx: number;
+  className?: string;
+  onChange: (patch: Partial<ArtworkTransformOverride>) => void;
+  children?: React.ReactNode;
+}> = ({ src, alt, override, editable, defaultHeightPx, className = '', onChange, children }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [dragMode, setDragMode] = useState<'pan' | 'resize' | null>(null);
+  const dragStartRef = useRef<{
+    clientX: number;
+    clientY: number;
+    posX: number;
+    posY: number;
+    scale: number;
+    heightPx: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  const frameHeight = override.heightPx || defaultHeightPx;
+
+  const handlePanPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!editable || e.button !== 0) return;
+    // Don't hijack clicks on buttons/links/inputs inside the hero overlay
+    const target = e.target as HTMLElement;
+    if (target.closest('button, a, input, label, select')) return;
+    e.preventDefault();
+    const rect = containerRef.current?.getBoundingClientRect();
+    dragStartRef.current = {
+      clientX: e.clientX,
+      clientY: e.clientY,
+      posX: override.posX,
+      posY: override.posY,
+      scale: override.scale,
+      heightPx: frameHeight,
+      width: rect?.width || 600,
+      height: rect?.height || frameHeight
+    };
+    setDragMode('pan');
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+
+  const handleResizePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!editable || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const rect = containerRef.current?.getBoundingClientRect();
+    dragStartRef.current = {
+      clientX: e.clientX,
+      clientY: e.clientY,
+      posX: override.posX,
+      posY: override.posY,
+      scale: override.scale,
+      heightPx: frameHeight,
+      width: rect?.width || 600,
+      height: rect?.height || frameHeight
+    };
+    setDragMode('resize');
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!dragMode || !dragStartRef.current) return;
+    const st = dragStartRef.current;
+    const dx = e.clientX - st.clientX;
+    const dy = e.clientY - st.clientY;
+
+    if (dragMode === 'pan') {
+      // Dragging right moves image right -> decreases object-position X%
+      const nextX = clamp(Math.round(st.posX - (dx / Math.max(120, st.width)) * 100), 0, 100);
+      const nextY = clamp(Math.round(st.posY - (dy / Math.max(120, st.height)) * 100), 0, 100);
+      onChange({ posX: nextX, posY: nextY });
+    } else if (dragMode === 'resize') {
+      // Vertical drag resizes frame height; horizontal drag adjusts zoom scale
+      const nextHeight = clamp(Math.round(st.heightPx + dy), 160, 640);
+      const nextScale = clamp(Math.round(st.scale + dx * 0.25), 80, 220);
+      onChange({ heightPx: nextHeight, scale: nextScale });
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (!dragMode) return;
+    setDragMode(null);
+    dragStartRef.current = null;
+    try {
+      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {}
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (!editable) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 5 : -5;
+    onChange({ scale: clamp(Math.round(override.scale + delta), 80, 220) });
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      style={{ minHeight: `${frameHeight}px`, height: `${frameHeight}px` }}
+      onPointerDown={handlePanPointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onWheel={handleWheel}
+      className={`relative overflow-hidden bg-slate-950 select-none ${
+        editable
+          ? dragMode === 'pan'
+            ? 'cursor-grabbing ring-2 ring-amber-400/90'
+            : 'cursor-grab ring-2 ring-indigo-400/75 hover:ring-amber-400/80'
+          : ''
+      } ${className}`}
+    >
+      <img
+        src={src}
+        alt={alt}
+        draggable={false}
+        style={{
+          objectPosition: `${override.posX}% ${override.posY}%`,
+          transform: `scale(${override.scale / 100})`
+        }}
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+      />
+
+      {children}
+
+      {/* Admin Direct-Manipulation HUD & Corner Resize Handle */}
+      {editable && (
+        <>
+          <div className="pointer-events-none absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-amber-400/60 text-[10px] font-mono text-amber-200 flex items-center gap-1.5 shadow-lg">
+            <Move className="w-3 h-3 text-amber-400" />
+            <span>
+              Drag image to move • Wheel to zoom ({override.scale}%) • X:{override.posX}% Y:{override.posY}% • {frameHeight}px
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onPointerDown={handleResizePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            className="absolute bottom-2 right-2 z-30 px-2 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-mono font-extrabold inline-flex items-center gap-1 cursor-nwse-resize shadow-xl border border-amber-200"
+            title="Click and drag to resize frame height (up/down) and zoom (left/right)"
+          >
+            <Maximize2 className="w-3 h-3" />
+            <span>Drag Resize</span>
+          </button>
+        </>
+      )}
+    </div>
+  );
+};
+
 export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
   selectedGame,
   onSelectGame,
-  onNavigateTab
+  onNavigateTab,
+  userAccount
 }) => {
+  const isAdmin = Boolean(userAccount?.isAdmin);
   const allEntries = useMemo(() => getSeasonMechanicsForGame(selectedGame), [selectedGame]);
   const grouped = useMemo(() => getGroupedSeasonMechanics(selectedGame), [selectedGame]);
 
@@ -92,51 +271,26 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'All' | SeasonStatus>('All');
   const [editArtworkMode, setEditArtworkMode] = useState<boolean>(false);
-  const [artworkOverrides, setArtworkOverrides] = useState<SeasonArtworkOverridesMap>(() => readArtworkOverrides());
-  const [copiedOverrides, setCopiedOverrides] = useState<boolean>(false);
+  const [cloudSiteOverrides, setCloudSiteOverrides] = useState<Record<string, any>>({});
+  const [adminDraftOverrides, setAdminDraftOverrides] = useState<SeasonArtworkOverridesMap>(() =>
+    readLocalDraftOverrides()
+  );
+  const [publishing, setPublishing] = useState<boolean>(false);
+  const [publishNotice, setPublishNotice] = useState<string | null>(null);
 
-  const getOverride = (key: string, defaultLayout: 'left' | 'right' | 'top' = 'left'): ArtworkTransformOverride => {
-    const existing = artworkOverrides[key];
-    return {
-      url: existing?.url,
-      posX: typeof existing?.posX === 'number' ? existing.posX : 50,
-      posY: typeof existing?.posY === 'number' ? existing.posY : 50,
-      scale: typeof existing?.scale === 'number' ? existing.scale : 101,
-      layout: existing?.layout || defaultLayout
-    };
-  };
+  // If user signs out or is not admin, immediately disable edit mode
+  useEffect(() => {
+    if (!isAdmin && editArtworkMode) {
+      setEditArtworkMode(false);
+    }
+  }, [isAdmin, editArtworkMode]);
 
-  const updateOverride = (key: string, patch: Partial<ArtworkTransformOverride>, defaultLayout: 'left' | 'right' | 'top' = 'left') => {
-    setArtworkOverrides((prev) => {
-      const cur = prev[key] || { posX: 50, posY: 50, scale: 101, layout: defaultLayout };
-      const next = { ...prev, [key]: { ...cur, ...patch } };
-      try {
-        localStorage.setItem(ARTWORK_OVERRIDES_STORAGE_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  const resetOverride = (key: string) => {
-    setArtworkOverrides((prev) => {
-      const next = { ...prev };
-      delete next[key];
-      try {
-        localStorage.setItem(ARTWORK_OVERRIDES_STORAGE_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  const handleUploadArtworkFile = (key: string, file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        updateOverride(key, { url: reader.result });
-      }
-    };
-    reader.readAsDataURL(file);
-  };
+  // Fetch global admin-published artwork overrides for ALL visitors
+  useEffect(() => {
+    void fetchSiteOverrides().then(setCloudSiteOverrides);
+    const unsub = subscribeSiteOverrides(setCloudSiteOverrides);
+    return () => unsub();
+  }, []);
 
   useEffect(() => {
     const urlId = readSeasonIdFromUrl();
@@ -165,6 +319,87 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
     () => allEntries.find((e) => e.id === selectedId) || allEntries[0] || null,
     [allEntries, selectedId]
   );
+
+  // Merge global published overrides with admin's local draft (only admins see their unpublished local draft)
+  const effectiveOverridesMap: SeasonArtworkOverridesMap = useMemo(() => {
+    const published = selectedEntry
+      ? (cloudSiteOverrides[`season_artwork:${selectedEntry.id}`] as SeasonArtworkOverridesMap | undefined) || {}
+      : {};
+    if (!isAdmin) return published;
+    return { ...published, ...adminDraftOverrides };
+  }, [cloudSiteOverrides, selectedEntry, isAdmin, adminDraftOverrides]);
+
+  const getOverride = (key: string, defaultLayout: 'left' | 'right' | 'top' = 'left'): ArtworkTransformOverride => {
+    const existing = effectiveOverridesMap[key];
+    return {
+      url: existing?.url,
+      posX: typeof existing?.posX === 'number' ? existing.posX : 50,
+      posY: typeof existing?.posY === 'number' ? existing.posY : 50,
+      scale: typeof existing?.scale === 'number' ? existing.scale : 101,
+      heightPx: typeof existing?.heightPx === 'number' ? existing.heightPx : undefined,
+      layout: existing?.layout || defaultLayout
+    };
+  };
+
+  const updateOverride = (
+    key: string,
+    patch: Partial<ArtworkTransformOverride>,
+    defaultLayout: 'left' | 'right' | 'top' = 'left'
+  ) => {
+    if (!isAdmin) return;
+    setAdminDraftOverrides((prev) => {
+      const cur = prev[key] || getOverride(key, defaultLayout);
+      const next = { ...prev, [key]: { ...cur, ...patch } };
+      try {
+        localStorage.setItem(LOCAL_DRAFT_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const resetOverride = (key: string) => {
+    if (!isAdmin) return;
+    setAdminDraftOverrides((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      try {
+        localStorage.setItem(LOCAL_DRAFT_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const handlePublishSeasonArtwork = async () => {
+    if (!isAdmin || !selectedEntry) return;
+    setPublishing(true);
+    setPublishNotice(null);
+    const prefix = `${selectedEntry.id}::`;
+    const payloadForSeason: SeasonArtworkOverridesMap = {};
+    for (const [k, v] of Object.entries(effectiveOverridesMap)) {
+      if (k.startsWith(prefix)) {
+        payloadForSeason[k] = v;
+      }
+    }
+    const ok = await saveSiteOverride(`season_artwork:${selectedEntry.id}`, payloadForSeason);
+    setPublishing(false);
+    setPublishNotice(
+      ok
+        ? `Published "${selectedEntry.name}" artwork layout live for all visitors!`
+        : 'Could not publish globally — verify your Admin session is active.'
+    );
+    setTimeout(() => setPublishNotice(null), 3500);
+  };
+
+  const handleUploadArtworkFile = (key: string, file: File) => {
+    if (!isAdmin) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        updateOverride(key, { url: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const filteredGroups = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -254,504 +489,441 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
         const heroKey = `${selectedEntry.id}::hero`;
         const heroOv = getOverride(heroKey);
         const effectiveHeroUrl = normalizeArtworkUrl(heroOv.url) || selectedEntry.heroBannerUrl || '';
+        const isEditing = isAdmin && editArtworkMode;
 
         return (
-        <section className="rounded-2xl border border-amber-500/35 bg-[#0a0f1c] overflow-hidden shadow-2xl">
-          {/* Cinematic Hero Banner when heroBannerUrl (or custom override) is present */}
-          {effectiveHeroUrl ? (
-            <div className="relative min-h-[280px] sm:min-h-[340px] w-full flex items-end overflow-hidden border-b border-amber-500/25">
-              <img
+          <section className="rounded-2xl border border-amber-500/35 bg-[#0a0f1c] overflow-hidden shadow-2xl">
+            {/* Cinematic Hero Banner */}
+            {effectiveHeroUrl ? (
+              <EditableArtworkFrame
                 src={effectiveHeroUrl}
                 alt={selectedEntry.name}
-                style={{
-                  objectPosition: `${heroOv.posX}% ${heroOv.posY}%`,
-                  transform: `scale(${heroOv.scale / 100})`
-                }}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-150"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0f1c] via-[#0a0f1c]/70 to-black/25" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0a0f1c]/85 via-transparent to-[#0a0f1c]/55" />
+                override={heroOv}
+                editable={isEditing}
+                defaultHeightPx={340}
+                onChange={(patch) => updateOverride(heroKey, patch)}
+                className="w-full flex items-end border-b border-amber-500/25"
+              >
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0f1c] via-[#0a0f1c]/70 to-black/25" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a0f1c]/85 via-transparent to-[#0a0f1c]/55" />
 
-              <div className="relative z-10 w-full p-5 sm:p-7 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-                <div className="space-y-3 max-w-2xl">
+                <div className="relative z-10 w-full p-5 sm:p-7 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                  <div className="space-y-3 max-w-2xl">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                      <span className="px-2.5 py-0.5 rounded-md bg-amber-500/25 border border-amber-400/60 text-amber-200 font-bold backdrop-blur-sm">
+                        Patch {selectedEntry.patch}
+                      </span>
+                      <span className={`px-2.5 py-0.5 rounded-md border font-bold backdrop-blur-sm ${STATUS_BADGE[selectedEntry.status]}`}>
+                        {selectedEntry.status}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-950/80 border border-slate-700 text-slate-200 backdrop-blur-sm">
+                        <Calendar className="w-3 h-3 text-sky-400" />
+                        <span>{selectedEntry.dateRange}</span>
+                      </span>
+                    </div>
+
+                    {selectedEntry.logoUrl ? (
+                      <img
+                        src={selectedEntry.logoUrl}
+                        alt={selectedEntry.name}
+                        draggable={false}
+                        className="max-h-24 sm:max-h-28 w-auto object-contain drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)] pointer-events-none"
+                      />
+                    ) : (
+                      <h2 className="text-2xl sm:text-4xl font-cinzel font-black text-white drop-shadow">
+                        {selectedEntry.name}
+                      </h2>
+                    )}
+
+                    <p className="text-xs sm:text-sm text-amber-100/95 font-medium leading-relaxed drop-shadow">
+                      {selectedEntry.shortDesc}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                    {selectedEntry.announcementUrl ? (
+                      <a
+                        href={selectedEntry.announcementUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 shadow-lg shadow-amber-500/25 transition-colors"
+                      >
+                        <span>Official Announcement</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    ) : (
+                      <a
+                        href={`${wikiBase}${selectedEntry.wikiSlug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-indigo-300 inline-flex items-center gap-1.5"
+                      >
+                        <span>Official Wiki</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                    {selectedEntry.relatedTab && onNavigateTab && (
+                      <button
+                        type="button"
+                        onClick={() => onNavigateTab(selectedEntry.relatedTab!.tabId)}
+                        className="px-4 py-2.5 rounded-xl bg-slate-950/85 hover:bg-slate-900 border border-amber-400/50 text-amber-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer backdrop-blur-sm transition-colors"
+                      >
+                        <span>{selectedEntry.relatedTab.label}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => setEditArtworkMode((v) => !v)}
+                        className={`px-3 py-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer backdrop-blur-sm transition-colors ${
+                          editArtworkMode
+                            ? 'bg-indigo-600 border-indigo-400 text-white'
+                            : 'bg-slate-950/85 hover:bg-slate-900 border-slate-700 text-slate-200'
+                        }`}
+                        title="Admin: drag images to reposition, scroll wheel or drag corner to resize"
+                      >
+                        <Sliders className="w-3.5 h-3.5" />
+                        <span>{editArtworkMode ? 'Done Editing Art' : 'Admin Edit Art'}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </EditableArtworkFrame>
+            ) : (
+              <div className="p-5 sm:p-6 pb-4 bg-gradient-to-br from-[#101728] via-[#0d1323] to-[#0a0f1c] flex flex-wrap items-start justify-between gap-3 border-b border-slate-800">
+                <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                    <span className="px-2.5 py-0.5 rounded-md bg-amber-500/25 border border-amber-400/60 text-amber-200 font-bold backdrop-blur-sm">
-                      Patch {selectedEntry.patch}
+                    <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold">
+                      {selectedEntry.patch}
                     </span>
-                    <span className={`px-2.5 py-0.5 rounded-md border font-bold backdrop-blur-sm ${STATUS_BADGE[selectedEntry.status]}`}>
+                    <span className={`px-2 py-0.5 rounded-md border font-bold ${STATUS_BADGE[selectedEntry.status]}`}>
                       {selectedEntry.status}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-950/80 border border-slate-700 text-slate-200 backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300">
                       <Calendar className="w-3 h-3 text-sky-400" />
                       <span>{selectedEntry.dateRange}</span>
                     </span>
+                    <span className="text-slate-400">{selectedEntry.eraGroup}</span>
                   </div>
-
-                  {selectedEntry.logoUrl ? (
-                    <img
-                      src={selectedEntry.logoUrl}
-                      alt={selectedEntry.name}
-                      className="max-h-24 sm:max-h-28 w-auto object-contain drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)]"
-                    />
-                  ) : (
-                    <h2 className="text-2xl sm:text-4xl font-cinzel font-black text-white drop-shadow">
-                      {selectedEntry.name}
-                    </h2>
-                  )}
-
-                  <p className="text-xs sm:text-sm text-amber-100/95 font-medium leading-relaxed drop-shadow">
-                    {selectedEntry.shortDesc}
-                  </p>
+                  <h2 className="text-xl sm:text-2xl font-cinzel font-bold text-white">
+                    {selectedEntry.name}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-amber-200/90 font-medium">{selectedEntry.shortDesc}</p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                  {selectedEntry.announcementUrl ? (
-                    <a
-                      href={selectedEntry.announcementUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 shadow-lg shadow-amber-500/25 transition-colors"
-                    >
-                      <span>Official Announcement</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  ) : (
-                    <a
-                      href={`${wikiBase}${selectedEntry.wikiSlug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-indigo-300 inline-flex items-center gap-1.5"
-                    >
-                      <span>Official Wiki</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
+                <div className="flex flex-wrap items-center gap-2">
                   {selectedEntry.relatedTab && onNavigateTab && (
                     <button
                       type="button"
                       onClick={() => onNavigateTab(selectedEntry.relatedTab!.tabId)}
-                      className="px-4 py-2.5 rounded-xl bg-slate-950/85 hover:bg-slate-900 border border-amber-400/50 text-amber-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer backdrop-blur-sm transition-colors"
+                      className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow"
                     >
                       <span>{selectedEntry.relatedTab.label}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => setEditArtworkMode((v) => !v)}
-                    className={`px-3 py-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer backdrop-blur-sm transition-colors ${
-                      editArtworkMode
-                        ? 'bg-indigo-600 border-indigo-400 text-white'
-                        : 'bg-slate-950/85 hover:bg-slate-900 border-slate-700 text-slate-200'
-                    }`}
-                    title="Reposition, zoom, swap sides, or replace hero & section artwork"
+                  <a
+                    href={selectedEntry.announcementUrl || `${wikiBase}${selectedEntry.wikiSlug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-indigo-300 inline-flex items-center gap-1.5"
                   >
-                    <Sliders className="w-3.5 h-3.5" />
-                    <span>{editArtworkMode ? 'Done Editing Art' : 'Edit Artwork'}</span>
-                  </button>
+                    <span>{selectedEntry.announcementUrl ? 'Official Announcement' : 'Official Wiki'}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => setEditArtworkMode((v) => !v)}
+                      className={`px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                        editArtworkMode
+                          ? 'bg-indigo-600 border-indigo-400 text-white'
+                          : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
+                      }`}
+                    >
+                      <Sliders className="w-3.5 h-3.5" />
+                      <span>{editArtworkMode ? 'Done Editing Art' : 'Admin Edit Art'}</span>
+                    </button>
+                  )}
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="p-5 sm:p-6 pb-4 bg-gradient-to-br from-[#101728] via-[#0d1323] to-[#0a0f1c] flex flex-wrap items-start justify-between gap-3 border-b border-slate-800">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                  <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold">
-                    {selectedEntry.patch}
-                  </span>
-                  <span className={`px-2 py-0.5 rounded-md border font-bold ${STATUS_BADGE[selectedEntry.status]}`}>
-                    {selectedEntry.status}
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300">
-                    <Calendar className="w-3 h-3 text-sky-400" />
-                    <span>{selectedEntry.dateRange}</span>
-                  </span>
-                  <span className="text-slate-400">{selectedEntry.eraGroup}</span>
-                </div>
-                <h2 className="text-xl sm:text-2xl font-cinzel font-bold text-white">
-                  {selectedEntry.name}
-                </h2>
-                <p className="text-xs sm:text-sm text-amber-200/90 font-medium">{selectedEntry.shortDesc}</p>
-              </div>
+            )}
 
-              <div className="flex flex-wrap items-center gap-2">
-                {selectedEntry.relatedTab && onNavigateTab && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigateTab(selectedEntry.relatedTab!.tabId)}
-                    className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow"
-                  >
-                    <span>{selectedEntry.relatedTab.label}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
-                <a
-                  href={selectedEntry.announcementUrl || `${wikiBase}${selectedEntry.wikiSlug}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-indigo-300 inline-flex items-center gap-1.5"
-                >
-                  <span>{selectedEntry.announcementUrl ? 'Official Announcement' : 'Official Wiki'}</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setEditArtworkMode((v) => !v)}
-                  className={`px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
-                    editArtworkMode
-                      ? 'bg-indigo-600 border-indigo-400 text-white'
-                      : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
-                  }`}
-                >
-                  <Sliders className="w-3.5 h-3.5" />
-                  <span>{editArtworkMode ? 'Done Editing Art' : 'Edit Artwork'}</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Live Hero Banner Position / Zoom / URL Editor */}
-          {editArtworkMode && (
-            <div className="px-5 sm:px-6 py-4 bg-slate-950 border-b border-indigo-500/35 space-y-3 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[11px] font-bold uppercase text-indigo-300 flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5" />
-                  <span>Hero Banner Position, Zoom &amp; Artwork Editor ({selectedEntry.name})</span>
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(JSON.stringify(artworkOverrides, null, 2)).catch(() => {});
-                      setCopiedOverrides(true);
-                      setTimeout(() => setCopiedOverrides(false), 2200);
-                    }}
-                    className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-sky-300 inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    {copiedOverrides ? <CheckCircle2 className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                    <span>{copiedOverrides ? 'Copied Layout JSON!' : 'Copy Layout JSON'}</span>
-                  </button>
+            {/* Admin-Only Compact Hero Artwork Toolbar (Direct Mouse Drag + Publish Live) */}
+            {isEditing && (
+              <div className="px-5 sm:px-6 py-3 bg-slate-950 border-b border-indigo-500/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+                  <span className="font-mono text-[10px] font-bold uppercase text-amber-300 shrink-0">
+                    Hero Image URL:
+                  </span>
+                  <input
+                    type="text"
+                    value={heroOv.url || ''}
+                    onChange={(e) => updateOverride(heroKey, { url: e.target.value })}
+                    placeholder="Paste Imgur / direct URL or drag hero image above directly..."
+                    className="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-100"
+                  />
+                  <label className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200 cursor-pointer shrink-0">
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleUploadArtworkFile(heroKey, f);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
                   <button
                     type="button"
                     onClick={() => resetOverride(heroKey)}
-                    className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/50 border border-slate-700 text-[11px] text-rose-300 inline-flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/60 border border-slate-700 text-[10px] text-rose-300 inline-flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Reset Hero</span>
                   </button>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-                <label className="md:col-span-3 space-y-1 block">
-                  <span className="text-[10px] font-mono text-slate-400">Horizontal Focus (X: {heroOv.posX}%)</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={heroOv.posX}
-                    onChange={(e) => updateOverride(heroKey, { posX: Number(e.target.value) })}
-                    className="w-full accent-amber-400 cursor-pointer"
-                  />
-                </label>
-                <label className="md:col-span-3 space-y-1 block">
-                  <span className="text-[10px] font-mono text-slate-400">Vertical Focus (Y: {heroOv.posY}%)</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={heroOv.posY}
-                    onChange={(e) => updateOverride(heroKey, { posY: Number(e.target.value) })}
-                    className="w-full accent-amber-400 cursor-pointer"
-                  />
-                </label>
-                <label className="md:col-span-2 space-y-1 block">
-                  <span className="text-[10px] font-mono text-slate-400">Zoom ({heroOv.scale}%)</span>
-                  <input
-                    type="range"
-                    min={100}
-                    max={160}
-                    value={heroOv.scale}
-                    onChange={(e) => updateOverride(heroKey, { scale: Number(e.target.value) })}
-                    className="w-full accent-indigo-400 cursor-pointer"
-                  />
-                </label>
-                <div className="md:col-span-4 space-y-1">
-                  <span className="text-[10px] font-mono text-slate-400 block">Custom Hero Image URL (Imgur / Direct / Upload)</span>
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="text"
-                      value={heroOv.url || ''}
-                      onChange={(e) => updateOverride(heroKey, { url: e.target.value })}
-                      placeholder="Paste image URL or leave blank for official art"
-                      className="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-100"
-                    />
-                    <label className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200 cursor-pointer shrink-0">
-                      Upload
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          const f = e.target.files?.[0];
-                          if (f) handleUploadArtworkFile(heroKey, f);
-                          e.target.value = '';
-                        }}
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Core Summary Row (How It Works + SSF Tip + Signature Rewards + Boss) */}
-          <div className="p-5 sm:p-6 space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
-              <div className="lg:col-span-7 space-y-3">
-                <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1.5">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>How It Works</span>
-                  </div>
-                  <p className="text-slate-200 leading-relaxed text-xs sm:text-sm">{selectedEntry.overview}</p>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={publishing}
+                    onClick={() => void handlePublishSeasonArtwork()}
+                    className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{publishing ? 'Publishing...' : 'Publish Live to All Users'}</span>
+                  </button>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-500/30 space-y-1.5">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-300 font-bold flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>SSF Priority Tip</span>
-                  </div>
-                  <p className="text-emerald-100/90 leading-relaxed">{selectedEntry.ssfTips}</p>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 space-y-3">
-                <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Signature Rewards &amp; Systems</span>
-                  </div>
-                  <ul className="space-y-1.5">
-                    {selectedEntry.keyRewards.map((rw) => (
-                      <li key={rw} className="flex items-start gap-2 text-slate-200">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-                        <span>{rw}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {selectedEntry.endgameBoss && (
-                  <div className="p-3.5 rounded-xl bg-purple-950/20 border border-purple-500/30 flex items-center gap-2.5">
-                    <Crown className="w-4 h-4 text-purple-300 shrink-0" />
-                    <div>
-                      <div className="text-[10px] font-mono uppercase text-purple-300 font-bold">Endgame Boss</div>
-                      <div className="text-xs font-bold text-white">{selectedEntry.endgameBoss}</div>
-                    </div>
+                {publishNotice && (
+                  <div className="w-full text-[11px] font-mono text-emerald-300 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>{publishNotice}</span>
                   </div>
                 )}
               </div>
-            </div>
+            )}
 
-            {/* Rich Expansion Showcase Sections (Pulled from Official GGG Announcement) */}
-            {selectedEntry.showcaseSections && selectedEntry.showcaseSections.length > 0 && (
-              <div className="space-y-5 pt-4 border-t border-slate-800/90">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
-                    <h3 className="font-cinzel font-bold text-base sm:text-lg text-white">
-                      Expansion Deep-Dive Highlights
-                    </h3>
+            {/* Core Summary Row (How It Works + SSF Tip + Signature Rewards + Boss) */}
+            <div className="p-5 sm:p-6 space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+                <div className="lg:col-span-7 space-y-3">
+                  <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1.5">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5 text-indigo-400" />
+                      <span>How It Works</span>
+                    </div>
+                    <p className="text-slate-200 leading-relaxed text-xs sm:text-sm">{selectedEntry.overview}</p>
                   </div>
-                  {selectedEntry.announcementUrl && (
-                    <a
-                      href={selectedEntry.announcementUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] font-mono text-amber-300 hover:text-amber-200 inline-flex items-center gap-1 underline underline-offset-2"
-                    >
-                      <span>View full official reveal on pathofexile2.com</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
+
+                  <div className="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-500/30 space-y-1.5">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-300 font-bold flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>SSF Priority Tip</span>
+                    </div>
+                    <p className="text-emerald-100/90 leading-relaxed">{selectedEntry.ssfTips}</p>
+                  </div>
                 </div>
 
-                <div className="space-y-5">
-                  {selectedEntry.showcaseSections.map((sec, idx) => {
-                    const secKey = `${selectedEntry.id}::${sec.id}`;
-                    const defaultLayout: 'left' | 'right' = idx % 2 === 1 ? 'right' : 'left';
-                    const ov = getOverride(secKey, defaultLayout);
-                    const effectiveSecUrl = normalizeArtworkUrl(ov.url) || sec.imageUrl || '';
-                    const isTopLayout = ov.layout === 'top';
-                    const isRightLayout = ov.layout === 'right';
+                <div className="lg:col-span-5 space-y-3">
+                  <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Signature Rewards &amp; Systems</span>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {selectedEntry.keyRewards.map((rw) => (
+                        <li key={rw} className="flex items-start gap-2 text-slate-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
+                          <span>{rw}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-                    return (
-                    <div
-                      key={sec.id}
-                      className="rounded-2xl border border-slate-800/95 bg-slate-950/75 overflow-hidden shadow-lg"
-                    >
-                      <div
-                        className={`grid grid-cols-1 ${
-                          effectiveSecUrl && !isTopLayout ? 'lg:grid-cols-12' : ''
-                        } items-stretch`}
+                  {selectedEntry.endgameBoss && (
+                    <div className="p-3.5 rounded-xl bg-purple-950/20 border border-purple-500/30 flex items-center gap-2.5">
+                      <Crown className="w-4 h-4 text-purple-300 shrink-0" />
+                      <div>
+                        <div className="text-[10px] font-mono uppercase text-purple-300 font-bold">Endgame Boss</div>
+                        <div className="text-xs font-bold text-white">{selectedEntry.endgameBoss}</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Rich Expansion Showcase Sections */}
+              {selectedEntry.showcaseSections && selectedEntry.showcaseSections.length > 0 && (
+                <div className="space-y-5 pt-4 border-t border-slate-800/90">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-amber-400" />
+                      <h3 className="font-cinzel font-bold text-base sm:text-lg text-white">
+                        Expansion Deep-Dive Highlights
+                      </h3>
+                    </div>
+                    {selectedEntry.announcementUrl && (
+                      <a
+                        href={selectedEntry.announcementUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-mono text-amber-300 hover:text-amber-200 inline-flex items-center gap-1 underline underline-offset-2"
                       >
-                        {effectiveSecUrl && (
+                        <span>View full official announcement</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+
+                  <div className="space-y-5">
+                    {selectedEntry.showcaseSections.map((sec, idx) => {
+                      const secKey = `${selectedEntry.id}::${sec.id}`;
+                      const defaultLayout: 'left' | 'right' = idx % 2 === 1 ? 'right' : 'left';
+                      const ov = getOverride(secKey, defaultLayout);
+                      const effectiveSecUrl = normalizeArtworkUrl(ov.url) || sec.imageUrl || '';
+                      const isTopLayout = ov.layout === 'top';
+                      const isRightLayout = ov.layout === 'right';
+
+                      return (
+                        <div
+                          key={sec.id}
+                          className="rounded-2xl border border-slate-800/95 bg-slate-950/75 overflow-hidden shadow-lg"
+                        >
                           <div
-                            className={`${
-                              isTopLayout
-                                ? 'w-full h-[220px] sm:h-[280px] border-b border-slate-800'
-                                : `lg:col-span-5 min-h-[210px] sm:min-h-[250px] ${isRightLayout ? 'lg:order-2' : ''}`
-                            } relative overflow-hidden bg-slate-950`}
+                            className={`grid grid-cols-1 ${
+                              effectiveSecUrl && !isTopLayout ? 'lg:grid-cols-12' : ''
+                            } items-stretch`}
                           >
-                            <img
-                              src={effectiveSecUrl}
-                              alt={sec.title}
-                              loading="lazy"
-                              style={{
-                                objectPosition: `${ov.posX}% ${ov.posY}%`,
-                                transform: `scale(${ov.scale / 100})`
-                              }}
-                              className="w-full h-full object-cover transition-transform duration-150"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent lg:bg-none" />
-                          </div>
-                        )}
-
-                        <div className={`${effectiveSecUrl && !isTopLayout ? 'lg:col-span-7' : ''} p-4 sm:p-5 space-y-3.5 flex flex-col justify-center`}>
-                          <div className="space-y-1">
-                            <span className="inline-block px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-mono uppercase tracking-wider font-bold text-amber-300">
-                              {sec.badge}
-                            </span>
-                            <h4 className="font-cinzel font-bold text-lg sm:text-xl text-white">
-                              {sec.title}
-                            </h4>
-                            {sec.subtitle && (
-                              <div className="text-xs font-medium text-sky-300/90">{sec.subtitle}</div>
+                            {effectiveSecUrl && (
+                              <EditableArtworkFrame
+                                src={effectiveSecUrl}
+                                alt={sec.title}
+                                override={ov}
+                                editable={isEditing}
+                                defaultHeightPx={isTopLayout ? 280 : 280}
+                                onChange={(patch) => updateOverride(secKey, patch, defaultLayout)}
+                                className={
+                                  isTopLayout
+                                    ? 'w-full border-b border-slate-800'
+                                    : `lg:col-span-5 ${isRightLayout ? 'lg:order-2' : ''}`
+                                }
+                              >
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent lg:bg-none" />
+                              </EditableArtworkFrame>
                             )}
+
+                            <div
+                              className={`${
+                                effectiveSecUrl && !isTopLayout ? 'lg:col-span-7' : ''
+                              } p-4 sm:p-5 space-y-3.5 flex flex-col justify-center`}
+                            >
+                              <div className="space-y-1">
+                                <span className="inline-block px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-mono uppercase tracking-wider font-bold text-amber-300">
+                                  {sec.badge}
+                                </span>
+                                <h4 className="font-cinzel font-bold text-lg sm:text-xl text-white">
+                                  {sec.title}
+                                </h4>
+                                {sec.subtitle && (
+                                  <div className="text-xs font-medium text-sky-300/90">{sec.subtitle}</div>
+                                )}
+                              </div>
+
+                              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                {sec.description}
+                              </p>
+
+                              {sec.highlights && sec.highlights.length > 0 && (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                                  {sec.highlights.map((hl) => (
+                                    <div
+                                      key={hl.title}
+                                      className="p-3 rounded-xl bg-slate-900/90 border border-slate-800/90 space-y-1"
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="text-xs font-bold text-amber-200 leading-tight">
+                                          {hl.title}
+                                        </span>
+                                        {hl.tag && (
+                                          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 shrink-0">
+                                            {hl.tag}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p className="text-[11px] text-slate-300 leading-snug">{hl.desc}</p>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
                           </div>
 
-                          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                            {sec.description}
-                          </p>
+                          {/* Admin-Only Compact Section Layout & Image URL Bar (No Sliders) */}
+                          {isEditing && (
+                            <div className="px-4 py-2.5 bg-slate-900/95 border-t border-indigo-500/30 flex flex-wrap items-center justify-between gap-2.5 text-[11px]">
+                              <div className="flex items-center gap-1">
+                                <span className="text-[10px] font-mono text-slate-400 mr-1">Side:</span>
+                                {(['left', 'right', 'top'] as const).map((pos) => (
+                                  <button
+                                    key={pos}
+                                    type="button"
+                                    onClick={() => updateOverride(secKey, { layout: pos }, defaultLayout)}
+                                    className={`px-2 py-1 rounded border text-[10px] font-mono font-bold uppercase cursor-pointer ${
+                                      ov.layout === pos
+                                        ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                                    }`}
+                                  >
+                                    {pos}
+                                  </button>
+                                ))}
+                              </div>
 
-                          {sec.highlights && sec.highlights.length > 0 && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                              {sec.highlights.map((hl) => (
-                                <div
-                                  key={hl.title}
-                                  className="p-3 rounded-xl bg-slate-900/90 border border-slate-800/90 space-y-1"
+                              <div className="flex items-center gap-1.5 flex-1 min-w-[220px]">
+                                <input
+                                  type="text"
+                                  value={ov.url || ''}
+                                  onChange={(e) => updateOverride(secKey, { url: e.target.value }, defaultLayout)}
+                                  placeholder="Replace image URL (Imgur / direct) or drag image directly..."
+                                  className="flex-1 min-w-0 px-2.5 py-1 rounded bg-slate-950 border border-slate-700 text-[10px] text-slate-100"
+                                />
+                                <label className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200 cursor-pointer shrink-0">
+                                  Upload
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                      const f = e.target.files?.[0];
+                                      if (f) handleUploadArtworkFile(secKey, f);
+                                      e.target.value = '';
+                                    }}
+                                  />
+                                </label>
+                                <button
+                                  type="button"
+                                  onClick={() => resetOverride(secKey)}
+                                  className="p-1.5 rounded bg-slate-950 hover:bg-rose-950/60 border border-slate-700 text-rose-300 cursor-pointer shrink-0"
+                                  title="Reset section artwork"
                                 >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-bold text-amber-200 leading-tight">
-                                      {hl.title}
-                                    </span>
-                                    {hl.tag && (
-                                      <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 shrink-0">
-                                        {hl.tag}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="text-[11px] text-slate-300 leading-snug">{hl.desc}</p>
-                                </div>
-                              ))}
+                                  <RotateCcw className="w-3 h-3" />
+                                </button>
+                              </div>
                             </div>
                           )}
                         </div>
-                      </div>
-
-                      {/* Inline Section Artwork Reposition / Swap / Replace Bar */}
-                      {editArtworkMode && (
-                        <div className="px-4 py-3 bg-slate-900/95 border-t border-indigo-500/30 grid grid-cols-1 md:grid-cols-12 gap-3 items-center text-[11px]">
-                          <div className="md:col-span-2 flex items-center gap-1">
-                            {(['left', 'right', 'top'] as const).map((pos) => (
-                              <button
-                                key={pos}
-                                type="button"
-                                onClick={() => updateOverride(secKey, { layout: pos }, defaultLayout)}
-                                className={`flex-1 py-1 rounded border text-[10px] font-mono font-bold uppercase cursor-pointer ${
-                                  ov.layout === pos
-                                    ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                                }`}
-                              >
-                                {pos}
-                              </button>
-                            ))}
-                          </div>
-                          <label className="md:col-span-2 space-y-0.5 block">
-                            <span className="text-[9px] font-mono text-slate-400">X: {ov.posX}%</span>
-                            <input
-                              type="range"
-                              min={0}
-                              max={100}
-                              value={ov.posX}
-                              onChange={(e) => updateOverride(secKey, { posX: Number(e.target.value) }, defaultLayout)}
-                              className="w-full accent-amber-400 cursor-pointer"
-                            />
-                          </label>
-                          <label className="md:col-span-2 space-y-0.5 block">
-                            <span className="text-[9px] font-mono text-slate-400">Y: {ov.posY}%</span>
-                            <input
-                              type="range"
-                              min={0}
-                              max={100}
-                              value={ov.posY}
-                              onChange={(e) => updateOverride(secKey, { posY: Number(e.target.value) }, defaultLayout)}
-                              className="w-full accent-amber-400 cursor-pointer"
-                            />
-                          </label>
-                          <label className="md:col-span-2 space-y-0.5 block">
-                            <span className="text-[9px] font-mono text-slate-400">Zoom: {ov.scale}%</span>
-                            <input
-                              type="range"
-                              min={100}
-                              max={160}
-                              value={ov.scale}
-                              onChange={(e) => updateOverride(secKey, { scale: Number(e.target.value) }, defaultLayout)}
-                              className="w-full accent-indigo-400 cursor-pointer"
-                            />
-                          </label>
-                          <div className="md:col-span-4 flex items-center gap-1.5">
-                            <input
-                              type="text"
-                              value={ov.url || ''}
-                              onChange={(e) => updateOverride(secKey, { url: e.target.value }, defaultLayout)}
-                              placeholder="Replace image URL (Imgur / direct)..."
-                              className="flex-1 min-w-0 px-2 py-1 rounded bg-slate-950 border border-slate-700 text-[10px] text-slate-100"
-                            />
-                            <label className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200 cursor-pointer shrink-0">
-                              Up
-                              <input
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={(e) => {
-                                  const f = e.target.files?.[0];
-                                  if (f) handleUploadArtworkFile(secKey, f);
-                                  e.target.value = '';
-                                }}
-                              />
-                            </label>
-                            <button
-                              type="button"
-                              onClick={() => resetOverride(secKey)}
-                              className="p-1 rounded bg-slate-950 hover:bg-rose-950/60 border border-slate-700 text-rose-300 cursor-pointer shrink-0"
-                              title="Reset section artwork"
-                            >
-                              <RotateCcw className="w-3 h-3" />
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        </section>
+              )}
+            </div>
+          </section>
         );
       })()}
 
@@ -786,7 +958,7 @@ export const SeasonMechanicsView: React.FC<SeasonMechanicsViewProps> = ({
         </div>
       </div>
 
-      {/* Multi-Column Era Directory (At-a-Glance Matrix inspired by TLI Compendium) */}
+      {/* Multi-Column Era Directory */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {filteredGroups.map((group) => (
           <div
