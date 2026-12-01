@@ -102,6 +102,31 @@ function extractRecipesFromTreeJson(rawTree: any, game: 'poe1' | 'poe2'): Anoint
 }
 
 let overridesTableReady = false;
+let communityCraftsTableReady = false;
+
+async function ensureCommunityCraftsTable(db: any): Promise<void> {
+  if (communityCraftsTableReady || !db) return;
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS community_crafts (
+        id TEXT PRIMARY KEY,
+        game TEXT NOT NULL,
+        title TEXT NOT NULL,
+        author TEXT NOT NULL,
+        base_id TEXT NOT NULL,
+        base_name TEXT NOT NULL,
+        ilvl INTEGER NOT NULL,
+        summary TEXT NOT NULL,
+        mods_json TEXT NOT NULL,
+        steps_json TEXT NOT NULL,
+        spent_json TEXT NOT NULL,
+        votes INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+      )`
+    )
+    .run();
+  communityCraftsTableReady = true;
+}
 
 async function ensureOverridesTable(db: any): Promise<void> {
   if (overridesTableReady || !db) return;
@@ -297,6 +322,173 @@ export async function handleToolsRoutes(deps: ToolsRouteDeps): Promise<Response 
         JSON.stringify({ status: 'error', error: err?.message || 'Anoint recipe load failed.' }),
         { status: 500, headers: corsHeaders }
       );
+    }
+  }
+
+  // GET /api/tools/community-crafts?game=poe1|poe2
+  if (url.pathname === '/api/tools/community-crafts' && request.method === 'GET') {
+    const gameParam = (url.searchParams.get('game') || 'poe1').toLowerCase() === 'poe2' ? 'poe2' : 'poe1';
+    try {
+      if (!db) {
+        return new Response(JSON.stringify({ status: 'ok', crafts: [] }), { headers: corsHeaders });
+      }
+      await ensureCommunityCraftsTable(db);
+      const rows = await db
+        .prepare(
+          `SELECT id, game, title, author, base_id, base_name, ilvl, summary, mods_json, steps_json, spent_json, votes, created_at
+           FROM community_crafts
+           WHERE game = ?
+           ORDER BY votes DESC, created_at DESC
+           LIMIT 60`
+        )
+        .bind(gameParam)
+        .all();
+      const crafts = ((rows.results || []) as any[]).map((r) => ({
+        id: String(r.id),
+        game: String(r.game),
+        title: String(r.title),
+        author: String(r.author),
+        baseId: String(r.base_id),
+        baseName: String(r.base_name),
+        ilvl: Number(r.ilvl || 85),
+        summary: String(r.summary || ''),
+        mods: (() => { try { return JSON.parse(String(r.mods_json)); } catch { return []; } })(),
+        steps: (() => { try { return JSON.parse(String(r.steps_json)); } catch { return []; } })(),
+        currencySpent: (() => { try { return JSON.parse(String(r.spent_json)); } catch { return {}; } })(),
+        votes: Number(r.votes || 0),
+        createdAt: String(r.created_at || '')
+      }));
+      return new Response(JSON.stringify({ status: 'ok', crafts }), { headers: corsHeaders });
+    } catch (err: any) {
+      return new Response(
+        JSON.stringify({ status: 'error', error: err?.message || 'Failed to load community crafts.' }),
+        { status: 500, headers: corsHeaders }
+      );
+    }
+  }
+
+  // POST /api/tools/community-crafts (Publish a simulated craft recipe)
+  if (url.pathname === '/api/tools/community-crafts' && request.method === 'POST') {
+    try {
+      const sess = readVerifiedSession ? await readVerifiedSession(request, env) : null;
+      if (!sess) {
+        return new Response(JSON.stringify({ error: 'Sign in to publish a Community Craft.' }), {
+          status: 401,
+          headers: corsHeaders
+        });
+      }
+      if (!db) {
+        return new Response(JSON.stringify({ error: 'Database unavailable.' }), { status: 503, headers: corsHeaders });
+      }
+      await ensureCommunityCraftsTable(db);
+      const body: any = await request.json();
+      const game = String(body?.game || 'poe1').toLowerCase() === 'poe2' ? 'poe2' : 'poe1';
+      const title = String(body?.title || '').trim().slice(0, 90);
+      const baseId = String(body?.baseId || '').trim().slice(0, 80);
+      const baseName = String(body?.baseName || '').trim().slice(0, 80);
+      const ilvl = Math.max(1, Math.min(100, Number(body?.ilvl || 85)));
+      const summary = String(body?.summary || '').trim().slice(0, 400);
+      const mods = Array.isArray(body?.mods) ? body.mods.slice(0, 10).map(String) : [];
+      const steps = Array.isArray(body?.steps) ? body.steps.slice(0, 60) : [];
+      const currencySpent = body?.currencySpent && typeof body.currencySpent === 'object' ? body.currencySpent : {};
+
+      if (!title || !baseName) {
+        return new Response(JSON.stringify({ error: 'Title and base item are required.' }), {
+          status: 400,
+          headers: corsHeaders
+        });
+      }
+      const id = `craft_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      const nowIso = new Date().toISOString();
+      await db
+        .prepare(
+          `INSERT INTO community_crafts (id, game, title, author, base_id, base_name, ilvl, summary, mods_json, steps_json, spent_json, votes, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`
+        )
+        .bind(
+          id,
+          game,
+          title,
+          sess.handle,
+          baseId || 'custom',
+          baseName,
+          ilvl,
+          summary,
+          JSON.stringify(mods),
+          JSON.stringify(steps),
+          JSON.stringify(currencySpent),
+          nowIso
+        )
+        .run();
+
+      return new Response(JSON.stringify({ status: 'ok', id, createdAt: nowIso }), { headers: corsHeaders });
+    } catch (err: any) {
+      return new Response(
+        JSON.stringify({ error: err?.message || 'Failed to publish community craft.' }),
+        { status: 500, headers: corsHeaders }
+      );
+    }
+  }
+
+  // POST /api/tools/community-crafts/vote
+  if (url.pathname === '/api/tools/community-crafts/vote' && request.method === 'POST') {
+    try {
+      const sess = readVerifiedSession ? await readVerifiedSession(request, env) : null;
+      if (!sess) {
+        return new Response(JSON.stringify({ error: 'Sign in to upvote Community Crafts.' }), {
+          status: 401,
+          headers: corsHeaders
+        });
+      }
+      if (!db) {
+        return new Response(JSON.stringify({ error: 'Database unavailable.' }), { status: 503, headers: corsHeaders });
+      }
+      await ensureCommunityCraftsTable(db);
+      const body: any = await request.json();
+      const id = String(body?.id || '').trim();
+      if (!id) {
+        return new Response(JSON.stringify({ error: 'Craft id is required.' }), { status: 400, headers: corsHeaders });
+      }
+      await db.prepare('UPDATE community_crafts SET votes = votes + 1 WHERE id = ?').bind(id).run();
+      return new Response(JSON.stringify({ status: 'ok', id }), { headers: corsHeaders });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: err?.message || 'Vote failed.' }), {
+        status: 500,
+        headers: corsHeaders
+      });
+    }
+  }
+
+  // DELETE /api/tools/community-crafts
+  if (url.pathname === '/api/tools/community-crafts' && request.method === 'DELETE') {
+    try {
+      const sess = readVerifiedSession ? await readVerifiedSession(request, env) : null;
+      if (!sess) {
+        return new Response(JSON.stringify({ error: 'Authentication required.' }), { status: 401, headers: corsHeaders });
+      }
+      if (!db) {
+        return new Response(JSON.stringify({ error: 'Database unavailable.' }), { status: 503, headers: corsHeaders });
+      }
+      await ensureCommunityCraftsTable(db);
+      const body: any = await request.json();
+      const id = String(body?.id || '').trim();
+      const row: any = await db.prepare('SELECT author FROM community_crafts WHERE id = ?').bind(id).first();
+      if (!row) {
+        return new Response(JSON.stringify({ error: 'Craft not found.' }), { status: 404, headers: corsHeaders });
+      }
+      if (!sess.isAdmin && String(row.author).toLowerCase() !== sess.handle.toLowerCase()) {
+        return new Response(JSON.stringify({ error: 'Only the author or an admin can delete this craft.' }), {
+          status: 403,
+          headers: corsHeaders
+        });
+      }
+      await db.prepare('DELETE FROM community_crafts WHERE id = ?').bind(id).run();
+      return new Response(JSON.stringify({ status: 'ok', id, deleted: true }), { headers: corsHeaders });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: err?.message || 'Delete failed.' }), {
+        status: 500,
+        headers: corsHeaders
+      });
     }
   }
 

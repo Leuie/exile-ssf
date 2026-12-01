@@ -29,7 +29,8 @@ import {
   WifiOff,
   Droplets,
   Scale,
-  NotebookPen
+  NotebookPen,
+  Hammer
 } from "lucide-react";
 import { readActiveCharacter, type ActiveCharacterContext } from '../utils/activeCharacter';
 import { InboxBellDrawer } from './ui/InboxBellDrawer';
@@ -180,6 +181,7 @@ interface NavGroup {
         { id: 'anoint_calculator', label: 'Oil Anoint Calc', icon: Droplets, badge: 'NEW' },
         { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
         { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
+        { id: 'crafting_simulator', label: 'Craft Sim', icon: Hammer, badge: 'NEW' },
         { id: 'tool_setup', label: 'Tool Setup', icon: Sliders, badge: 'Sync' }
       ]
     },
@@ -234,6 +236,7 @@ interface NavGroup {
         { id: 'anoint_calculator', label: 'Instill Calc', icon: Droplets, badge: 'NEW' },
         { id: 'item_compare', label: 'Compare Item', icon: Scale, badge: 'NEW' },
         { id: 'notes_whiteboard', label: 'Notes & Board', icon: NotebookPen, badge: 'NEW' },
+        { id: 'crafting_simulator', label: 'Craft Sim', icon: Hammer, badge: 'NEW' },
         { id: 'tool_setup', label: 'Tool Setup', icon: Sliders, badge: 'Sync' }
       ]
     },

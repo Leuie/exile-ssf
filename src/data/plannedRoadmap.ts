@@ -365,7 +365,8 @@ export const PLANNED_ROADMAP_ITEMS: PlannedRoadmapItem[] = [
     description:
       'Practice crafting items for free in your browser before spending your real stash currency! Test Alterations, Chaos Orbs, Essences, Harvest, Benchcrafts (PoE 1) and Omens or Exalted Orbs (PoE 2), see how much currency it takes on average, and browse or replay step-by-step crafting recipes shared by other players.',
     scope: 'PoE 1 & PoE 2',
-    status: 'planned'
+    status: 'shipped',
+    shippedNote: 'Shipped in v3.52.0'
   },
   {
     id: 'rm-visual-loot-filter',

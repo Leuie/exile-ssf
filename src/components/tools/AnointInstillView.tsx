@@ -490,7 +490,7 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
             subTab === 'budget' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
           }`}
         >
-          Budget Progression Gems ({resolvedBudgetPicks.length})
+          Budget Anointments ({resolvedBudgetPicks.length})
         </button>
         {selectedGame === 'poe1' && (
           <button
@@ -803,7 +803,7 @@ export const AnointInstillView: React.FC<AnointInstillViewProps> = ({
       {subTab === 'budget' && (
         <section className="space-y-3">
           <div className="p-4 rounded-2xl border border-emerald-500/35 bg-emerald-950/15 text-xs text-emerald-100">
-            <strong className="text-emerald-200">SSF Hidden-Gem Progression Anoints:</strong> Cheap, high-impact passives that fix attributes, resistances, mana leech, recovery, or movement speed during Acts &amp; early Maps/Waystones—every recipe below is pulled live from the official game tree.
+            <strong className="text-emerald-200">Budget Anointments:</strong> Cheap, high impact notables that help you band-aid fix your characters attributes, resistances, mana leech, recovery, or movement speed during the Campaign Acts &amp; early Maps/Waystones.
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {resolvedBudgetPicks.map(({ pick, recipeEntry }) => {
