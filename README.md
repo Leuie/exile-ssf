@@ -11,7 +11,7 @@
   ╚══════╝╚═╝  ╚═╝╚═╝╚══════╝╚══════╝    ╚══════╝╚══════╝╚═╝     
 ```
 
-**Live Domain:** [exilessf.app](https://exilessf.app) • **Version:** `v3.54.0` • **Platforms:** Path of Exile 1 (3.30 Covens of Umbra) & Path of Exile 2 (0.5 Return of the Ancients)
+**Live Domain:** [exilessf.app](https://exilessf.app) • **Version:** `v3.54.0` • **Platforms:** Path of Exile 1 & Path of Exile 2
 
 [![Domain](https://img.shields.io/badge/Domain-exilessf.app-0ea5e9?style=for-the-badge&logo=cloudflare&logoColor=white)](https://exilessf.app)
 [![Cloudflare D1](https://img.shields.io/badge/Cloudflare_D1-SQLite_Edge_DB-F38020?style=for-the-badge&logo=cloudflareworkers&logoColor=white)](https://developers.cloudflare.com/d1/)
