@@ -399,10 +399,10 @@ export const POE2_ASCENDANCIES: AscendancyEntry[] = [
     ssfTier: 'S',
     artworkUrl: poe2Art('IconIntFour_Witch1.webp'),
     archetypes: ['Minion', 'Spell', 'Tank'],
-    headline: 'Loyal Hellhound Mitigation, Demon Form Cast Speed & Spirit Scaling',
-    keyStrengths: ['Loyal Hellhound (20% Damage Taken by Hound)', 'Beidat\'s Will (Reserve Life for Extra Spirit)', 'Altered Flesh (20% Cold/Light as Fire)'],
-    signatureSkills: ['Skeletal Arsonists', 'Skeletal Frost Mages', 'Raging Spirits', 'Flame Wall'],
-    ssfTip: 'Top SSF starter for PoE 2—Hellhound + extra Spirit from Life lets you field a massive minion army early.'
+    headline: '1.0 Rework: Loyal Pack (3 Hounds), Vassal of K\'Tash & Infernal Covenants',
+    keyStrengths: ['Loyal Pack (+2 Infernal Hounds w/ Charge-Explode Command)', 'Vassal of K\'Tash (Summon Demon Magus Casts Socketed Spells)', 'Infernal Covenant (Beidat / Ghorr / K\'Tash Aura Choices)'],
+    signatureSkills: ['Skeletal Arsonists', 'Raging Spirits', 'Summon Demon Magus', 'Flame Wall'],
+    ssfTip: 'In 1.0, Loyal Pack + Vassal of K\'Tash and Beidat\'s Will (33% Life reserved) give unmatched SSF minion & spell scaling.'
   },
   {
     id: 'poe2_blood_mage',
@@ -413,10 +413,10 @@ export const POE2_ASCENDANCIES: AscendancyEntry[] = [
     ssfTier: 'A',
     artworkUrl: poe2Art('IconIntFour_Witch2.webp'),
     archetypes: ['Spell', 'Crit', 'Tank'],
-    headline: '15% Base Spell Crit, Overflowing Life Remnants & Spell Leech',
-    keyStrengths: ['Sunder the Flesh (15% Base Crit for Spells)', 'Sanguimancy (Overflowing Life Orbs)', 'Crimson Power (Body Armour ES → Max Life)'],
-    signatureSkills: ['Spark', 'Detonate Dead', 'Bonestorm', 'Hexblast'],
-    ssfTip: 'Wait until 4 Ascendancy points before taking Sanguimancy if your early life recovery feels tight.'
+    headline: '1.0 Rework: 15% Base Spell Crit, Exsanguinate, Blood Reservoir & Dominate',
+    keyStrengths: ['Sunder the Flesh (15% Base Crit for Spells)', 'Blood Barbs (Exsanguinate Chaining Corrupted Blood)', 'Sanguine Tides (Blood Reservoir Stores Leeched Life as AoE)'],
+    signatureSkills: ['Exsanguinate', 'Spark', 'Bonestorm', 'Dominate'],
+    ssfTip: '1.0 adds Exsanguinate, Blood Reservoir AoE bursts, and Dominion of Blood — pair with Vitality Siphon for smooth SSF recovery.'
   },
   {
     id: 'poe2_lich',
@@ -480,13 +480,13 @@ export const POE2_ASCENDANCIES: AscendancyEntry[] = [
     baseClass: 'Monk',
     name: 'Acolyte of Chayula',
     attribute: 'DEX/INT',
-    ssfTier: 'B',
+    ssfTier: 'A',
     artworkUrl: poe2Art('IconDexIntFourb_Monk2.webp'),
     archetypes: ['Melee', 'DoT', 'Tank'],
-    headline: 'Darkness Shield, Instant Mana/ES Leech & Chaos Conversion',
-    keyStrengths: ['Ravenous Doubts (Instant Mana Leech + ES Leech)', 'Reality Rending (Extra Chaos Damage)', 'Embrace the Darkness'],
-    signatureSkills: ['Flicker Strike', 'Tempest Flurry', 'Hand of Chayula'],
-    ssfTip: 'Instant ES leech via Ravenous Doubts shines once you have a high-DPS physical Quarterstaff.'
+    headline: '1.0 Rework: Herald of Chayula Decay Explosions, Keeper of the Flame & 20% Phys as Chaos',
+    keyStrengths: ['Herald of the Dreamer (Herald of Chayula Decay + Dreamer\'s Wrath Detonate)', 'Order of the Keepers (Keeper of the Flame Quarterstaff Companion)', 'Chayula\'s Gift (20% Phys Taken as Chaos) & 4-Choice Unravelling'],
+    signatureSkills: ['Herald of Chayula', 'Dreamer\'s Wrath', 'Tempest Flurry', 'Hand of Chayula'],
+    ssfTip: '1.0 massively upgrades Chayula with Herald of Chayula Decay explosions, Dreamer\'s Wrath boss detonations, and 20% Phys-as-Chaos mitigation.'
   },
   {
     id: 'poe2_witchhunter',
@@ -525,9 +525,65 @@ export const POE2_ASCENDANCIES: AscendancyEntry[] = [
     ssfTier: 'A',
     artworkUrl: poe2Art('IconStrDexFourb_Mercenary3.webp'),
     archetypes: ['Attack', 'Totem', 'Utility'],
-    headline: '50% Less Spirit Cost for Persistent Buffs, Pin Enemies & Ballista Support',
-    keyStrengths: ['A Solid Plan (50% Less Spirit Reservation)', 'Right Where We Want Them (Projectiles Pin)', 'Watch How I Do It (Allies Gain Weapon Dmg)'],
+    headline: '50% Less Spirit Cost for Persistent Buffs, Pin Enemies & Double Banner Glory',
+    keyStrengths: ['A Solid Plan (50% Less Spirit Reservation)', 'Right Where We Want Them (Projectiles Pin)', 'Whoever Pays Best (Double Max Glory for Banners)'],
     signatureSkills: ['Siege Cascade', 'Artillery Ballista', 'Explosive Shot'],
-    ssfTip: '50% less Spirit reservation lets SSF players run extra Heralds and defensive auras comfortably.'
+    ssfTip: '50% less Spirit reservation + 1.0\'s reworked multi-Banner system makes Tactician a powerhouse SSF all-rounder.'
+  },
+  {
+    id: 'poe2_knight',
+    game: 'poe2',
+    baseClass: 'Duelist',
+    name: 'The Knight',
+    attribute: 'STR/DEX',
+    ssfTier: 'S',
+    artworkUrl: 'https://pathofexile2.com/protected/image/poe2/early-access/character-classes/portraits/knight.webp?key=vYvtcv59D6LWFMCm63bJJw',
+    archetypes: ['Tank', 'Melee', 'Attack'],
+    headline: '1.0 Duelist Ascendancy: Armoured Swordmaster, Parry Counter-Strikes & Stance Defence',
+    keyStrengths: ['Sword & Targe Parry Mastery (Counter-Attacks & Heavy Stun)', 'Ready / Blood / Sand Stance Synergies', 'High Armour & Block Mitigation for Hardcore / SSF'],
+    signatureSkills: ['Arcane Parry', 'Eviscerate', 'Cyclone', 'Charged Slash', 'Worldcutter'],
+    ssfTip: 'New in 1.0 Conquerors of Wraeclast — pair a high-block Targe with Arcane Parry and Eviscerate for rock-solid SSF bossing.'
+  },
+  {
+    id: 'poe2_master_at_arms',
+    game: 'poe2',
+    baseClass: 'Duelist',
+    name: 'The Master at Arms',
+    attribute: 'STR/DEX',
+    ssfTier: 'S',
+    artworkUrl: 'https://pathofexile2.com/protected/image/poe2/early-access/character-classes/portraits/weapon-master.webp?key=zfNl8GdH4mPw4RFtN7-yZg',
+    archetypes: ['Melee', 'Attack', 'Speed'],
+    headline: '1.0 Duelist Ascendancy: Blood & Sand Stance Mastery, Rapid Sword Combos & Bleed',
+    keyStrengths: ['Dynamic Blood & Sand Stance Switching (Single-Target vs AoE)', '23 New Duelist Sword Skills & 140 Duelist Tree Passives', 'Synergizes with 1.0 Doubled Bleeding Magnitude (30% / 8s)'],
+    signatureSkills: ['Cyclone', 'Perforate', 'Rain of Steel', 'Haemorrhage', 'Blade Conduit'],
+    ssfTip: 'New in 1.0 — 1.0 doubled base Bleeding magnitude to 30% over 8s, making Master at Arms Bleed/Impale Sword builds shine in SSF.'
+  },
+  {
+    id: 'poe2_assassin',
+    game: 'poe2',
+    baseClass: 'Shadow',
+    name: 'The Assassin',
+    attribute: 'DEX/INT',
+    ssfTier: 'S',
+    artworkUrl: 'https://pathofexile2.com/protected/image/poe2/early-access/character-classes/portraits/assassin.webp?key=F0y1kZXhJWWnWgS0ePVPgg',
+    archetypes: ['Attack', 'Crit', 'DoT'],
+    headline: '1.0 Shadow Ascendancy: Lethal Dagger Crits, Shade Clones & Necrotic Poison / Decay',
+    keyStrengths: ['Dagger Crit & Ambush Burst Scaling', 'Autonomous Shade Spawning & Stealth Windows', 'Synergizes with 1.0 Necrotic Poison & 4s Poison Duration'],
+    signatureSkills: ['Blade Vortex', 'Cobra Lash', 'Viper Strike', 'Nightmare', 'Whirling Blades'],
+    ssfTip: 'New in 1.0 — Poison base duration doubled to 4s and Necrotic Poison bypasses the stack limit, giving Assassin huge SSF single-target.'
+  },
+  {
+    id: 'poe2_infiltrator',
+    game: 'poe2',
+    baseClass: 'Shadow',
+    name: 'The Infiltrator',
+    attribute: 'DEX/INT',
+    ssfTier: 'S',
+    artworkUrl: 'https://pathofexile2.com/protected/image/poe2/early-access/character-classes/portraits/inflitrator.webp?key=FdkUnbB5WaQElH94m-8oBg',
+    archetypes: ['Utility', 'DoT', 'Speed'],
+    headline: '1.0 Shadow Ascendancy: Stealth, 20+ Trap Bases, Proxy Sabotage & Tactical Ambush',
+    keyStrengths: ['Dedicated Trap & Sabotage Scaling (Multitrap & Planned Fuse)', 'Cloak of Darkness & Duplicity Stealth Mobility', 'Safe Off-Screen Bossing ideal for SSF & Pinnacle Fights'],
+    signatureSkills: ['Fire Trap', 'Freezing Trap', 'Poison Trap', 'Cluster Trap', 'Ethereal Knives'],
+    ssfTip: 'New in 1.0 — Traps scale cleanly off gem levels and 20+ new Trap bases, making Infiltrator one of the safest 1.0 SSF league starters.'
   }
 ];

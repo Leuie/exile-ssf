@@ -134,7 +134,7 @@ export const PrivateLeaguesDirectoryView: React.FC<PrivateLeaguesDirectoryViewPr
       setExpansion('Coven of Umbra');
       setVersion('3.30');
     } else {
-      setExpansion('Return of the Ancients');
+      setExpansion('Conquerors of Wraeclast');
       setVersion('0.5');
     }
     createDialogRef.current?.showModal();
@@ -604,7 +604,7 @@ export const PrivateLeaguesDirectoryView: React.FC<PrivateLeaguesDirectoryViewPr
                     setExpansion('Coven of Umbra');
                     setVersion('3.30');
                   } else {
-                    setExpansion('Return of the Ancients');
+                    setExpansion('Conquerors of Wraeclast');
                     setVersion('0.5');
                   }
                 }}

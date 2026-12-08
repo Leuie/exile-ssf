@@ -19,13 +19,28 @@ export interface SiteChangelogRelease {
 
 export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
+    id: 'rel-2026-12-08-poe2-10-conquerors-of-wraeclast',
+    version: 'v3.59.0',
+    title: 'Path of Exile 2: 1.0 Full Release (Conquerors of Wraeclast) — Duelist & Shadow Ascendancies, Official 1.0 Showcase, Acts 1–6 & 1.0.0 Patch Notes Sync',
+    dateEst: 'Dec 8, 2026 • 12:15 AM EST',
+    isMajor: true,
+    tier: 'major',
+    badge: 'Latest Release',
+    summary: 'Updated Exile SSF across the board for Path of Exile 2: Content Update 1.0.0 (Conquerors of Wraeclast, launching December 11, 2026) — adding the full 1.0 official expansion showcase, all 4 new Duelist & Shadow Ascendancies with official portraits, 1.0 Ascendancy reworks, Acts 1–6 Campaign & Forgemaster\'s Bench labels, and updated 1.0 league selectors.',
+    changes: [
+      { tag: 'Added', text: 'PoE 2 1.0 Conquerors of Wraeclast Official Showcase (/season-mechanics2?season=poe2-10-launch): full cinematic Hero Banner and 6 official showcase sections covering Acts 5 & 6 (24 areas, 18 bosses, Interludes retired), Conquerors League (Varric, 3 factions, Fractured Reforging, 100+ global castles), The Duelist & The Shadow, 75-point Core Atlas Tree, 66 new / 48 reworked Uniques, 70 new Supports, 12 Lineage Supports, 6 Keystones, 6 Charm Slots, 50% Quality cap, Death Recap, and Pause Inspection.' },
+      { tag: 'Added', text: '4 New 1.0 Ascendancies on /ascendancy2 (21 total PoE 2 Ascendancies): added The Knight and The Master at Arms (Duelist — Swords & Ready/Blood/Sand Stances) plus The Assassin and The Infiltrator (Shadow — Daggers, Stealth, Shades & Traps) with verified official pathofexile2.com portraits.' },
+      { tag: 'Improved', text: '1.0 Ascendancy Reworks Updated: updated Infernalist (Loyal Pack, Vassal of K\'Tash, Infernal Covenants), Blood Mage (Exsanguinate, Blood Reservoir, Dominion of Blood), Acolyte of Chayula (Herald of Chayula Decay explosions, Dreamer\'s Wrath, Keeper of the Flame, 20% Phys as Chaos), and Tactician (multi-Banner Glory).' },
+      { tag: 'Improved', text: 'Sitewide 1.0 Navigation & Hub Parity: updated top league pill to 1.0 Conquerors (/fullrelease), Campaign guide to Acts 1–6 Campaign, Reforging to Salvage & Forgemaster, PoE 2 Hub with direct 1.0.0 Patch Notes link (/community/post/683), and Private League / Build Analyzer 1.0 Conquerors selectors.' }
+    ]
+  },
+  {
     id: 'rel-2026-12-01-season-mechanics-paperdoll-synergies-universal-editor',
     version: 'v3.58.0',
     title: 'Season Mechanics Encyclopedia & PoE 2 Official Showcases, Full-Width Build Paperdoll, 9 Cross-Tool Synergies, Universal Admin Editor & Speed/Security Audit',
     dateEst: 'Dec 1, 2026 • 6:25 PM EST',
     isMajor: true,
     tier: 'major',
-    badge: 'Latest Release',
     summary: 'Launched the complete PoE 1 & PoE 2 Season Mechanics Encyclopedia with official GGG expansion showcases (0.2 Dawn of the Hunt through 0.5.5 Forbidden Rites & 1.0 Conquerors of Wraeclast), upgraded the Build Planner with an Armory-style 8-stage Character Inventory Paperdoll, wired 9 cross-tool synergies, built a sitewide click-to-edit Admin Visual Editor, and hardened bundle splitting, Service Worker caching, and URL security.',
     changes: [
       { tag: 'Added', text: 'Season Mechanics Encyclopedia (/season-mechanics1 & /season-mechanics2): 4-column navbar mega-menu and dedicated compendium covering PoE 1 (2.4–3.30 Covens of Umbra) and PoE 2 (0.1–0.5.5 Forbidden Rites & 1.0 Conquerors of Wraeclast, Dec 11, 2026) with verified league run dates, cinematic hero banners, and official announcement showcases.' },

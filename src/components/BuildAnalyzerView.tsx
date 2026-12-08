@@ -985,6 +985,7 @@ export const BuildAnalyzerView: React.FC<BuildAnalyzerViewProps> = ({
                     ) : (
                       <>
                         <option value="poe1-330-umbra">Ravenwatch Covens of Umbra GSF (PoE 1)</option>
+                        <option value="poe2-10-conquerors">1.0 Conquerors of Wraeclast GSF (PoE 2)</option>
                         <option value="poe2-05-ancients">Return of the Ancients GSF (PoE 2)</option>
                       </>
                     )}

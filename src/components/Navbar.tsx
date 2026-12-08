@@ -66,8 +66,8 @@ const LEAGUE_INFO = {
       'bg-indigo-500/15 border-indigo-500/40 text-indigo-200 hover:border-indigo-400 hover:bg-indigo-500/25'
   },
   poe2: {
-    shortName: '0.5 Ancients',
-    url: 'https://pathofexile2.com/ancients',
+    shortName: '1.0 Conquerors',
+    url: 'https://pathofexile2.com/fullrelease',
     pillCls:
       'bg-cyan-500/15 border-cyan-500/40 text-cyan-200 hover:border-cyan-400 hover:bg-cyan-500/25'
   }
@@ -247,7 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       [
         {
           id: 'campaign',
-          label: selectedGame === 'poe2' ? 'Acts 1–3 Campaign' : 'Acts 1–10 Campaign',
+          label: selectedGame === 'poe2' ? 'Acts 1–6 Campaign' : 'Acts 1–10 Campaign',
           icon: BookOpen
         },
         {
@@ -301,7 +301,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         },
         {
           id: 'vendor_recipes',
-          label: selectedGame === 'poe2' ? 'Salvage & Reforging' : 'Vendor Formulas',
+          label: selectedGame === 'poe2' ? 'Salvage & Forgemaster' : 'Vendor Formulas',
           icon: Scroll
         }
       ].sort((a, b) => a.label.localeCompare(b.label)),

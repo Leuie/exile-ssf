@@ -471,7 +471,7 @@ export function downloadStarterSheetTemplate(): void {
     rows: [
       ['League Name', '', 'Enter your custom Private League name'],
       ['Game (PoE 1 or PoE 2)', 'PoE 2', 'Enter PoE 1 or PoE 2'],
-      ['Patch / Expansion', '', 'e.g. 0.5 Conquerors of Wraeclast or 3.30 Covens of Umbra'],
+      ['Patch / Expansion', '', 'e.g. 1.0 Conquerors of Wraeclast or 3.30 Covens of Umbra'],
       ['Official GGG Private League URL', '', 'https://www.pathofexile.com/private-leagues/league/...'],
       ['Launch Trailer YouTube URL', '', 'Optional custom YouTube link for Command Center'],
       ['Community / Guild HQ Name', '', 'Your guild, community, or friend group name'],

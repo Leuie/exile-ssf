@@ -394,22 +394,219 @@ export const POE1_SEASON_MECHANICS: SeasonMechanicEntry[] = [
 ];
 
 export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
-  // ---- COLUMN 1: UPCOMING MILESTONES ----
+  // ---- COLUMN 1: 1.0 FULL RELEASE ----
   {
     id: 'poe2-10-launch',
     game: 'poe2',
-    eraGroup: 'Upcoming Milestones',
+    eraGroup: '1.0 Full Release',
     patch: '1.0',
     name: 'Conquerors of Wraeclast',
-    dateRange: 'Dec 11, 2026 (Upcoming)',
-    status: 'Upcoming',
-    shortDesc: '1.0 Full Launch — 6-Act Campaign, Conquerors of Wraeclast & New Classes',
+    dateRange: 'Dec 11, 2026 – Present',
+    status: 'Current',
+    shortDesc: 'Full 6-Act Campaign, Conquerors of Wraeclast League, Duelist & Shadow (4 Ascendancies), 75-pt Atlas & 66 New Uniques',
     overview:
-      'Path of Exile 2 1.0 full launch expansion arriving December 11, 2026—completing the 6-Act campaign, launching the Conquerors of Wraeclast challenge league, and expanding classes, ascendancies, and endgame progression.',
-    keyRewards: ['Conquerors of Wraeclast 1.0 Challenge League', 'Full 6-Act Story Campaign', 'Expanded Classes & Ascendancies'],
-    ssfTips: 'Keep your Build Planner templates saved across Early Access—you can clone and adapt them as soon as Conquerors of Wraeclast launches on December 11, 2026.',
-    relatedTab: { tabId: 'build_planner', label: 'Plan Builds for 1.0' },
-    wikiSlug: 'Path_of_Exile_2'
+      'Path of Exile 2 enters Full Release (1.0.0) on December 11, 2026 — completing the six-Act campaign (Acts 5 & 6 in Oriath, removing Interludes), launching the Conquerors of Wraeclast challenge league with Varric, tactical army battles, 3 endgame factions, fractured-modifier castle reforging, and 100+ global siegable castles, while introducing The Duelist (Knight, Master at Arms), The Shadow (Assassin, Infiltrator), Swords, Daggers, Traps, 53+ new skills, 70 new supports, 12 Lineage supports, a 75-point Core Atlas Tree, 66 new Uniques, 6 Charm Slots, 50% Quality cap, Death Recap, Pause Inspection, and macOS support.',
+    keyRewards: [
+      'Conquerors of Wraeclast League: Castle Treasuries, Fractured Reforging & Automated Atlas Commanders',
+      'Full 6-Act Campaign (Acts 5 & 6: 24 Areas, 18 Unique Bosses, 120+ New Base Types)',
+      '2 New Classes & 4 Ascendancies: The Duelist (Knight, Master at Arms) & The Shadow (Assassin, Infiltrator)',
+      '53+ New Skills, 70 New Supports, 12 Lineage Supports, 66 New / 48 Reworked Uniques & 75-pt Core Atlas'
+    ],
+    ssfTips:
+      'Conquer campaign caches and endgame castle treasuries early for the new Fractured Reforging material to lock key prefixes/suffixes before crafting, delegate spare Waystones to Stronghold Commanders for passive SSF loot, and use The Hooded One to reshape regular gems back into Uncut Gems for gold.',
+    endgameBoss: 'The Blood Lord, Twilight Order & 100+ Global Faction Castles',
+    relatedTab: { tabId: 'ascendancy2', label: 'Explore 1.0 Ascendancies' },
+    wikiSlug: 'Path_of_Exile_2',
+    announcementUrl: 'https://pathofexile2.com/fullrelease',
+    heroBannerUrl: 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/Panel12.webp?key=f5BdaVrnyBlqDybhyA_CtA',
+    showcaseSections: [
+      {
+        id: 'cow-story-complete',
+        badge: '1.0 Full Release • Dec 11, 2026',
+        title: 'The Story is Complete — Acts 5 & 6',
+        subtitle: 'Return to Oriath, Confront the Twilight Order & The Beast (Interludes Removed)',
+        description:
+          'Experience the complete six-Act campaign across 24 brand-new areas in an Oriath ravaged by disasters, featuring 18 new Unique Bosses, over 20 Champion Rare encounters, and 120+ Act 5 & 6 themed base item types. All Early Access Interludes have been retired and replaced by the full campaign.',
+        imageUrl: 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/Panel1.webp?key=B-H0EO15aZa6hCIA6-H64A',
+        highlights: [
+          {
+            title: '24 New Areas & 18 Unique Bosses',
+            tag: 'Acts 5 & 6',
+            desc: 'Conclude the storyline across a devastated Oriath with over 20 new Champion Rare encounters and smoother campaign XP pacing.'
+          },
+          {
+            title: '120+ New Base Item Types',
+            tag: 'Gear Progression',
+            desc: 'Includes Act 5 & 6 themed bases, the new Rending Staff (Soul Rend), and Shields split into Tower Shields, Crest Shields, and Parry Targes.'
+          },
+          {
+            title: 'Interludes Retired',
+            tag: 'Campaign Flow',
+            desc: 'All Early Access Interludes and Seven Pillar bonuses are removed; Early Access characters in Interludes return to Kingsmarch (Act 4) to enter Act 5.'
+          },
+          {
+            title: 'macOS & Turkish Support',
+            tag: 'Global Launch',
+            desc: 'Path of Exile 2 launches free-to-play on December 11 with native macOS (Standalone & Steam), Turkish language, and 2-account Couch Co-op.'
+          }
+        ]
+      },
+      {
+        id: 'cow-league',
+        badge: 'Challenge League • 8 Challenges',
+        title: 'Conquerors of Wraeclast League',
+        subtitle: 'Varric, Tactical Army Battles, 3 Stronghold Factions & The Blood Lord',
+        description:
+          'Join Varric and his mercenaries across 70+ new campaign points of interest. Recruit warriors with distinct unit strengths and weaknesses, deploy them in tactical back-line battles to stop the awakening Blood Lord, establish your Endgame Stronghold under one of three factions, and earn the Lordsworn Armour Set (2/4/6/8 challenges) and Conquerors Totem.',
+        imageUrl: 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/Panel17.webp?key=CbUPINKRu9EyWMvdZ-SO2g',
+        highlights: [
+          {
+            title: '70+ Campaign Points of Interest',
+            tag: 'Campaign',
+            desc: 'Clear supply caches and unique mercenary missions in every campaign zone to recruit specialized troops.'
+          },
+          {
+            title: 'Endgame Stronghold & 3 Factions',
+            tag: 'Faction Choice',
+            desc: 'Choose between three distinct factions, each with its own fortress architecture and specialized army units.'
+          },
+          {
+            title: 'Castle Treasuries & Fractured Reforging',
+            tag: 'SSF Crafting',
+            desc: 'Conquering castles yields a new crafting material that reforges gear by replacing unwanted modifiers with locked Fractured modifiers.'
+          },
+          {
+            title: 'Automated Atlas & 100+ Global Castles',
+            tag: 'Endgame War',
+            desc: 'Assign Commanders with troops and Waystones to run maps in real time, then unite league-wide with your faction to besiege 100+ castles.'
+          }
+        ]
+      },
+      {
+        id: 'cow-duelist',
+        badge: 'New Class • STR/DEX',
+        title: 'The Duelist — Swords, Stances & 2 Ascendancies',
+        subtitle: 'The Knight & The Master at Arms • 23 New Skills & 140 Passive Nodes',
+        description:
+          'Oriath\'s premier arena swordsman arrives with 20+ One-Hand Swords, 20+ Two-Hand Swords, 23 new skills (Cyclone, Eviscerate, Perforate, Rain of Steel, Worldcutter), and dynamic Ready, Blood, and Sand stances.',
+        imageUrl: 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/Panel8.webp?key=OflxA4BASgQI5l8qjDAmFQ',
+        highlights: [
+          {
+            title: 'The Knight',
+            tag: 'Ascendancy',
+            desc: 'Armoured frontline swordmaster focused on Parry, stances, durability, and punishing counter-strikes.'
+          },
+          {
+            title: 'The Master at Arms',
+            tag: 'Ascendancy',
+            desc: 'Versatile weapon specialist mastering Blood & Sand stances, rapid combos, and martial weapon scaling.'
+          },
+          {
+            title: '23 New Duelist Skills',
+            tag: 'Swords & Stances',
+            desc: 'Includes Cyclone, Arcane Parry, Blade Conduit, Charged Slash, Eviscerate, Haemorrhage, Perforate, Rain of Steel, Sandblast, Skewer & Worldcutter.'
+          },
+          {
+            title: '140 New Passive Skills',
+            tag: 'Tree Expansion',
+            desc: 'Dedicated Duelist/Mercenary passive clusters supporting 1H/2H Swords, Stances, Bleed, and Parry Targes.'
+          }
+        ]
+      },
+      {
+        id: 'cow-shadow',
+        badge: 'New Class • DEX/INT',
+        title: 'The Shadow — Daggers, Stealth, Traps & 2 Ascendancies',
+        subtitle: 'The Assassin & The Infiltrator • 30 New Skills & 166 Passive Nodes',
+        description:
+          'Born of Perandus lineage in debt to Prospero, The Shadow introduces 20+ Daggers, 20+ Traps, 30 new skills (Blade Vortex, Ethereal Knives, Cobra Lash, Fire/Freezing/Poison Traps, Whirling Blades, Nightmare, Duplicity), and Stealth/Shade ambush combat.',
+        imageUrl: 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/Panel4.webp?key=cdFfGtjrxMfOEUQ1U5sYrQ',
+        highlights: [
+          {
+            title: 'The Assassin',
+            tag: 'Ascendancy',
+            desc: 'Lethal dagger and critical-strike specialist leveraging Shades, ambush bursts, and deadly Poison/Chaos scaling.'
+          },
+          {
+            title: 'The Infiltrator',
+            tag: 'Ascendancy',
+            desc: 'Master of Stealth, Traps, and tactical sabotage — controlling the battlefield with ambushes and proxy detonations.'
+          },
+          {
+            title: '30 New Shadow Skills',
+            tag: 'Daggers & Traps',
+            desc: 'Includes Blade Vortex, Ethereal Knives, Cobra Lash, Viper Strike, Whirling Blades, Cluster/Fire/Freezing/Poison/Electrocution Traps & Cloak of Darkness.'
+          },
+          {
+            title: '166 New Passive Skills',
+            tag: 'Tree Expansion',
+            desc: 'Expansive Shadow/Monk passive clusters built around Daggers, Traps, Stealth, Shades, and Chaos/Decay.'
+          }
+        ]
+      },
+      {
+        id: 'cow-atlas-crafting',
+        badge: 'Endgame & Crafting Overhaul',
+        title: '75-Point Core Atlas, 50% Quality Cap & 66 New Uniques',
+        subtitle: 'Consolidated Atlas Tree, 7 Aldur Legacy Runes & Forgemaster\'s Bench',
+        description:
+          'The Core Atlas Tree has been rebuilt from scratch into a streamlined 75-point tree with multi-choice difficulty nodes. Crafting expands with a 50% Item Quality cap, Fractured Reforging, 7 new Socket-Bound Aldur\'s Legacy Runes, Soul Core of Vizoma, and 66 new / 48 reworked / 63 rebalanced Unique items.',
+        imageUrl: 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/Panel15.webp?key=eRgg7rs6sGvvmlDMPTtkEA',
+        highlights: [
+          {
+            title: '75-Point Overhauled Atlas Tree',
+            tag: 'Endgame',
+            desc: 'Fewer, higher-impact consolidated nodes with multi-choice difficulty options; League Pinnacle bosses now award 3 Atlas Points per tree.'
+          },
+          {
+            title: '66 New & 48 Reworked Uniques',
+            tag: 'Chase Items',
+            desc: 'Adds Abyssus, Aegis Aurora, Daresso\'s Defiance, Kaom\'s Roots, Seven-League Step & Windripper; reworks Everlasting Gaze, Hinekora\'s Sight, Pandemonius & Xoph\'s Blood.'
+          },
+          {
+            title: '50% Quality Cap & Fracturing Rules',
+            tag: 'Crafting',
+            desc: 'Hard quality cap raised from 40% to 50%; Essence of the Breach grants Fractured +20% Max Quality; Reforging Bench renamed Forgemaster\'s Bench.'
+          },
+          {
+            title: '7 New Aldur Legacy Runes',
+            tag: 'Socketables',
+            desc: 'Legacy Runes are now Socket-Bound (reclaim via /reclaimsocketboundtattooedrunes); adds Soul Core of Vizoma and buffs Wand/Staff Runes.'
+          }
+        ]
+      },
+      {
+        id: 'cow-balance-qol',
+        badge: 'Balance, Combat & QoL • Patch 1.0.0',
+        title: '70 New Supports, 6 Keystones, Combat Reworks & Major QoL',
+        subtitle: 'Decay, Necrotic Poison, 6 Charm Slots, Death Recap & Pause Inspection',
+        description:
+          'Content Update 1.0.0 overhauls combat and usability across every class: 70 new Support Gems, 12 Lineage Supports, 6 new Keystones, major Ascendancy reworks (Infernalist, Blood Mage, Acolyte of Chayula), 6 Charm Slots, Crossbow background reload, Hooded One Gem Reshaping, Death Recap UI, Pause Inspection, and FSR 4.1 / DLSS 4.5 / XeSS 3.0.',
+        imageUrl: 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/Panel22.webp?key=52aHm7lEfL3T_iggLrgbww',
+        highlights: [
+          {
+            title: '6 New Keystones & 63 Jewel Sockets',
+            tag: 'Passive Tree',
+            desc: 'Adds Emergency Aid, Trarthan Ingenuity, Arcane Archery, Withering Disintegration, Indomitable Will & Embrace the Night; Jewel radius reduced 30% (/reclaimjewels).'
+          },
+          {
+            title: 'New Ailments & 6 Charm Slots',
+            tag: 'Combat Overhaul',
+            desc: 'Introduces Decay & Necrotic Poison, doubles Bleeding base magnitude (30%, 8s), buffs Exposure (-30%), allows multi-consume Freeze/Pin, and doubles max Charm Slots to 6.'
+          },
+          {
+            title: 'Infernalist, Blood Mage & Chayula Reworks',
+            tag: 'Ascendancies',
+            desc: 'Adds Loyal Pack, Vassal of K\'Tash, Infernal Covenants, Exsanguinate, Blood Reservoir, Keeper of the Flame & Herald of Chayula.'
+          },
+          {
+            title: 'Death Recap, Pause Inspect & Gem Reshaping',
+            tag: 'Quality of Life',
+            desc: 'Hover buffs/debuffs & inspect gear while paused, view Death Recap, reshape gems into Uncut Gems for gold at The Hooded One, and hot-swap KB/M & Controller.'
+          }
+        ]
+      }
+    ]
   },
 
   // ---- COLUMN 2: 0.1 – 0.5.5 (EARLY ACCESS ERAS) ----
@@ -419,8 +616,8 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '0.1 – 0.5.5 (Early Access Eras)',
     patch: '0.5.5',
     name: 'Forbidden Rites (Event League)',
-    dateRange: 'Sep 4, 2026 – Present',
-    status: 'Current',
+    dateRange: 'Sep 4, 2026 – Dec 2026',
+    status: 'Core',
     shortDesc: 'Forbidden Rites event league (8 challenges), Trial of Chaos Rework, Runes of Aldur Core & Expedition Tablets',
     overview:
       'Path of Exile 2: 0.5.5 introduced the Forbidden Rites event league with 8 exclusive challenges alongside a major Trial of Chaos overhaul, bringing Runes of Aldur to Core, Faster Fortress Completion, New Wildwood Encounters, New Endgame Soul Cores, Abyssal Ravines, Expedition Precursor Tablets, and the Duelist 1.0 Deep Dive.',
@@ -477,8 +674,8 @@ export const POE2_SEASON_MECHANICS: SeasonMechanicEntry[] = [
     eraGroup: '0.1 – 0.5.5 (Early Access Eras)',
     patch: '0.5',
     name: 'Return of the Ancients',
-    dateRange: 'May 29, 2026 – Present',
-    status: 'Current',
+    dateRange: 'May 29, 2026 – Dec 2026',
+    status: 'Core',
     shortDesc: '6 Endgame Storylines, Runes of Aldur, Martial Artist & Spirit Walker, Genesis Tree & Reshaped Atlas',
     overview:
       'Path of Exile 2: Return of the Ancients reshaped the entire Endgame Atlas with six new storylines (Origins of Divinity, Runes of Aldur, The Raven & the Hare, Waking the Dreamer, Rite of the Nameless), the First Edict Pinnacle Boss, Masters of the Atlas (Jado, Hilda, Doryani), two new Ascendancies (Martial Artist & Spirit Walker), Verisium Runecrafting, Genesis Tree crafting, 30+ new maps, 40+ Uniques, and the first 8 PoE 2 Challenges.',

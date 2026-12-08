@@ -810,7 +810,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               >
                 <BookOpen className="w-4 h-4 text-amber-300 mb-1.5" />
                 <div className="font-poppins font-bold text-xs text-slate-100">Season Mechanics</div>
-                <div className="text-[11px] text-slate-400 font-mono mt-0.5">PoE 1 (2.4–3.30) &amp; PoE 2 (0.1–1.0) official showcases</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">PoE 1 (2.4–3.30) &amp; PoE 2 1.0 Conquerors of Wraeclast</div>
               </button>
 
               <button
@@ -880,7 +880,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               >
                 <Crown className="w-4 h-4 text-amber-300 mb-1.5" />
                 <div className="font-poppins font-bold text-xs text-slate-100">Ascendancy Explorer</div>
-                <div className="text-[11px] text-slate-400 font-mono mt-0.5">19 PoE 1 &amp; 17 PoE 2 classes with official art</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">19 PoE 1 &amp; 21 PoE 2 classes (incl. 1.0 Duelist &amp; Shadow)</div>
               </button>
 
               <button

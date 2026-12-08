@@ -182,7 +182,7 @@ describe('Data Integrity — Levelling Uniques, Runes, Runegrafts & Ascendancies
     }
   });
 
-  it('validates all PoE 1 (19) & PoE 2 (17) Ascendancies have unique IDs and artwork URLs', () => {
+  it('validates all PoE 1 (19) & PoE 2 (21) Ascendancies have unique IDs and artwork URLs', () => {
     assertUniqueIdsAndValidUrls(
       'POE1_ASCENDANCIES',
       POE1_ASCENDANCIES.map((a) => ({ id: a.id, name: a.name, url: a.artworkUrl })),
@@ -191,7 +191,7 @@ describe('Data Integrity — Levelling Uniques, Runes, Runegrafts & Ascendancies
     assertUniqueIdsAndValidUrls(
       'POE2_ASCENDANCIES',
       POE2_ASCENDANCIES.map((a) => ({ id: a.id, name: a.name, url: a.artworkUrl })),
-      17
+      21
     );
   });
 

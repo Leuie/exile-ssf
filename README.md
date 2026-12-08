@@ -11,7 +11,7 @@
   ╚══════╝╚═╝  ╚═╝╚═╝╚══════╝╚══════╝    ╚══════╝╚══════╝╚═╝     
 ```
 
-**Live Domain:** [exilessf.app](https://exilessf.app) • **Version:** `v3.58.0` • **Platforms:** Path of Exile 1 & Path of Exile 2
+**Live Domain:** [exilessf.app](https://exilessf.app) • **Version:** `v3.59.0` • **Platforms:** Path of Exile 1 & Path of Exile 2
 
 [![Domain](https://img.shields.io/badge/Domain-exilessf.app-0ea5e9?style=for-the-badge&logo=cloudflare&logoColor=white)](https://exilessf.app)
 [![Cloudflare D1](https://img.shields.io/badge/Cloudflare_D1-SQLite_Edge_DB-F38020?style=for-the-badge&logo=cloudflareworkers&logoColor=white)](https://developers.cloudflare.com/d1/)
@@ -20,7 +20,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Path of Exile](https://img.shields.io/badge/PoE_1-3.30_Covens_of_Umbra-b45309?style=for-the-badge)](https://www.pathofexile.com/covens)
-[![Path of Exile 2](https://img.shields.io/badge/PoE_2-0.5_Return_of_the_Ancients-0284c7?style=for-the-badge)](https://pathofexile2.com/ancients)
+[![Path of Exile 2](https://img.shields.io/badge/PoE_2-1.0_Conquerors_of_Wraeclast-0284c7?style=for-the-badge)](https://pathofexile2.com/fullrelease)
 
 </div>
 
@@ -48,7 +48,7 @@ Full-width character inspector (`CharacterArmoryView.tsx`, `src/components/profi
 * **Anoint Calculator & Distilled Emotions Calculator (`/anoint-calculator`)**: Official live GGG (`skilltree-export`) & PoB2 recipes (**875 PoE 2 Distilled Emotions** with official local WebP notable artwork), forward stat/notable search, 3-slot reverse builder, **3-to-1 SSF Vendor/Reforging Upgrade Solver**, **Best Anoint / Instill Finder**, **Budget Anointments**, **Ring Anoints (Blight Towers)**, **Blighted Maps**, and **Waystones (Delirium Instilling)**.
 * **Compare Item & Quick Upgrade (`/item-compare`)**: Paste any `Ctrl+C` PoE 1 or PoE 2 item to compare side-by-side or directly against your synced Armory slot or planned Build Planner slot with instant Life, ES, Spirit, Resists, Suppression, Accuracy, Crit, and Weapon DPS deltas.
 * **Private Notes & Mini Whiteboard (`/notes`)**: Strictly private (server-enforced owner-only) cloud-synced note organizer with Save (`Ctrl+S`), folders, search, pin, rename, duplicate, reorder, wiki-link insertion, and a touch/mouse drawing whiteboard.
-* **Class & Ascendancy Explorer (`/ascendancy1` & `/ascendancy2`)**: Separate PoE 1 (19 classes, full medallion artwork) and PoE 2 (17 classes, circular portraits) explorers showcasing key nodes and top SSF skills.
+* **Class & Ascendancy Explorer (`/ascendancy1` & `/ascendancy2`)**: Separate PoE 1 (19 classes, full medallion artwork) and PoE 2 (21 classes including 1.0 Duelist — The Knight & The Master at Arms — and Shadow — The Assassin & The Infiltrator) explorers showcasing key nodes and top SSF skills.
 * **Tattoos & Runegrafts (`/tattoos-runegrafts`) + Runes, Sekhemas, Trial of Chaos & Omens (`/runes-sekhemas`)**: All **38 PoE 1 Tattoos** and **31 PoE 1 Runegrafts** in separate tabs plus Forbidden Sanctum tips; and all **140 PoE 2 Runes** (with 9 category filter pills), Soul Cores, **120 Trial of Chaos modifiers**, **45 Ritual Omens**, and interactive Sekhemas 75% Honour Resistance calculator.
 
 ### 3. Asset Tracker (`/assets`), Wealth Analytics (`/assets/analytics`) & Map Tracker (`/maps`)

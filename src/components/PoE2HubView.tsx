@@ -28,17 +28,17 @@ export const PoE2HubView: React.FC<PoE2HubViewProps> = ({ onNavigate }) => {
     {
       id: 'atlas',
       title: 'Endgame Atlas & Waystones',
-      description: 'Track Waystone tiers (T1–T15+), 40/40 Atlas points, Citadel bosses, and Pinnacle progression.',
+      description: 'Track Waystone tiers (T1–T15+), the 75-point 1.0 Core Atlas Tree, Citadel bosses, and Pinnacle progression.',
       icon: Compass,
-      badge: 'Cloud Synced',
+      badge: '75-pt Atlas',
       accent: 'text-cyan-300 bg-cyan-500/15 border-cyan-500/35'
     },
     {
       id: 'campaign',
-      title: 'Campaign Walkthrough (Acts 1–3)',
-      description: 'Checklist for every permanent Spirit boss, +10% Resistance boss, Weapon Set skill book, and Bench unlock.',
+      title: 'Campaign Walkthrough (Acts 1–6)',
+      description: 'Full 6-Act campaign checklist (Interludes retired in 1.0): Spirit bosses, Resistance bosses, Weapon Set books, and Benches.',
       icon: Scroll,
-      badge: 'Acts + Cruel',
+      badge: 'Full 6 Acts',
       accent: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/35'
     },
     {
@@ -75,18 +75,18 @@ export const PoE2HubView: React.FC<PoE2HubViewProps> = ({ onNavigate }) => {
     },
     {
       id: 'vendor_recipes',
-      title: 'Salvage & Reforging Formulas',
-      description: 'Artificer Shards, Quality salvage, Regal disenchanting, and 3-to-1 Reforging Bench recipes.',
+      title: 'Salvage & Forgemaster Formulas',
+      description: 'Artificer Shards, 50% Quality cap salvage, Regal disenchanting, and 3-to-1 Forgemaster\'s Bench recipes.',
       icon: Gem,
-      badge: 'Salvage',
+      badge: 'Forgemaster',
       accent: 'text-amber-300 bg-amber-500/15 border-amber-500/35'
     },
     {
       id: 'builds',
       title: 'Builds Hub & Private Leagues',
-      description: 'Browse PoE 2 SSF starter builds, community guides, and GSF private league rosters.',
+      description: 'Browse PoE 2 SSF starter builds (including 1.0 Duelist & Shadow), community guides, and GSF rosters.',
       icon: Users,
-      badge: '0.5 Meta',
+      badge: '1.0 Meta',
       accent: 'text-indigo-300 bg-indigo-500/15 border-indigo-500/35'
     },
     {
@@ -101,11 +101,18 @@ export const PoE2HubView: React.FC<PoE2HubViewProps> = ({ onNavigate }) => {
 
   const poe2Resources = [
     {
-      title: 'Current League: 0.5 Return of the Ancients',
-      description: 'Official season page for Path of Exile 2: Return of the Ancients.',
-      url: 'https://pathofexile2.com/ancients',
+      title: '1.0 Full Release: Conquerors of Wraeclast',
+      description: 'Official 1.0 launch page — 6-Act Campaign, Duelist & Shadow, Conquerors League & 1.0.0 Patch Notes.',
+      url: 'https://pathofexile2.com/fullrelease',
       icon: Sparkles,
-      tag: 'Season 0.5'
+      tag: '1.0 Launch'
+    },
+    {
+      title: 'Official 1.0.0 Patch Notes',
+      description: 'Complete Content Update 1.0.0 patch notes including Dec 8 updates, new skills, supports, uniques & balance.',
+      url: 'https://pathofexile2.com/community/post/683',
+      icon: Scroll,
+      tag: 'Patch 1.0.0'
     },
     {
       title: 'PoE 2 Wiki',

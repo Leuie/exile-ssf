@@ -64,7 +64,7 @@ const LEAGUE_INFO = {
   },
   poe2: {
     version: '0.5',
-    name: 'Return of the Ancients',
+    name: '1.0 Conquerors of Wraeclast',
     shortName: '0.5 Ancients',
     url: 'https://pathofexile2.com/ancients',
     badgeBg: 'bg-gradient-to-r from-cyan-500/20 via-sky-500/15 to-indigo-500/15',
