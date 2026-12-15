@@ -790,7 +790,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               >
                 <Layers className="w-4 h-4 text-indigo-400 mb-1.5" />
                 <div className="font-poppins font-bold text-xs text-slate-100">Build Planner &amp; Paperdoll</div>
-                <div className="text-[11px] text-slate-400 font-mono mt-0.5">8-stage gear paperdoll, Spirit &amp; 1,098 Gems, share links</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">8-stage paperdoll, 10 PoE 2 classes, Spirit &amp; 1,310 Gems</div>
               </button>
 
               <button
@@ -800,7 +800,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               >
                 <GitBranch className="w-4 h-4 text-cyan-400 mb-1.5" />
                 <div className="font-poppins font-bold text-xs text-slate-100">Passive &amp; Atlas Planners</div>
-                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Full-art 5,152-node PoE 2 Tree &amp; 9 Atlas Trees</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Full-art 5,442-node 1.0 Tree &amp; 75-pt Core Atlas</div>
               </button>
 
               <button
@@ -830,7 +830,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               >
                 <Droplets className="w-4 h-4 text-cyan-400 mb-1.5" />
                 <div className="font-poppins font-bold text-xs text-slate-100">Anoint &amp; Instill Calc</div>
-                <div className="text-[11px] text-slate-400 font-mono mt-0.5">875 Distilled Emotions, 3-to-1 Oil Solver &amp; Budget</div>
+                <div className="text-[11px] text-slate-400 font-mono mt-0.5">960 Distilled Emotions, 3-to-1 Oil Solver &amp; Budget</div>
               </button>
 
               <button

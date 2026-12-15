@@ -19,13 +19,28 @@ export interface SiteChangelogRelease {
 
 export const SITE_CHANGELOG: SiteChangelogRelease[] = [
   {
+    id: 'rel-2026-12-15-poe2-10-live-client-extraction',
+    version: 'v3.60.0',
+    title: 'PoE 2 1.0 Live Game Client Data Extraction — 5,442-Node Passive Tree (Duelist & Shadow), 75-pt Core Atlas Tree, 1,310 Gems, 960 Emotions & Acts 1–6 Zones',
+    dateEst: 'Dec 15, 2026 • 1:05 AM EST',
+    isMajor: true,
+    tier: 'major',
+    badge: 'Latest Release',
+    summary: 'Extracted the complete live Path of Exile 2 1.0.0 (Conquerors of Wraeclast) game client bundles directly into Exile SSF — upgrading the Passive Tree Canvas to 5,442 nodes with Duelist & Shadow starts and 666 official WebP icons, rebuilding the Core Atlas Tree to the new 81-node / 75-point 1.0 layout, expanding the Gem Browser to 1,310 live 1.0 gems (771 supports, 63 Spirit skills), enriching 959/960 Distilled Emotions recipes with official notable icons, and updating all 6 Campaign Acts & 78 Permanent Rewards.',
+    changes: [
+      { tag: 'Added', text: 'Live 1.0 PoE 2 Passive Skill Tree (/passive-planner2): extracted all 5,442 nodes, 6,411 edges, and 666 official GGG WebP icons directly from the 1.0 client, including Duelist and Shadow class starts, 140 Duelist & 166 Shadow passives, 6 new Keystones, and updated Jewel Sockets.' },
+      { tag: 'Added', text: 'Live 1.0 Overhauled Core Atlas Tree (/atlas-planner2): extracted the rebuilt 81-node / 75-point Core Atlas Tree plus all 7 league subtrees (Breach, Delirium, Ritual, Expedition, Abyss, Temple, Genesis) with 130 verified official GGG WebP textures.' },
+      { tag: 'Added', text: 'Live 1.0 Gem Browser, Spirit Planner & Distilled Emotions: updated to 1,310 live 1.0 gems (771 Supports, 63 Spirit Reservation skills, Duelist Swords & Shadow Daggers/Traps), 960 Distilled Emotions recipes (959/960 enriched with local official notable WebP icons), and all 6 Campaign Acts with 78 Permanent Rewards.' },
+      { tag: 'Improved', text: 'Build & Passive Planners: added Duelist and Shadow to the PoE 2 class selector alongside all 10 playable 1.0 classes.' }
+    ]
+  },
+  {
     id: 'rel-2026-12-08-poe2-10-conquerors-of-wraeclast',
     version: 'v3.59.0',
     title: 'Path of Exile 2: 1.0 Full Release (Conquerors of Wraeclast) — Duelist & Shadow Ascendancies, Official 1.0 Showcase, Acts 1–6 & 1.0.0 Patch Notes Sync',
     dateEst: 'Dec 8, 2026 • 12:15 AM EST',
     isMajor: true,
     tier: 'major',
-    badge: 'Latest Release',
     summary: 'Updated Exile SSF across the board for Path of Exile 2: Content Update 1.0.0 (Conquerors of Wraeclast, launching December 11, 2026) — adding the full 1.0 official expansion showcase, all 4 new Duelist & Shadow Ascendancies with official portraits, 1.0 Ascendancy reworks, Acts 1–6 Campaign & Forgemaster\'s Bench labels, and updated 1.0 league selectors.',
     changes: [
       { tag: 'Added', text: 'PoE 2 1.0 Conquerors of Wraeclast Official Showcase (/season-mechanics2?season=poe2-10-launch): full cinematic Hero Banner and 6 official showcase sections covering Acts 5 & 6 (24 areas, 18 bosses, Interludes retired), Conquerors League (Varric, 3 factions, Fractured Reforging, 100+ global castles), The Duelist & The Shadow, 75-point Core Atlas Tree, 66 new / 48 reworked Uniques, 70 new Supports, 12 Lineage Supports, 6 Keystones, 6 Charm Slots, 50% Quality cap, Death Recap, and Pause Inspection.' },

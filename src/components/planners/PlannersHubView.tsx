@@ -238,7 +238,7 @@ function createStarterPassivePlan(game: 'poe1' | 'poe2'): PassiveTreePlanVersion
   };
 }
 
-const POE2_CLASSES = ['Monk', 'Sorceress', 'Witch', 'Ranger', 'Mercenary', 'Warrior', 'Huntress', 'Druid'] as const;
+const POE2_CLASSES = ['Duelist', 'Shadow', 'Monk', 'Sorceress', 'Witch', 'Ranger', 'Mercenary', 'Warrior', 'Huntress', 'Druid'] as const;
 
 function buildDefaultPoe2Trees(): Record<Poe2AtlasTreeKey, Poe2AtlasSubTreeState> {
   return {
